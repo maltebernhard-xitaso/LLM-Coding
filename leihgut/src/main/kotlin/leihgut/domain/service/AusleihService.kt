@@ -17,12 +17,48 @@ class AusleihService(
     private val auditService: AuditService,
     private val clock: Clock
 ) {
+    // Issue 24 | BR-RSV-05, BR-RSV-06, BR-RSV-09
+    private fun expireReservierungIfNeeded(gegenstand: Gegenstand, today: LocalDate): Gegenstand {
+        if (gegenstand.status != GegenstandStatus.reserviert) return gegenstand
+
+        val reservierung = vormerkungRepository.findReservierungByGegenstand(gegenstand.id)
+            ?: return gegenstand
+
+        val now = Instant.now(clock)
+        if (reservierung.verfaelltAm > now) return gegenstand
+
+        // Reservierung expired: delete it, keep the Vormerkung of the expired member
+        vormerkungRepository.deleteReservierung(reservierung.id)
+
+        // BR-RSV-06: advance to next non-blocked member in queue (BR-RSV-09)
+        val queue = vormerkungRepository.findQueueByKategorie(gegenstand.kategorieId)
+        val nextMitglied = queue.firstOrNull { v ->
+            ausleihRepository.findOverdueByMitglied(v.mitgliedId, today).isEmpty()
+        }
+
+        return if (nextMitglied != null) {
+            vormerkungRepository.saveReservierung(
+                Reservierung(
+                    gegenstandId = gegenstand.id,
+                    mitgliedId = nextMitglied.mitgliedId,
+                    erstelltAm = now,
+                    verfaelltAm = now.plusSeconds(3L * 24 * 3600)
+                )
+            )
+            vormerkungRepository.deleteVormerkung(nextMitglied.id)
+            katalogRepository.updateGegenstand(gegenstand.copy(status = GegenstandStatus.reserviert))
+        } else {
+            katalogRepository.updateGegenstand(gegenstand.copy(status = GegenstandStatus.verfuegbar))
+        }
+    }
+
     // UC-LND-01
     fun gegenstandAusleihen(gegenstandId: GegenstandId, mitgliedId: MitgliedId): Ausleihe {
         val today = LocalDate.now(clock)
 
-        val gegenstand = katalogRepository.findGegenstandById(gegenstandId)
-            ?: throw LeihgutException.GegenstandNichtGefunden(gegenstandId.toString())
+        val gegenstand = (katalogRepository.findGegenstandById(gegenstandId)
+            ?: throw LeihgutException.GegenstandNichtGefunden(gegenstandId.toString()))
+            .let { expireReservierungIfNeeded(it, today) }
 
         // BR-LND-01: verfuegbar, or reserviert with matching reservierung
         val reservierungToDelete: Reservierung? = when (gegenstand.status) {

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - Class leihgut.domain.service.VormerkungServiceTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<h1>Class leihgut.domain.service.VormerkungServiceTest</h1>
+<div class="breadcrumbs">
+<a href="../index.html">all</a> &gt; 
+<a href="../packages/leihgut.domain.service.html">leihgut.domain.service</a> &gt; VormerkungServiceTest</div>
+<div id="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox" id="tests">
+<div class="counter">7</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="failures">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="ignored">
+<div class="counter">0</div>
+<p>ignored</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="duration">
+<div class="counter">0.064s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success" id="successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div id="tabs">
+<ul class="tabLinks">
+<li>
+<a href="#tab0">Tests</a>
+</li>
+<li>
+<a href="#tab1">Standard output</a>
+</li>
+</ul>
+<div id="tab0" class="tab">
+<h2>Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Duration</th>
+<th>Result</th>
+</tr>
+</thead>
+<tr>
+<td class="success">vormerkungAnlegen allows same mitglied to create duplicate Vormerkung</td>
+<td class="success">0.011s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">vormerkungAnlegen does not check overdue status — blocked members can queue</td>
+<td class="success">0.009s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">vormerkungAnlegen logs VORMERKUNG_ANGELEGT audit event</td>
+<td class="success">0.013s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">vormerkungAnlegen returns correct position when queue already has entries</td>
+<td class="success">0.011s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">vormerkungAnlegen returns position 1 when queue is empty</td>
+<td class="success">0.007s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">vormerkungAnlegen throws KategorieNichtGefunden when category does not exist</td>
+<td class="success">0.005s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">vormerkungAnlegen throws KategorieNichtGefunden when category has no Gegenstand</td>
+<td class="success">0.008s</td>
+<td class="success">passed</td>
+</tr>
+</table>
+</div>
+<div id="tab1" class="tab">
+<h2>Standard output</h2>
+<span class="code">
+<pre>12:18:02.768 [Test worker @coroutine#12] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for KatalogRepository name=#295
+12:18:02.768 [Test worker @coroutine#12] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for VormerkungRepository name=#296
+12:18:02.768 [Test worker @coroutine#12] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for AuditService name=#297
+12:18:02.781 [pool-1-thread-1 @coroutine#180] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #295#298
+12:18:02.782 [pool-1-thread-1 @coroutine#180] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #295#299
+12:18:02.783 [pool-1-thread-1 @coroutine#180] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #296#300
+12:18:02.784 [pool-1-thread-1 @coroutine#180] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Vormerkung name=child of #296#301
+12:18:02.784 [pool-1-thread-1 @coroutine#180] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, name=Bohrmaschine, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#295).findKategorieById(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.785 [pool-1-thread-1 @coroutine#180] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Gegenstand(id=c241a6e5-911c-4e74-856b-076ae5e38d7c, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=200, nutzungszaehler=0, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe)] on KatalogRepository(#295).findAllGegenstaende(null)
+12:18:02.785 [pool-1-thread-1 @coroutine#180] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on VormerkungRepository(#296).findQueueByKategorie(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.785 [pool-1-thread-1 @coroutine#180] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Vormerkung(id=0de5a817-6852-4f14-886b-f7fcf05cbd7c, mitgliedId=M-001, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T10:00:00Z) on VormerkungRepository(#296).saveVormerkung(Vormerkung(id=0de5a817-6852-4f14-886b-f7fcf05cbd7c, mitgliedId=M-001, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T10:00:00Z))
+12:18:02.785 [pool-1-thread-1 @coroutine#180] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #297#302
+12:18:02.785 [pool-1-thread-1 @coroutine#180] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #297#302) on AuditService(#297).logStatusChange(VORMERKUNG_ANGELEGT, 0de5a817-6852-4f14-886b-f7fcf05cbd7c, null, angelegt, M-001)
+12:18:02.789 [pool-1-thread-1 @coroutine#181] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #295#303
+12:18:02.790 [pool-1-thread-1 @coroutine#181] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #295#304
+12:18:02.791 [pool-1-thread-1 @coroutine#181] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #296#305
+12:18:02.794 [pool-1-thread-1 @coroutine#181] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Vormerkung name=child of #296#306
+12:18:02.795 [pool-1-thread-1 @coroutine#181] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, name=Bohrmaschine, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#295).findKategorieById(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.796 [pool-1-thread-1 @coroutine#181] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Gegenstand(id=c241a6e5-911c-4e74-856b-076ae5e38d7c, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=200, nutzungszaehler=0, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe)] on KatalogRepository(#295).findAllGegenstaende(null)
+12:18:02.796 [pool-1-thread-1 @coroutine#181] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Vormerkung(id=c19211de-5d9b-4232-9c0f-1e901b7c8af8, mitgliedId=M-002, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T09:59:50Z)] on VormerkungRepository(#296).findQueueByKategorie(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.796 [pool-1-thread-1 @coroutine#181] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Vormerkung(id=d13e5a10-e8ed-41d8-96c5-4007995c73c2, mitgliedId=M-001, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T10:00:00Z) on VormerkungRepository(#296).saveVormerkung(Vormerkung(id=d13e5a10-e8ed-41d8-96c5-4007995c73c2, mitgliedId=M-001, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T10:00:00Z))
+12:18:02.797 [pool-1-thread-1 @coroutine#181] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #297#307
+12:18:02.798 [pool-1-thread-1 @coroutine#181] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #297#307) on AuditService(#297).logStatusChange(VORMERKUNG_ANGELEGT, d13e5a10-e8ed-41d8-96c5-4007995c73c2, null, angelegt, M-001)
+12:18:02.806 [pool-1-thread-1 @coroutine#182] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #295#308
+12:18:02.807 [pool-1-thread-1 @coroutine#182] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #295#309
+12:18:02.809 [pool-1-thread-1 @coroutine#182] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #296#310
+12:18:02.810 [pool-1-thread-1 @coroutine#182] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Vormerkung name=child of #296#311
+12:18:02.811 [pool-1-thread-1 @coroutine#182] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, name=Bohrmaschine, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#295).findKategorieById(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.812 [pool-1-thread-1 @coroutine#182] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Gegenstand(id=c241a6e5-911c-4e74-856b-076ae5e38d7c, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=200, nutzungszaehler=0, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe)] on KatalogRepository(#295).findAllGegenstaende(null)
+12:18:02.812 [pool-1-thread-1 @coroutine#182] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Vormerkung(id=70fbbe53-3fa0-4505-901e-dbe2eea4816e, mitgliedId=M-001, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T09:59:55Z)] on VormerkungRepository(#296).findQueueByKategorie(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.813 [pool-1-thread-1 @coroutine#182] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Vormerkung(id=138b5a27-766e-4e8e-8221-3ef51cc85113, mitgliedId=M-001, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T10:00:00Z) on VormerkungRepository(#296).saveVormerkung(Vormerkung(id=138b5a27-766e-4e8e-8221-3ef51cc85113, mitgliedId=M-001, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T10:00:00Z))
+12:18:02.813 [pool-1-thread-1 @coroutine#182] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #297#312
+12:18:02.813 [pool-1-thread-1 @coroutine#182] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #297#312) on AuditService(#297).logStatusChange(VORMERKUNG_ANGELEGT, 138b5a27-766e-4e8e-8221-3ef51cc85113, null, angelegt, M-001)
+12:18:02.821 [pool-1-thread-1 @coroutine#183] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #295#313
+12:18:02.822 [pool-1-thread-1 @coroutine#183] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #295#314
+12:18:02.823 [pool-1-thread-1 @coroutine#183] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #296#315
+12:18:02.824 [pool-1-thread-1 @coroutine#183] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Vormerkung name=child of #296#316
+12:18:02.824 [pool-1-thread-1 @coroutine#183] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, name=Bohrmaschine, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#295).findKategorieById(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.824 [pool-1-thread-1 @coroutine#183] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Gegenstand(id=c241a6e5-911c-4e74-856b-076ae5e38d7c, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=200, nutzungszaehler=0, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe)] on KatalogRepository(#295).findAllGegenstaende(null)
+12:18:02.824 [pool-1-thread-1 @coroutine#183] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on VormerkungRepository(#296).findQueueByKategorie(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.825 [pool-1-thread-1 @coroutine#183] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Vormerkung(id=e6553afc-3cad-4367-b30a-7ec4ddd5e394, mitgliedId=M-BLOCKED, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T10:00:00Z) on VormerkungRepository(#296).saveVormerkung(Vormerkung(id=e6553afc-3cad-4367-b30a-7ec4ddd5e394, mitgliedId=M-BLOCKED, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T10:00:00Z))
+12:18:02.825 [pool-1-thread-1 @coroutine#183] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #297#317
+12:18:02.825 [pool-1-thread-1 @coroutine#183] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #297#317) on AuditService(#297).logStatusChange(VORMERKUNG_ANGELEGT, e6553afc-3cad-4367-b30a-7ec4ddd5e394, null, angelegt, M-BLOCKED)
+12:18:02.831 [pool-1-thread-1 @coroutine#184] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #295#318
+12:18:02.832 [pool-1-thread-1 @coroutine#184] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#295).findKategorieById(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.841 [pool-1-thread-1 @coroutine#185] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #295#319
+12:18:02.842 [pool-1-thread-1 @coroutine#185] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #295#320
+12:18:02.843 [pool-1-thread-1 @coroutine#185] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, name=Bohrmaschine, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#295).findKategorieById(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.843 [pool-1-thread-1 @coroutine#185] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on KatalogRepository(#295).findAllGegenstaende(null)
+12:18:02.849 [pool-1-thread-1 @coroutine#186] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #295#321
+12:18:02.851 [pool-1-thread-1 @coroutine#186] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #295#322
+12:18:02.853 [pool-1-thread-1 @coroutine#186] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #296#323
+12:18:02.853 [pool-1-thread-1 @coroutine#186] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Vormerkung name=child of #296#324
+12:18:02.854 [pool-1-thread-1 @coroutine#186] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, name=Bohrmaschine, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#295).findKategorieById(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.854 [pool-1-thread-1 @coroutine#186] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Gegenstand(id=c241a6e5-911c-4e74-856b-076ae5e38d7c, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=200, nutzungszaehler=0, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe)] on KatalogRepository(#295).findAllGegenstaende(null)
+12:18:02.855 [pool-1-thread-1 @coroutine#186] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on VormerkungRepository(#296).findQueueByKategorie(7023a9ad-d96f-4f16-ac90-5e7a75c86afe)
+12:18:02.855 [pool-1-thread-1 @coroutine#186] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Vormerkung(id=bca27c4f-f6ea-4fcb-953f-9f3f50fef324, mitgliedId=M-001, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T10:00:00Z) on VormerkungRepository(#296).saveVormerkung(Vormerkung(id=bca27c4f-f6ea-4fcb-953f-9f3f50fef324, mitgliedId=M-001, kategorieId=7023a9ad-d96f-4f16-ac90-5e7a75c86afe, eingangszeit=2025-06-01T10:00:00Z))
+12:18:02.856 [pool-1-thread-1 @coroutine#186] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #297#325
+12:18:02.857 [pool-1-thread-1 @coroutine#186] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #297#325) on AuditService(#297).logStatusChange(VORMERKUNG_ANGELEGT, bca27c4f-f6ea-4fcb-953f-9f3f50fef324, null, angelegt, M-001)
+</pre>
+</span>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 12:18:03 PM</p>
+</div>
+</div>
+</body>
+</html>
