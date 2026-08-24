@@ -1,0 +1,34 @@
+= Issue 0004: Datenbankschema und Persistenz
+:issue-id: 0004
+:type: Story
+:status: open
+:priority: Must
+:refs: 01-entity-model.adoc, ADR-001
+
+== Beschreibung
+
+Das Datenbankschema bildet alle Entitäten des Entity-Modells ab: Kategorie, Gegenstand, Einweisung, Ausleihe, Prüfprotokoll, Kautionsbewegung, Vormerkung, Reservierung und ZustandswechselLog.
+Alle Integritätsbedingungen sind in der Schemadefinition enthalten: NOT-NULL-Constraints, ein UNIQUE-Constraint auf der Inventarnummer sowie Fremdschlüsselbeziehungen zwischen den Tabellen.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given das System startet zum ersten Mal
+When die Datenbank initialisiert wird
+Then existieren alle Tabellen gemäß Entity-Modell
+And die Inventarnummer-Unique-Constraint ist aktiv
+
+Given ein Gegenstand mit Inventarnummer "INV-001" existiert bereits
+When ein zweiter Gegenstand mit Inventarnummer "INV-001" angelegt wird
+Then schlägt die Operation mit einem Fehler fehl
+And kein zweiter Datensatz wird gespeichert
+
+Given eine Tabelle mit einem Fremdschlüssel auf eine andere Tabelle
+When ein referenzierter Datensatz gelöscht werden soll, obwohl noch Verweise existieren
+Then schlägt die Operation mit einem Fremdschlüsselfehler fehl
+----
+
+== Abhängigkeiten
+
+- 0001 (Projektgrundgerüst)

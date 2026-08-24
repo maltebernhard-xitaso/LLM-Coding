@@ -1,0 +1,20 @@
+= Issue 0018: Verlust
+:issue-id: 0018
+:type: EPIC
+:status: open
+:priority: Must
+:refs: UC-LOS-01, BR-DEP-03, BR-DEP-04
+
+== Beschreibung
+
+Erklärung eines Gegenstands als verloren durch Wart oder Thekendienst.
+Löst vollständigen Kautionseinbehalt und Ausmusterung aus.
+
+== Akzeptanzkriterien
+
+Story-Issue 0019 ist closed.
+
+== Abhängigkeiten
+
+- 0001
+- 0012 (Ausleihe)

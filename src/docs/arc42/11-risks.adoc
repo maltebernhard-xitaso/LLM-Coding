@@ -1,0 +1,82 @@
+== Risiken und technische Schulden
+
+=== 11.1 Erkannte Risiken
+
+==== R-001: Keine Authentifizierung in Release 1
+
+Titel:: Keine Authentifizierung in Release 1
+Beschreibung:: Jeder mit Netzwerkzugriff kann beliebige Rollen einnehmen und Ausleihen, Prüfprotokolle oder Katalogänderungen vornehmen.
+Eintrittswahrscheinlichkeit:: gering — API läuft nur im Vereinsintranet
+Auswirkung:: hoch — Datenverfälschung, falsche Kautionsentscheidungen
+Mitigation:: Netzwerksegmentierung schränkt den Zugriff ein. Authentifizierung ist für Release 2 geplant (ADR-005).
+Referenz:: ADR-005, T-001, T-002
+
+==== R-002: Lazy Reservierungsverfall — zeitliche Unschärfe
+
+Titel:: Lazy Reservierungsverfall
+Beschreibung:: Reservierungen werden erst beim nächsten Abholversuch als verfallen erkannt. Ein Gegenstand bleibt für ein Mitglied reserviert, bis jemand versucht, ihn abzuholen.
+Eintrittswahrscheinlichkeit:: mittel — tritt auf, wenn niemand abholt und die Kategorie wenig nachgefragt ist
+Auswirkung:: gering — Gegenstand ist de facto geblockt, fachlich aber korrekt: der Verfall ist nur beim Abholen relevant
+Mitigation:: Fachlich akzeptiert. Bei Bedarf kann ein CLI-Befehl zum manuellen Verfall-Sweep ergänzt werden.
+Referenz:: ADR-004, BR-RSV-05
+
+==== R-003: Datenverlust bei lokaler Persistenz ohne Backup
+
+Titel:: Datenverlust bei fehlendem Backup
+Beschreibung:: Ein Festplattenausfall des Vereinsrechners führt zu vollständigem Datenverlust — Kautionsbewegungen, Ausleihen und Prüfprotokolle sind nicht wiederherstellbar.
+Eintrittswahrscheinlichkeit:: gering
+Auswirkung:: hoch — Kautionsstreitigkeiten ohne belegbare Historie
+Mitigation:: Betriebliche Maßnahme: regelmäßige DB-Sicherung auf externem Medium. Diese Verantwortung liegt außerhalb des Systems (siehe TD-004).
+Referenz:: T-003
+
+==== R-004: Technologieentscheidung offen ✓ GESCHLOSSEN
+
+Titel:: Technologieentscheidung getroffen — Kotlin/JVM
+Beschreibung:: *Geschlossen.* Kotlin (JVM 21) mit Ktor, Clikt, Exposed + SQLite, JUnit 5 + Kotest + MockK (ADR-001, ADR-006).
+Eintrittswahrscheinlichkeit:: entfällt
+Auswirkung:: entfällt
+Mitigation:: ADR-001 und ADR-006 sind ACCEPTED.
+Referenz:: ADR-001, ADR-006
+
+==== R-005: Keine Paginierung in Release 1
+
+Titel:: Fehlende Paginierung an Listenendpunkten
+Beschreibung:: Mit wachsendem Datenbestand (> 400 Gegenstände, > 800 Mitglieder) könnten Listenendpunkte langsamer werden und große Antwortmengen zurückliefern.
+Eintrittswahrscheinlichkeit:: gering — die Vereinsgröße begrenzt den Datenbestand natürlich
+Auswirkung:: gering — das Antwortzeit-Qualitätsziel ist nur für einzelne Datensatzoperationen definiert
+Mitigation:: In Release 1 nicht erforderlich. Paginierung als technische Schuld dokumentiert (TD-002).
+Referenz:: —
+
+---
+
+=== 11.2 Technische Schulden
+
+[cols="1,2,4,1", options="header"]
+|===
+| ID | Titel | Beschreibung | Priorität
+
+| TD-001
+| Keine Authentifizierung
+| Rollendurchsetzung fehlt in Release 1. Geplant für Release 2 (ADR-005).
+| hoch
+
+| TD-002
+| Keine Paginierung
+| Listenendpunkte liefern vollständige Ergebnisse. Bei > 1000 Einträgen möglicherweise langsam.
+| niedrig
+
+| TD-003
+| Keine Benachrichtigungen
+| Mitglieder erhalten keine automatische Information über Reservierungsverfall oder Verfügbarkeit von Gegenständen.
+| niedrig
+
+| TD-004
+| Keine Backup-Strategie im System
+| Datensicherung ist eine betriebliche Aufgabe; kein Built-in-Backup vorhanden (→ R-003).
+| mittel
+
+| TD-005
+| Technologieentscheidung ✓ geschlossen
+| ADR-001 (Kotlin/JVM) und ADR-006 (Framework-Stack) sind ACCEPTED.
+| entfällt
+|===

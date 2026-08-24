@@ -1,0 +1,30 @@
+= Issue 0027: Katalog durchsuchen
+:issue-id: 0027
+:type: Story
+:status: open
+:priority: Should
+:refs: UC-QRY-02, BR-CAT-01, BR-CAT-02
+
+== Beschreibung
+
+Als Mitglied oder Thekendienst suche ich im Katalog nach Gegenständen oder Kategorien. Unterstützte Filter: Kategorie-ID, Status (verfuegbar, wartungsfaellig usw.) und Freitext im Kategorienamen. Die Antwort enthält stets das Feld `total`, auch bei leerer Treffermenge.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given 5 Gegenstände existieren, davon 3 verfügbar
+When GET /gegenstaende?status=verfuegbar
+Then HTTP 200 mit Liste von 3 Gegenständen und total=3
+
+Given keine Filter gesetzt
+When GET /gegenstaende
+Then HTTP 200 mit allen Gegenständen und korrektem total
+
+When GET /kategorien
+Then HTTP 200 mit allen Kategorien
+----
+
+== Abhängigkeiten
+
+- 0025 (Abfragen)

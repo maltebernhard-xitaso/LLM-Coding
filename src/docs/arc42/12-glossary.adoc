@@ -1,0 +1,175 @@
+== Glossar
+
+=== 12.1 Fachbegriffe
+
+[cols="2,2,5", options="header"]
+|===
+| Fachbegriff | Englisch | Definition
+
+| Gegenstand
+| Item
+| Ein einzelnes physisches Exemplar mit eigener Inventarnummer.
+
+| Kategorie
+| Category
+| Gruppe gleichartiger Gegenstände. Bestimmt Leihdauer, Wartungsintervall und Einweisungspflicht.
+
+| Mitglied
+| Member
+| Person, die Gegenstände ausleihen darf.
+
+| Thekendienst
+| Counter Staff
+| Rolle, die Gegenstände ausgibt und zurücknimmt.
+
+| Wart
+| Inspector
+| Rolle, die Gegenstände prüft, wartet, ausmustert und über Kautionsabzüge entscheidet.
+
+| Ausleihe
+| Loan
+| Vorgang von der Ausgabe bis zum Abschluss der Prüfung.
+
+| Rückgabe
+| Return
+| Übergabe des Gegenstands an die Theke. Beendet die Ausleihe nicht.
+
+| Prüfung
+| Inspection
+| Kontrolle des Gegenstands nach der Rückgabe.
+
+| Prüfprotokoll
+| Inspection Report
+| Ergebnis einer Prüfung. Schließt die Ausleihe ab.
+
+| Kaution
+| Deposit
+| Bei der Ausgabe hinterlegter Betrag. Keine Gebühr.
+
+| Wiederbeschaffungswert
+| Replacement Value
+| Preis für ein gleichwertiges Ersatzgerät.
+
+| Nutzungszähler
+| Usage Counter
+| Zahl der abgeschlossenen Ausleihen seit der letzten Wartung.
+
+| Wartungsfällig
+| Maintenance Due
+| Zustand, in dem ein Gegenstand nicht ausgegeben und nicht reserviert wird.
+
+| Ausgemustert
+| Decommissioned
+| Endzustand eines Gegenstands. Verloren oder irreparabel.
+
+| Vormerkung
+| Reservation Request
+| Platz in der Warteschlange einer Kategorie.
+
+| Reservierung
+| Reservation
+| Einem Mitglied für drei Kalendertage zugeordneter Gegenstand.
+
+| Einweisung
+| Training
+| Dokumentierte Unterweisung einer Person für eine Kategorie.
+
+| Sperre
+| Block
+| Zustand eines Mitglieds mit überfälliger Ausleihe.
+
+| Kautionsbewegung
+| Deposit Movement
+| Einzelne Buchung (Hinterlegung, Abzug, Freigabe) einer Kautionszahlung.
+
+| ZustandswechselLog
+| State Change Log
+| Unveränderlicher Eintrag über einen Zustandsübergang im System.
+|===
+
+=== 12.2 Zustandswerte
+
+==== GegenstandStatus
+
+[cols="2,5", options="header"]
+|===
+| Wert | Bedeutung
+
+| `verfuegbar`
+| Gegenstand kann ausgeliehen werden.
+
+| `reserviert`
+| Gegenstand ist für ein bestimmtes Mitglied reserviert (max. 3 Tage).
+
+| `in_ausleihe`
+| Gegenstand ist aktiv ausgeliehen.
+
+| `in_pruefung`
+| Rückgabe erfolgt, Prüfung durch Wart steht aus.
+
+| `wartungsfaellig`
+| Nutzungszähler hat Wartungsintervall erreicht; keine Ausgabe möglich.
+
+| `ausgemustert`
+| Endgültig außer Betrieb (verloren oder irreparabel).
+|===
+
+==== AusleihStatus
+
+[cols="2,5", options="header"]
+|===
+| Wert | Bedeutung
+
+| `aktiv`
+| Gegenstand ist beim Mitglied.
+
+| `zurueckgegeben`
+| Gegenstand zurückgegeben, Prüfung steht aus.
+
+| `abgeschlossen`
+| Prüfprotokoll erstellt, Ausleihe vollständig beendet.
+|===
+
+==== KautionsbewegungTyp
+
+[cols="2,5", options="header"]
+|===
+| Wert | Bedeutung
+
+| `HINTERLEGUNG`
+| Kaution wird bei Ausgabe entgegengenommen.
+
+| `ABZUG`
+| Teilweise oder vollständige Einbehaltung nach Prüfprotokoll.
+
+| `FREIGABE`
+| Rückgabe der verbleibenden Kaution nach Prüfung.
+|===
+
+=== 12.3 Abkürzungen und Kennzeichen
+
+[cols="2,5", options="header"]
+|===
+| Kürzel | Bedeutung
+
+| BR-XXX
+| Business Rule ID (z.B. BR-LND-01).
+
+| VR-XXX
+| Validation Rule ID (z.B. VR-CAT-01).
+
+| UC-XXX
+| Use Case ID (z.B. UC-LND-01).
+
+| ADR-XXX
+| Architecture Decision Record.
+
+| T-XXX
+| Threat ID (STRIDE).
+
+| R-XXX
+| Risiko-ID.
+
+| TD-XXX
+| Technische Schuld.
+|===

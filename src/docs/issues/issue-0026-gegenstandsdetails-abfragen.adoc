@@ -1,0 +1,33 @@
+= Issue 0026: Gegenstandsdetails abfragen
+:issue-id: 0026
+:type: Story
+:status: open
+:priority: Should
+:refs: UC-QRY-01, BR-LND-01, BR-LND-02, BR-LND-03, BR-LND-04
+
+== Beschreibung
+
+Als Thekendienst oder Mitglied frage ich die Details eines Gegenstands ab, inklusive aktuellem Status, Kaution, Kategorie und — optional für eine MitgliedId — ob er ausgeliehen werden darf. Bei fehlender Ausgabefähigkeit enthält die Antwort eine Liste von Gründen (BR-LND-01..04).
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Gegenstand G-001 existiert mit Status verfuegbar
+When GET /gegenstaende/G-001
+Then HTTP 200 mit id, inventarnummer, status, kautionBetrag, kategorieId
+
+Given Gegenstand G-001 ist wartungsfaellig
+And Mitglied M-001 hat keine Einweisung
+When GET /gegenstaende/G-001?mitgliedId=M-001
+Then HTTP 200 mit ausleihenMoeglich=false
+And Gründe enthalten ["ITEM_MAINTENANCE_DUE"]
+
+Given Gegenstand G-999 existiert nicht
+When GET /gegenstaende/G-999
+Then HTTP 404 mit fehlercode ITEM_NOT_FOUND
+----
+
+== Abhängigkeiten
+
+- 0025 (Abfragen)

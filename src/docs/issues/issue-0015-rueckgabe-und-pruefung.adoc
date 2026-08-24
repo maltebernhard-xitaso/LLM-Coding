@@ -1,0 +1,20 @@
+= Issue 0015: Rückgabe und Prüfung
+:issue-id: 0015
+:type: EPIC
+:status: open
+:priority: Must
+:refs: UC-RET-01, UC-INS-01, BR-RET-01, BR-RET-02, BR-INS-01, BR-INS-02, BR-INS-03, BR-INS-04, BR-DEP-01, BR-DEP-02, BR-MNT-01, BR-MNT-02, BR-RSV-04
+
+== Beschreibung
+
+Rückgabe an der Theke und anschließende Prüfung durch den Wart.
+Die Prüfung schließt die Ausleihe ab, gibt die Kaution (abzüglich Abzug) frei und löst den nächsten Schritt in der Vormerkungs-Warteschlange aus.
+
+== Akzeptanzkriterien
+
+Story-Issues 0016 und 0017 sind closed.
+
+== Abhängigkeiten
+
+- 0001
+- 0012 (Ausleihe)

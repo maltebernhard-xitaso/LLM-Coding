@@ -1,0 +1,32 @@
+= Issue 0019: Gegenstand als verloren melden
+:issue-id: 0019
+:type: Story
+:status: open
+:priority: Must
+:refs: UC-LOS-01, BR-DEP-03, BR-DEP-04, BR-DEP-05
+
+== Beschreibung
+
+Als Wart oder Thekendienst erkläre ich einen Gegenstand für verloren.
+Das System behält die gesamte Kaution ein, schließt die Ausleihe ab und setzt den Gegenstand auf `ausgemustert`.
+Der Kautionseinbehalt erfolgt automatisch ohne weiteres Prüfprotokoll.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Ausleihe A-001 ist aktiv (Gegenstand G-001, Kaution = 80 EUR), Rolle = wart
+When POST /verlust {"ausleihId":"A-001","ausloeserId":"wart-rolf"}
+Then Ausleihe A-001 hat Status abgeschlossen
+And Gegenstand G-001 hat Status ausgemustert
+And Kautionsbewegung ABZUG = 80 EUR (Volleinbehalt) im Audit-Log
+And ZustandswechselLog-Eintrag für GEGENSTAND_AUSGEMUSTERT existiert
+
+Given Rolle = thekendienst
+When POST /verlust {"ausleihId":"A-002"}
+Then dasselbe Verhalten wie bei Wart (BR-DEP-04: wer zuerst meldet)
+----
+
+== Abhängigkeiten
+
+- 0018 (Verlust)

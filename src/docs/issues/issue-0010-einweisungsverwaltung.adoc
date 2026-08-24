@@ -1,0 +1,24 @@
+= Issue 0010: Einweisungsverwaltung
+:issue-id: 0010
+:type: EPIC
+:status: open
+:priority: Must
+:refs: UC-TRN-01, BR-LND-04
+
+== Beschreibung
+
+Dokumentation von Einweisungen für Mitglieder und Kategorien über die CLI.
+Voraussetzung für das Ausleihen einweisungspflichtiger Gegenstände.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Story-Issue 0011 ist bearbeitet
+Then ist Issue 0011 geschlossen
+----
+
+== Abhängigkeiten
+
+- 0001 (Projektgrundgerüst)
+- 0007 (Katalogverwaltung)

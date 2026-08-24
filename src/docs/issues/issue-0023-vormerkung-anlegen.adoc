@@ -1,0 +1,35 @@
+= Issue 0023: Vormerkung anlegen
+:issue-id: 0023
+:type: Story
+:status: open
+:priority: Must
+:refs: UC-RSV-01, BR-RSV-01, BR-RSV-02, BR-RSV-03, BR-RSV-08
+
+== Beschreibung
+
+Als Mitglied lege ich eine Vormerkung für eine Kategorie an.
+
+Eine Vormerkung gilt für die Kategorie, nicht für einen einzelnen Gegenstand. Ein Mitglied kann mehrere Vormerkungen für dieselbe Kategorie halten — jede erhält eine eigene Position in der Warteschlange (BR-RSV-02). Ein gesperrtes Mitglied darf vormerken (BR-RSV-08), erhält aber keine Reservierung, solange es gesperrt ist.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Kategorie "Bohrhammer" (kat-1) existiert
+And Mitglied M-001 ist nicht gesperrt
+When POST /vormerkungen {"kategorieId":"kat-1","mitgliedId":"M-001"}
+Then HTTP 201 mit vormerkungId und Position in Warteschlange
+
+Given Mitglied M-001 hat bereits eine Vormerkung für kat-1
+When POST /vormerkungen {"kategorieId":"kat-1","mitgliedId":"M-001"}
+Then HTTP 201 mit neuer vormerkungId (zweite Position in Warteschlange, BR-RSV-02)
+
+Given Mitglied M-002 ist gesperrt
+When POST /vormerkungen {"kategorieId":"kat-1","mitgliedId":"M-002"}
+Then HTTP 201 (Vormerkung erlaubt, BR-RSV-08)
+And Hinweis in der Antwort: Reservierung erst nach Entsperrung
+----
+
+== Abhängigkeiten
+
+- 0022 (Vormerkung und Reservierung)

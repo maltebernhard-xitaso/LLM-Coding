@@ -1,0 +1,72 @@
+== Verteilungssicht
+
+=== 7.1 Infrastrukturübersicht
+
+Leihgut läuft als einzelner Prozess auf einem lokalen Rechner im Vereinslokal.
+Es bestehen keine Netzwerkabhängigkeiten zu externen Systemen.
+Die Persistenzschicht läuft im selben Prozess oder als lokale Datei (Technologie offen, siehe ADR-001).
+Die REST API wird auf localhost oder im lokalen Netz bereitgestellt.
+Das CLI läuft auf demselben Rechner.
+
+=== 7.2 Deployment-Diagramm
+
+[plantuml, deployment-diagram, svg]
+----
+!include <C4/C4_Deployment.puml>
+
+LAYOUT_WITH_LEGEND()
+
+Deployment_Node(club, "Lokaler Rechner (Vereinslokal)", "Computer im Vereinslokal") {
+  Deployment_Node(os, "Betriebssystem (beliebig)", "Windows / macOS / Linux") {
+    Container(app, "Leihgut-Prozess", "REST API + CLI + Domänenkern", "Einziger Prozess; Technologie TBD (ADR-001)")
+    Container(db, "Persistenz", "lokale Datenbank oder Datei", "Technologie offen (ADR-001)")
+  }
+}
+
+Deployment_Node(theke, "Thekendienst-Gerät", "Gerät an der Theke (Browser oder App)") {
+  Container(theke_client, "Thekendienst-Client", "Browser / App", "Nutzt REST API über localhost oder lokales Netz")
+}
+
+Deployment_Node(member, "Mitglied-Gerät", "Persönliches Gerät (optional)", "Nur bei lokaler Netzwerkverbindung erreichbar") {
+  Container(member_client, "Mitglied-Client", "Browser / App", "Optionaler Zugriff auf REST API")
+}
+
+Rel(theke_client, app, "HTTP", "REST / lokales Netz oder localhost")
+Rel(member_client, app, "HTTP", "REST / lokales Netz (optional)")
+Rel(app, db, "liest / schreibt", "in-process oder lokale Datei")
+----
+
+Der Wart und der Katalogverwalter nutzen das CLI direkt auf demselben Rechner — kein Netzwerkzugriff erforderlich.
+
+=== 7.3 Umgebungen
+
+[cols="1,3", options="header"]
+|===
+| Umgebung | Beschreibung
+
+| Entwicklung
+| Einzelner Entwicklungsrechner.
+  Datumsquelle durch einen kontrollierten Stub ersetzt.
+  In-Memory-Persistenz möglich, um Abhängigkeiten zu vermeiden.
+
+| Produktion
+| Rechner im Vereinslokal.
+  Persistente lokale Datenbank oder Datei.
+  Datumsquelle = Systemuhr des Rechners.
+|===
+
+=== 7.4 Austauschbare Datumsquelle
+
+Das System greift auf das aktuelle Datum ausschließlich über eine Abstraktion zu (z. B. `Clock` oder `DateProvider`).
+In Tests wird diese Abstraktion durch einen kontrollierten Stub ersetzt, der ein festes oder steuerbares Datum liefert.
+Im Produktionsbetrieb delegiert sie an die Systemuhr des lokalen Rechners.
+
+Diese Abstraktion ist die einzige „externe" Abhängigkeit des Systems — und sie ist intern.
+Ein Austausch der Implementierung erfordert keine Änderung am Domänenkern.
+
+[NOTE]
+====
+Backup-Strategie, Failover und Hochverfügbarkeit sind explizit außerhalb des Scopes.
+Der Verein öffnet zweimal pro Woche; Ausfallzeiten zwischen den Sitzungen sind ohne Konsequenz.
+Verfügbarkeit ist kein Qualitätsziel (siehe PRD).
+====

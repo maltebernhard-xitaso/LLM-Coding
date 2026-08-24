@@ -1,0 +1,41 @@
+= Issue 0017: Prüfung abschließen
+:issue-id: 0017
+:type: Story
+:status: open
+:priority: Must
+:refs: UC-INS-01, BR-INS-01, BR-INS-02, BR-INS-03, BR-INS-04, BR-DEP-01, BR-DEP-02, BR-MNT-01, BR-MNT-02, BR-RSV-04, BR-BLK-03
+
+== Beschreibung
+
+Als Wart schließe ich die Prüfung eines zurückgegebenen Gegenstands ab.
+Das Prüfprotokoll enthält Freitext-Zustandsbeschreibung und Kautionsabzug in EUR.
+Nach Abschluss: Ausleihe wird geschlossen, Nutzungszähler erhöht, Kaution automatisch freigegeben (abzgl. Abzug), Folgestatus des Gegenstands bestimmt (verfügbar/wartungsfällig/ausgemustert), ggf. Reservierung für erste wartende Vormerkung angelegt.
+Sperre des Mitglieds endet, wenn keine überfälligen Ausleihen mehr bestehen (BR-BLK-03).
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Ausleihe A-001 ist zurueckgegeben, Kaution = 60 EUR, Nutzungszähler = 9, Wartungsintervall = 10
+When leihgut-cli pruefung abschliessen --ausleihe=A-001 --abzug=10 --beschreibung="Kratzer"
+Then Ausleihe A-001 hat Status abgeschlossen
+And Kautionsbewegung ABZUG = 10 EUR und FREIGABE = 50 EUR im Audit-Log
+And Nutzungszähler des Gegenstands = 10
+And Gegenstand hat Status wartungsfaellig
+
+Given Nutzungszähler nach Prüfung < Wartungsintervall, keine Vormerkung
+When Prüfung abgeschlossen
+Then Gegenstand hat Status verfuegbar
+
+Given Vormerkung für Kategorie vorhanden, Gegenstand wird verfügbar
+When Prüfung abgeschlossen
+Then Reservierung für erstes nicht-gesperrtes Mitglied der Warteschlange angelegt
+
+Given Kautionsabzug = 120 EUR, hinterlegte Kaution = 60 EUR
+When leihgut-cli pruefung abschliessen --ausleihe=A-001 --abzug=120
+Then HTTP 422 mit fehlercode DEDUCTION_EXCEEDS_DEPOSIT
+----
+
+== Abhängigkeiten
+
+- 0015 (Rückgabe und Prüfung)

@@ -5,8 +5,9 @@ inputPath = 'src/docs'
 asciidoctorRequires = ['asciidoctor-diagram']
 
 inputFiles = [
-    [file: 'specs/prd.adoc',  formats: ['html5']],
-    [file: 'specs/spec.adoc', formats: ['html5']],
+    [file: 'specs/prd.adoc',   formats: ['html5']],
+    [file: 'specs/spec.adoc',  formats: ['html5']],
+    [file: 'arc42/arc42.adoc', formats: ['html5']],
 ]
 
 imageDirs = []
@@ -35,7 +36,7 @@ microsite.with {
     fontBody    = ''
     fontMono    = ''
     fontCssUrl  = ''
-    menu = ['Leihgut': 'Leihgut']
+    menu = ['Leihgut': 'Leihgut', 'Architektur': 'Architektur']
     footerMail    = ''
     footerTwitter = ''
     footerSO      = ''

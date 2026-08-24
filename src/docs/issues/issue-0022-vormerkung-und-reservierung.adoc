@@ -1,0 +1,26 @@
+= Issue 0022: Vormerkung und Reservierung
+:issue-id: 0022
+:type: EPIC
+:status: open
+:priority: Must
+:refs: UC-RSV-01, BR-RSV-01, BR-RSV-02, BR-RSV-03, BR-RSV-04, BR-RSV-05, BR-RSV-06, BR-RSV-07, BR-RSV-08, BR-RSV-09, BR-BLK-01, BR-BLK-02, BR-BLK-03
+
+== Beschreibung
+
+Verwaltung der Vormerkungs-Warteschlange pro Kategorie, Reservierungserstellung nach Prüfungsabschluss sowie lazy Verfall von Reservierungen.
+
+Ein Mitglied kann sich für eine Kategorie vormerken lassen. Sobald ein Gegenstand der Kategorie verfügbar wird, erhält das erste nicht-gesperrte Mitglied der Warteschlange eine Reservierung. Reservierungen verfallen nach 3 Kalendertagen, wenn sie nicht in eine Ausleihe umgewandelt werden. Der Verfall wird lazy geprüft — beim nächsten Zugriff auf den Gegenstand — ohne Hintergrundprozess.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Story-Issue 0023 ist closed
+And Story-Issue 0024 ist closed
+Then EPIC 0022 gilt als abgeschlossen
+----
+
+== Abhängigkeiten
+
+- 0001 (Projektinitialisierung)
+- 0007 (Katalogverwaltung)

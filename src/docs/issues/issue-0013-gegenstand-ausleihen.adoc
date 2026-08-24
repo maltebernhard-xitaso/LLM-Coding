@@ -1,0 +1,43 @@
+= Issue 0013: Gegenstand ausleihen
+:issue-id: 0013
+:type: Story
+:status: open
+:priority: Must
+:refs: UC-LND-01, BR-LND-01, BR-LND-02, BR-LND-03, BR-LND-04, BR-LND-05, BR-MNT-04
+
+== Beschreibung
+
+Als Thekendienst leihe ich einen Gegenstand an ein Mitglied aus.
+Das System prüft in dieser Reihenfolge: (1) Status verfügbar oder für dieses Mitglied reserviert (BR-LND-01), (2) Mitglied nicht gesperrt (BR-LND-03), (3) max. 3 aktive Ausleihen (BR-LND-02), (4) Einweisung vorhanden falls nötig (BR-LND-04), (5) nicht wartungsfällig (BR-MNT-04).
+Bei Erfolg wird Kaution hinterlegt, Rückgabefrist gesetzt und Audit-Log-Eintrag erstellt.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Gegenstand G-001 ist verfügbar, Mitglied M-001 ist nicht gesperrt, hat 0 Ausleihen, Kategorie nicht einweisungspflichtig
+When POST /ausleihen {"gegenstandId":"G-001","mitgliedId":"M-001"}
+Then HTTP 201 mit ausleihId, kautionBetrag, rueckgabefrist
+And Gegenstand G-001 hat Status in_ausleihe
+And Kautionsbewegung HINTERLEGUNG ist im Audit-Log
+
+Given Mitglied M-002 ist gesperrt
+When POST /ausleihen {"gegenstandId":"G-001","mitgliedId":"M-002"}
+Then HTTP 422 mit fehlercode MEMBER_BLOCKED
+
+Given Mitglied M-003 hat bereits 3 aktive Ausleihen
+When POST /ausleihen {"gegenstandId":"G-002","mitgliedId":"M-003"}
+Then HTTP 422 mit fehlercode LOAN_LIMIT_EXCEEDED
+
+Given Gegenstand G-003 ist einweisungspflichtig, Mitglied M-004 hat keine Einweisung
+When POST /ausleihen {"gegenstandId":"G-003","mitgliedId":"M-004"}
+Then HTTP 422 mit fehlercode TRAINING_REQUIRED
+
+Given Gegenstand G-004 ist wartungsfällig
+When POST /ausleihen {"gegenstandId":"G-004","mitgliedId":"M-001"}
+Then HTTP 422 mit fehlercode ITEM_MAINTENANCE_DUE
+----
+
+== Abhängigkeiten
+
+- 0012 (Ausleihe)

@@ -1,0 +1,32 @@
+= Issue 0028: Ausleihen eines Mitglieds abfragen
+:issue-id: 0028
+:type: Story
+:status: open
+:priority: Should
+:refs: UC-QRY-03, BR-BLK-01, BR-BLK-02
+
+== Beschreibung
+
+Als Mitglied oder Thekendienst frage ich die aktiven und abgeschlossenen Ausleihen eines Mitglieds ab. Die Antwort enthält für jede Ausleihe: GegenstandId, Status, Rückgabefrist, Überfälligkeit und ob das Mitglied gesperrt ist (BR-BLK-01, BR-BLK-02).
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Mitglied M-001 hat 2 aktive und 1 abgeschlossene Ausleihe
+When GET /mitglieder/M-001/ausleihen
+Then HTTP 200 mit 3 Ausleihen und gesperrt=false
+
+Given Mitglied M-002 hat 1 überfällige Ausleihe
+When GET /mitglieder/M-002/ausleihen
+Then HTTP 200 mit gesperrt=true
+And die überfällige Ausleihe ist als überfällig markiert
+
+Given Mitglied M-999 hat keine Ausleihen
+When GET /mitglieder/M-999/ausleihen
+Then HTTP 200 mit leerer Liste und total=0
+----
+
+== Abhängigkeiten
+
+- 0025 (Abfragen)

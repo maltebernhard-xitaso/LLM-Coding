@@ -1,0 +1,34 @@
+= Issue 0006: Audit-Log-Mechanismus
+:issue-id: 0006
+:type: Story
+:status: open
+:priority: Must
+:refs: 04-audit-log.adoc, BR-DEP-05, UC-QRY-01
+
+== Beschreibung
+
+Jede Zustandsänderung an einem Gegenstand oder einer Ausleihe sowie jede Kautionsbewegung erzeugt automatisch einen ZustandswechselLog-Eintrag.
+Jeder Eintrag enthält: Ereignistyp, EntityId, Von-Status, Nach-Status, Zeitstempel und Auslöser.
+Kautionsbewegungen speichern zusätzlich den Betrag und den Typ (HINTERLEGUNG, ABZUG oder FREIGABE).
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given eine abgeschlossene Ausleihe mit Kautionsabzug
+When der Audit-Log für diese Ausleihe abgefragt wird
+Then enthält er Einträge für AUSLEIHE_GESTARTET, KAUTION_HINTERLEGT, PRUEFUNG_ABGESCHLOSSEN und KAUTION_FREIGEGEBEN
+And jeder Eintrag hat einen Zeitstempel und einen Auslöser
+
+Given eine Kautionsbewegung vom Typ HINTERLEGUNG
+When der Kautionssaldo aus allen Bewegungen berechnet wird
+Then ist die Abweichung zwischen hinterlegtem Betrag und der Summe aus Abzügen und Freigaben gleich 0 Cent
+
+Given eine Zustandsänderung an einem Gegenstand
+When die Änderung gespeichert wird
+Then existiert ein ZustandswechselLog-Eintrag mit Von-Status, Nach-Status, Zeitstempel und Auslöser
+----
+
+== Abhängigkeiten
+
+- 0001 (Projektgrundgerüst)

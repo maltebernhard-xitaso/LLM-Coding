@@ -1,0 +1,73 @@
+== Randbedingungen
+
+Randbedingungen begrenzen den Lösungsraum für Design- und Implementierungsentscheidungen.
+Sie sind nicht verhandelbar und gelten für alle Releases, sofern nicht explizit befristet.
+
+=== 2.1 Technische Randbedingungen
+
+[cols="2,3", options="header"]
+|===
+| Randbedingung | Begründung
+
+| REST-API für Thekendienst und Mitglied
+| Kein Web-Frontend; Compiler und Tests wirken als vollständige Fehlerkorrektur.
+
+| CLI für Wart und Katalogverwaltung
+| Privilegierte Operationen ohne GUI-Aufwand.
+
+| Kein Web-Frontend
+| In Release 1 nicht vorgesehen; visuelle Konsistenz lässt sich nicht automatisch prüfen.
+
+| Ein Prozess, lokal startbar
+| Keine externe Abhängigkeit; der Verein hat keine Serverinfrastruktur.
+
+| Keine externen Dienste
+| Kein Mail, keine Zahlung, keine Cloud.
+
+| Austauschbare Datumsquelle
+| Fristen müssen in Tests kontrollierbar sein.
+
+| Keine Authentifizierung in Release 1
+| Rolle wird via Header bzw. Flag übergeben und nicht geprüft.
+  Bewusste Vereinfachung für Release 1.
+|===
+
+=== 2.2 Organisatorische Randbedingungen
+
+[cols="2,3", options="header"]
+|===
+| Randbedingung | Begründung
+
+| Release 1 ist vollständig im Umfang der Spezifikation
+| Mitgliederverwaltung, Kassenführung, Benachrichtigungen und Web-UI sind Out of Scope.
+
+| Sprache, Framework, Persistenz frei wählbar
+| Keine organisatorische Vorgabe.
+
+| Technologieentscheidung offen
+| Wird als ADR-001 festgehalten, sobald entschieden.
+|===
+
+=== 2.3 Konventionen
+
+[cols="2,3", options="header"]
+|===
+| Konvention | Beschreibung
+
+| Ubiquitous Language
+| Alle Begriffe im Code folgen dem Glossar des PRD.
+  Keine eigenen Synonyme.
+
+| Docs-as-Code
+| Dokumentation in AsciiDoc, versionskontrolliert, gebaut per docToolchain.
+
+| Conventional Commits
+| Commit-Nachrichten folgen dem Conventional Commits Standard.
+
+| Testbarkeit
+| Jeder Test referenziert seine Use-Case-ID.
+
+| Definition of Done
+| Alle Tests grün, Gherkin-Abdeckung aller Business Rules,
+  Spezifikation und Architekturdokumentation aktuell.
+|===

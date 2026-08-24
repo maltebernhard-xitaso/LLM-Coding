@@ -1,0 +1,32 @@
+= Issue 0016: Rückgabe entgegennehmen
+:issue-id: 0016
+:type: Story
+:status: open
+:priority: Must
+:refs: UC-RET-01, BR-RET-01, BR-RET-02
+
+== Beschreibung
+
+Als Thekendienst nehme ich einen zurückgebrachten Gegenstand entgegen.
+Das System versetzt den Gegenstand in den Status `in_pruefung` und die Ausleihe in `zurueckgegeben`.
+Der Thekendienst kann Auffälligkeiten im Freitext erfassen, entscheidet aber nicht über die Kaution.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Ausleihe A-001 ist aktiv, Gegenstand G-001 ist in_ausleihe
+When POST /rueckgaben {"ausleihId":"A-001","auffaelligkeiten":"Kratzer an Gehäuse"}
+Then HTTP 200
+And Gegenstand G-001 hat Status in_pruefung
+And Ausleihe A-001 hat Status zurueckgegeben
+And ZustandswechselLog-Eintrag für in_ausleihe→in_pruefung existiert
+
+Given Ausleihe A-002 ist bereits abgeschlossen
+When POST /rueckgaben {"ausleihId":"A-002"}
+Then HTTP 422 mit fehlercode LOAN_ALREADY_CLOSED
+----
+
+== Abhängigkeiten
+
+- 0015 (Rückgabe und Prüfung)

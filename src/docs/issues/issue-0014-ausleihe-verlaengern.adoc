@@ -1,0 +1,38 @@
+= Issue 0014: Ausleihe verlängern
+:issue-id: 0014
+:type: Story
+:status: open
+:priority: Must
+:refs: UC-LND-02, BR-LND-06, BR-LND-07, BR-LND-08
+
+== Beschreibung
+
+Als Mitglied (über API) oder Thekendienst verlängere ich eine aktive Ausleihe um die volle Leihdauer der Kategorie.
+Verlängerung ist einmalig je Ausleihe möglich.
+Sie ist ausgeschlossen wenn: bereits verlängert, überfällig, oder Kategorie hat offene Vormerkung.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Ausleihe A-001 ist aktiv, nicht verlängert, nicht überfällig, keine Vormerkung für Kategorie
+When POST /ausleihen/A-001/verlaengerung
+Then HTTP 200, neue Rückgabefrist = alte Frist + Leihdauer
+And verlaengert = true
+
+Given Ausleihe A-002 wurde bereits verlängert
+When POST /ausleihen/A-002/verlaengerung
+Then HTTP 422 mit fehlercode ALREADY_EXTENDED
+
+Given Kategorie hat offene Vormerkung
+When POST /ausleihen/A-003/verlaengerung
+Then HTTP 422 mit fehlercode RESERVATION_EXISTS
+
+Given Ausleihe A-004 ist überfällig
+When POST /ausleihen/A-004/verlaengerung
+Then HTTP 422 mit fehlercode LOAN_OVERDUE
+----
+
+== Abhängigkeiten
+
+- 0012 (Ausleihe)

@@ -1,0 +1,37 @@
+= Issue 0009: Gegenstand anlegen
+:issue-id: 0009
+:type: Story
+:status: open
+:priority: Must
+:refs: UC-CAT-01, BR-CAT-01, BR-CAT-03, BR-CAT-04, VR-CAT-02
+
+== Beschreibung
+
+Als Katalogverwalter lege ich einen neuen Gegenstand mit Inventarnummer, Kategorie-ID und Wiederbeschaffungswert über die CLI an.
+Die Kaution wird automatisch berechnet (20 % des Wiederbeschaffungswerts, kaufmännisch gerundet, min. 5 €, max. 100 €).
+Eine doppelte Inventarnummer wird abgelehnt.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Kategorie "Bohrhammer" (id=kat-1) existiert
+When leihgut-cli gegenstand anlegen --inventarnummer="INV-001" --kategorie=kat-1 --wert=300
+Then wird Gegenstand angelegt mit berechneter Kaution = 60 EUR
+
+Given Gegenstand INV-001 existiert bereits
+When leihgut-cli gegenstand anlegen --inventarnummer="INV-001" --kategorie=kat-1 --wert=100
+Then ist Exit-Code 1 und stderr enthält "Inventarnummer bereits vergeben"
+
+Given Wiederbeschaffungswert = 10 EUR
+When Kaution berechnet wird
+Then ist Kaution = 5 EUR (Minimum)
+
+Given Wiederbeschaffungswert = 1000 EUR
+When Kaution berechnet wird
+Then ist Kaution = 100 EUR (Maximum)
+----
+
+== Abhängigkeiten
+
+- 0007 (Katalogverwaltung)

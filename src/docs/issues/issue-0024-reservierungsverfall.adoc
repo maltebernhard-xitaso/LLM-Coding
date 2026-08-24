@@ -1,0 +1,36 @@
+= Issue 0024: Reservierungsverfall
+:issue-id: 0024
+:type: Story
+:status: open
+:priority: Must
+:refs: BR-RSV-05, BR-RSV-06, BR-RSV-09, ADR-004
+
+== Beschreibung
+
+Reservierungen verfallen nach 3 Kalendertagen (BR-RSV-05). Der Verfall wird lazy geprüft: Er wird beim nächsten Zugriff auf den Gegenstand festgestellt, ohne dass ein Hintergrundprozess läuft (ADR-004). Nach dem Verfall rückt das nächste nicht-gesperrte Mitglied der Warteschlange vor (BR-RSV-06), oder der Gegenstand wird verfügbar, falls keine weitere Vormerkung besteht.
+
+Ein gesperrtes Mitglied wird bei der Reservierungsvergabe übersprungen (BR-RSV-09), behält aber seinen Platz in der Warteschlange für den Zeitpunkt nach der Entsperrung.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Gegenstand G-001 ist reserviert für M-001
+And verfaelltAm = 2026-01-10
+And aktuelles Datum (Clock) = 2026-01-11
+When POST /ausleihen {"gegenstandId":"G-001","mitgliedId":"M-002"}
+Then Reservierung für M-001 wird als verfallen markiert
+And M-001 behält seinen Platz in der Warteschlange
+And wenn keine weitere Vormerkung: Gegenstand wird verfügbar und Ausleihe für M-002 wird angelegt
+
+Given Gegenstand G-001 ist reserviert für M-001 (gesperrt)
+And verfaelltAm = morgen (Reservierung noch gültig)
+When eine neue Reservierung für die Kategorie ausgelöst wird
+Then wird M-001 übersprungen (BR-RSV-09)
+And nächstes nicht-gesperrtes Mitglied erhält die Reservierung
+And M-001 behält seinen Platz in der Warteschlange
+----
+
+== Abhängigkeiten
+
+- 0022 (Vormerkung und Reservierung)

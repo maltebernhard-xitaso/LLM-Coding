@@ -1,0 +1,236 @@
+== Querschnittliche Konzepte
+
+Dieses Kapitel beschreibt die fünf verpflichtenden Basiskonzepte, die alle Architekturschichten übergreifen.
+Sie gelten für den gesamten Leihgut-Stack (REST API, CLI, Domänenkern, Persistenz).
+
+=== 8.1 Bedrohungsmodell (STRIDE)
+
+Die STRIDE-Analyse bezieht sich auf Release 1: einzelner Prozess, lokales Netz, keine Authentifizierungsdurchsetzung.
+
+==== Bedrohungsregister
+
+[cols="1,1,3,2", options="header"]
+|===
+| ID | Kategorie | Bedrohung | Zielobjekt
+
+| T-001
+| Spoofing
+| Jeder kann die Rolle `wart` im `X-Role`-Header setzen und Prüfprotokolle erstellen.
+| REST API
+
+| T-002
+| Spoofing
+| Jeder kann eine beliebige `mitgliedId` angeben und in deren Namen Ausleihen tätigen.
+| REST API
+
+| T-003
+| Tampering
+| Direkte Manipulation der Persistenzschicht (lokale Datei/DB) umgeht alle Domänenregeln.
+| Persistenz
+
+| T-004
+| Repudiation
+| Ohne Login ist nicht nachweisbar, wer eine Aktion ausgelöst hat.
+| AuditLog
+
+| T-005
+| Information Disclosure
+| Alle Mitgliedaktivitäten sind ohne Authentifizierung einsehbar.
+| REST API
+
+| T-006
+| Elevation of Privilege
+| Ein Mitglied kann CLI-Befehle des Warts ausführen, wenn es lokalen Rechnerzugriff hat.
+| CLI
+
+| T-007
+| Denial of Service
+| Unbegrenzte Anfragen ohne Rate Limiting könnten die Antwortzeit > 300 ms treiben.
+| REST API
+|===
+
+==== Scope-Hinweis
+
+T-001, T-002, T-005, T-006 sind in Release 1 bewusst akzeptiert.
+Der Verein hat keinen öffentlichen Internetzugang für die API — sie ist ausschließlich im Vereinslokal erreichbar (vgl. Randbedingungen, Kapitel 2).
+T-003 liegt in der Betriebsverantwortung des Vereins (OS-Berechtigungen auf dem lokalen Rechner).
+T-004 wird durch den AuditLog gemildert: jeder Eintrag enthält Zeitstempel, Ereignistyp und Auslöser.
+T-007 ist durch das geringe Datenvolumen (400 Gegenstände, 800 Mitglieder) minimal.
+
+=== 8.2 Sicherheitskonzept
+
+Jede Maßnahme referenziert die T-IDs aus dem Bedrohungsregister, die sie schließt.
+
+[cols="2,1,3", options="header"]
+|===
+| Maßnahme | Schließt | Beschreibung
+
+| Netzwerksegmentierung
+| T-001, T-002, T-005, T-006
+| Die REST API ist ausschließlich im Intranet des Vereinslokals erreichbar; kein öffentlicher Internetzugang wird konfiguriert.
+
+| AuditLog (ZustandswechselLog + Kautionsbewegung)
+| T-004
+| Jede Zustandsänderung und jede Kautionsbewegung wird als unveränderlicher Eintrag mit Zeitstempel, Ereignistyp und Auslöser gespeichert (vgl. Abschnitt 8.4).
+
+| Domänenregeln als einzige Schreibschnittstelle
+| T-003
+| Alle Schreiboperationen laufen durch den Domänenkern; direkter Datenbankzugriff unter Umgehung der Domänenschicht ist ein Betriebsrisiko (R-003) und liegt außerhalb des Anwendungsbereichs von Release 1.
+
+| Authentifizierung in Release 2
+| T-001, T-002, T-005
+| Geplante Maßnahme gemäß ADR-005 und Risikoeintrag R-001; schiebt die vollständige Schließung dieser Bedrohungen auf Release 2.
+
+| OS-Berechtigungen für CLI
+| T-006
+| Der Rechner im Vereinslokal ist physisch gesichert; der Zugang zum Betriebssystemkonto des Warts obliegt dem Vereinsvorstand.
+|===
+
+=== 8.3 Testkonzept
+
+==== Testpyramide
+
+[cols="1,1,2,2", options="header"]
+|===
+| Ebene | Typ | Verantwortung | Referenz
+
+| Unit
+| Domänenlogik-Tests
+| Jede Business Rule isoliert getestet — keine Datenbank, kein HTTP, keine externen Abhängigkeiten.
+| BR-ID im Testkommentar (z. B. `// BR-CAT-04`)
+
+| Integration
+| Service + Persistenz
+| Echte Datenbankschicht in einer In-Memory-Variante; kein HTTP-Stack.
+| UC-ID im Testkommentar (z. B. `// UC-LND-01`)
+
+| System / E2E
+| REST API + CLI + DB
+| Vollständiger Stack mit kontrollierter Datumsquelle; alle Gherkin-Szenarien aus der Spezifikation.
+| Gherkin-Feature-Dateien, UC-IDs
+|===
+
+==== Traceability
+
+Jeder Test referenziert mindestens eine Use-Case-ID und/oder eine BR-ID als Kommentar in der ersten Zeile des Testfalls.
+Das Definition of Done für Release 1 verlangt, dass alle 30 Business Rules durch mindestens ein Gherkin-Szenario abgedeckt sind.
+
+==== Datumssteuerung
+
+Die Datumsquelle ist austauschbar (Interface `DatumsQuelle`, Implementierungen `SystemDatumsQuelle` und `FesteDatumsQuelle`).
+Zeitabhängige Tests — insbesondere für den Reservierungsverfall (BR-RSV-05) und die Überfälligkeitsberechnung (BR-BLK-01, BR-BLK-02) — laufen ohne Wartezeit durch Injektion einer festen Datumsquelle.
+
+==== Invariantentests
+
+Neben beispielbasierten Tests sind Invariantentests vorgesehen, die eine Eigenschaft über einen Wertebereich hinweg prüfen:
+
+* *Kautionsberechnung* (BR-CAT-04): Die berechnete Kaution liegt stets im Intervall [5, 100] — unabhängig von Listenpreis und Kategorie.
+* *Kautionsbilanz*: Für jeden abgeschlossenen Ausleihvorgang gilt: hinterlegte Kaution = Summe aller Kautionsabzüge + freigegebener Restbetrag.
+
+Diese Invarianten schlagen fehl, sobald eine Änderung die Einheit, die Granularität oder die Kardinalität eines Eingabewerts verändert.
+
+=== 8.4 Observability
+
+==== Strukturiertes Logging
+
+Alle Zustandswechsel und Kautionsbewegungen werden als `ZustandswechselLog`-Entitäten in der Persistenzschicht gespeichert.
+Ein Eintrag enthält folgende Felder:
+
+[cols="1,3", options="header"]
+|===
+| Feld | Bedeutung
+
+| `ereignisTyp`
+| Fachlicher Ereignistyp aus dem Ereigniskatalog (s. u.)
+
+| `entityId`
+| ID des betroffenen Gegenstands oder Ausleihvorgangs
+
+| `vonStatus`
+| Zustand vor der Transition (null bei Neuanlage)
+
+| `nachStatus`
+| Zustand nach der Transition
+
+| `zeitstempel`
+| UTC-Zeitpunkt des Ereignisses
+
+| `ausloeserId`
+| ID des auslösenden Mitglieds oder Warts; `SYSTEM` für automatische Übergänge
+|===
+
+==== Ereigniskatalog
+
+17 Ereignistypen sind in der Spezifikation (Kapitel `04-audit-log.adoc`) definiert, darunter:
+
+`AUSLEIHE_GESTARTET`, `KAUTION_HINTERLEGT`, `GEGENSTAND_AUSGEGEBEN`, `GEGENSTAND_ZURUECKGEGEBEN`,
+`KAUTION_FREIGEGEBEN`, `KAUTION_ABGEZOGEN`, `RESERVIERUNG_ERSTELLT`, `RESERVIERUNG_VERFALLEN`,
+`PRUEFUNG_ABGESCHLOSSEN`, `PRUEFUNG_FAELLIG`, `MITGLIED_GESPERRT`, `MITGLIED_ENTSPERRT`,
+`MAHNUNG_GESENDET`, `GEGENSTAND_AUSGEMUSTERT`.
+
+==== Metriken (Release 1 minimal)
+
+In Release 1 sind keine dedizierten Metriken-Endpunkte vorgesehen.
+REST-API-Antwortzeiten können über HTTP-Server-Logs gemessen werden.
+Das Qualitätsziel < 300 ms Antwortzeit bei gleichzeitiger Last gilt für das lokale Vereinsnetz mit geringem Datenvolumen.
+
+==== Audit Trail
+
+Die Kombination aus `ZustandswechselLog` und `Kautionsbewegung` ermöglicht eine lückenlose Nachvollziehbarkeit für alle vier Qualitätsziele des PRD:
+Korrektheit der Leihvorgänge, Nachvollziehbarkeit von Kautionen, Einhaltung von Prüffristen und Transparenz von Sperrungen.
+
+=== 8.5 Fehlerbehandlung
+
+==== Domänenausnahmen
+
+Jede verletzte Business Rule erzeugt eine typisierte Domänenausnahme, z. B.:
+
+* `GegenstandNichtVerfügbarException` (BR-LND-01)
+* `MitgliedGesperrtException` (BR-BLK-03)
+* `MaximaleAusleihenErreichtException` (BR-LND-02)
+* `ReservierungAbgelaufenException` (BR-RSV-05)
+
+An der API-Grenze übersetzt ein Ausnahme-Mapper jede Domänenausnahme in eine strukturierte Fehlerantwort gemäß Schnittstellenvertrag (`02-interface-contract.adoc`).
+
+==== HTTP-Fehlerantworten
+
+[cols="2,1,2", options="header"]
+|===
+| Situation | HTTP-Status | Fehlercode (Beispiel)
+
+| Business-Rule-Verletzung
+| 422 Unprocessable Entity
+| `ITEM_NOT_AVAILABLE`, `MEMBER_BLOCKED`, `MAX_LOANS_REACHED`
+
+| Entität nicht gefunden
+| 404 Not Found
+| `ITEM_NOT_FOUND`, `MEMBER_NOT_FOUND`
+
+| Validierungsfehler (fehlende/ungültige Felder)
+| 400 Bad Request
+| `VALIDATION_ERROR`
+
+| Unbekannter interner Fehler
+| 500 Internal Server Error
+| `INTERNAL_ERROR`
+|===
+
+==== CLI-Fehlerbehandlung
+
+Die CLI gibt folgende Exit-Codes zurück:
+
+* `0` — Erfolg
+* `1` — Fachlicher Fehler (Business-Rule-Verletzung, Entität nicht gefunden)
+* `2` — Technischer Fehler (Datenbankfehler, unerwartete Ausnahme)
+
+Fehlermeldungen werden auf `stderr` ausgegeben; Erfolgsmeldungen und Datenausgaben auf `stdout`.
+
+==== Datumsquelle
+
+Falls die Datumsquelle nicht antwortet (theoretisch, da sie prozessintern ist), wird auf die Systemuhr zurückgefallen.
+Ein Circuit Breaker ist nicht erforderlich — es gibt keine Netzwerkgrenze.
+
+==== Transaktionen
+
+Alle schreibenden Operationen sind atomar: Schlägt die Kautionsbewegung nach der Anlage eines Ausleihvorgangs fehl, wird die gesamte Operation zurückgerollt.
+Die konkrete Transaktionsstrategie (z. B. ACID-Datenbank vs. optimistisches Locking) hängt von der gewählten Persistenztechnologie ab (ADR-001, offen).

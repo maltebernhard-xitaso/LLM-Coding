@@ -1,0 +1,141 @@
+== Bausteinsicht
+
+Die Bausteinsicht zeigt die statische Zerlegung des Systems in Bausteine und deren Beziehungen.
+Level 1 beschreibt die Container des Gesamtsystems; Level 2 verfeinert den Domänenkern in seine fachlichen Komponenten.
+
+=== 5.1 Whitebox-Gesamtsystem (Level 1)
+
+Das System besteht aus zwei Schnittstellencontainern (REST API, CLI), einem gemeinsamen Domänenkern und einer technologieagnostischen Persistenzschicht.
+REST API und CLI teilen sich denselben Domänenkern — es gibt keine duplizierte Fachlogik.
+
+[plantuml, container-diagram, svg]
+----
+@startuml
+!include <C4/C4_Container.puml>
+
+Person(thekendienst, "Thekendienst")
+Person(mitglied, "Mitglied")
+Person(wart, "Wart")
+Person(katalog, "Katalogverwalter")
+
+System_Boundary(leihgut, "Leihgut") {
+  Container(api, "REST API", "HTTP/JSON", "Ausleihe, Rückgabe, Abfrage, Verlängerung, Vormerkung")
+  Container(cli, "CLI leihgut-cli", "stdin/stdout", "Prüfprotokoll, Wartung, Katalogpflege, Ausmusterung")
+  Container(domain, "Domänenkern", "Sprache offen", "Alle Fachregeln: Ausleihe, Kaution, Prüfung, Vormerkung, Sperre, Wartung")
+  ContainerDb(db, "Persistenz", "Technologie offen", "Gegenstände, Ausleihen, Kautionsbewegungen, Audit-Log")
+}
+
+Rel(thekendienst, api, "HTTP/JSON")
+Rel(mitglied, api, "HTTP/JSON")
+Rel(wart, cli, "stdin/stdout")
+Rel(katalog, cli, "stdin/stdout")
+Rel(api, domain, "ruft auf")
+Rel(cli, domain, "ruft auf")
+Rel(domain, db, "liest/schreibt")
+
+@enduml
+----
+
+==== Begründung der Zerlegung
+
+Die Trennung von REST API und CLI als eigenständige Container erlaubt es, beide Kanäle unabhängig voneinander zu deployen und zu sichern, ohne Fachlogik zu duplizieren.
+Der Domänenkern ist technologieunabhängig — er kennt weder HTTP noch stdin/stdout.
+Die Persistenzschicht ist bewusst technologieoffen gehalten, da die Datenbankentscheidung noch aussteht.
+
+==== Enthaltene Bausteine (Level 1)
+
+[cols="1,1,2", options="header"]
+|===
+| Baustein | Art | Verantwortung
+
+| REST API
+| Container
+| Nimmt HTTP-Anfragen von Thekendienst und Mitglied entgegen, validiert Eingaben, delegiert an den Domänenkern, liefert JSON-Antworten.
+
+| CLI leihgut-cli
+| Container
+| Verarbeitet Kommandozeilenbefehle von Wart und Katalogverwalter; nutzt dieselben Domänendienste wie die REST API.
+
+| Domänenkern
+| Container
+| Enthält alle Fachregeln: Ausleihe, Rückgabe, Prüfung, Kaution, Vormerkung, Wartung, Audit. Keine Abhängigkeit zu Schnittstellentechnologien.
+
+| Persistenz
+| ContainerDb
+| Speichert alle fachlichen Daten: Gegenstände, Ausleihen, Kautionsbewegungen, Audit-Log. Technologie noch offen.
+|===
+
+=== 5.2 Whitebox Domänenkern (Level 2)
+
+Der Domänenkern gliedert sich in acht fachliche Services.
+Jeder Service kapselt genau einen Bounded Context; sie kommunizieren nicht direkt miteinander, sondern ausschließlich über den aufrufenden Container (REST API oder CLI).
+
+[plantuml, component-diagram, svg]
+----
+@startuml
+!include <C4/C4_Component.puml>
+
+Container_Boundary(api_cli, "REST API / CLI") {
+  Component(api_adapter, "REST API", "HTTP/JSON", "Delegiert an Domänendienste")
+  Component(cli_adapter, "CLI", "stdin/stdout", "Delegiert an Domänendienste")
+}
+
+Container_Boundary(domain, "Domänenkern") {
+  Component(katalog, "KatalogService", "Domänendienst", "Verwaltung von Kategorien und Gegenständen (CRUD)")
+  Component(ausleihe, "AusleihService", "Domänendienst", "Ausgabe mit 6 Vorbedingungen (BR-LND-01..05, BR-MNT-04), Kautionshinterlegung, Fristsetzung")
+  Component(rueckgabe, "RückgabeService", "Domänendienst", "Entgegennahme der Rückgabe, Übergang nach in_pruefung")
+  Component(pruefung, "PrüfungService", "Domänendienst", "Prüfprotokoll, Ausleiheabschluss, Kautionsfreigabe, Folgestate-Routing")
+  Component(kaution, "KautionService", "Domänendienst", "Kautionsbewegungen: HINTERLEGUNG, ABZUG, FREIGABE")
+  Component(vormerkung, "VormerkungService", "Domänendienst", "Warteschlange je Kategorie, Lazy-Verfall, Sperrlogik")
+  Component(wartung, "WartungService", "Domänendienst", "Nutzungszähler, Wartungsfälligkeit, Wartungsabschluss")
+  Component(audit, "AuditService", "Domänendienst", "Unveränderlicher Log aller Zustandswechsel und Kautionsbewegungen")
+}
+
+Rel(api_adapter, katalog, "ruft auf")
+Rel(api_adapter, ausleihe, "ruft auf")
+Rel(api_adapter, rueckgabe, "ruft auf")
+Rel(api_adapter, vormerkung, "ruft auf")
+Rel(cli_adapter, pruefung, "ruft auf")
+Rel(cli_adapter, wartung, "ruft auf")
+Rel(cli_adapter, katalog, "ruft auf")
+Rel(ausleihe, kaution, "erzeugt HINTERLEGUNG")
+Rel(pruefung, kaution, "erzeugt ABZUG / FREIGABE")
+Rel(ausleihe, audit, "schreibt ZustandswechselLog")
+Rel(rueckgabe, audit, "schreibt ZustandswechselLog")
+Rel(pruefung, audit, "schreibt ZustandswechselLog")
+Rel(wartung, audit, "schreibt ZustandswechselLog")
+Rel(kaution, audit, "schreibt KautionsereignisLog")
+
+@enduml
+----
+
+==== Beschreibung der Bausteine (Level 2)
+
+[cols="1,3", options="header"]
+|===
+| Baustein | Verantwortung
+
+| KatalogService
+| Verwaltung von Kategorien und Gegenständen (CRUD); setzt Kautionsbetrag und Ausleihdauer je Kategorie.
+
+| AusleihService
+| Ausgabe mit allen 6 Vorbedingungen (BR-LND-01..05, BR-MNT-04), Kautionshinterlegung, Fristsetzung.
+
+| RückgabeService
+| Entgegennahme der Rückgabe, Übergang des Gegenstands in den Zustand `in_pruefung`.
+
+| PrüfungService
+| Erstellt Prüfprotokoll, schließt die Ausleihe ab, gibt Kaution frei oder zieht sie ab, leitet den Folgestate ein (verfügbar / wartungsfällig / ausgemustert).
+
+| KautionService
+| Verwaltet Kautionsbewegungen als First-Class-Entitäten (HINTERLEGUNG, ABZUG, FREIGABE) mit vollständigem Verlauf.
+
+| VormerkungService
+| Verwaltet die Reservierungswarteschlange je Kategorie; prüft Sperrungen lazy beim Aktivieren einer Vormerkung; verfällt automatisch nach Ablauf der Haltefrist.
+
+| WartungService
+| Zählt Nutzungszyklen, markiert Gegenstände als wartungsfällig, protokolliert Wartungsabschluss und gibt den Gegenstand wieder frei.
+
+| AuditService
+| Schreibt unveränderliche ZustandswechselLog- und KautionsereignisLog-Einträge für alle relevanten Domänenereignisse.
+|===

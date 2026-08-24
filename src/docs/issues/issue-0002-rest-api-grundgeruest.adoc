@@ -1,0 +1,31 @@
+= Issue 0002: REST-API-Grundgerüst
+:issue-id: 0002
+:type: Story
+:status: open
+:priority: Must
+:refs: ADR-002, 02-interface-contract.adoc
+
+== Beschreibung
+
+Ein HTTP-Server nimmt Anfragen entgegen und liest den `X-Role`-Header zur Information (ohne Durchsetzung von Berechtigungen).
+Fehlerantworten werden einheitlich im Standardformat `{"fehlercode":"…","nachricht":"…"}` serialisiert.
+Bei unbekannten Routen antwortet das System mit HTTP 404.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given eine laufende Leihgut-API
+When ein Client GET /unbekannt aufruft
+Then antwortet das System mit HTTP 404
+And der Antwort-Body enthält ein Objekt mit den Feldern "fehlercode" und "nachricht"
+
+Given eine Anfrage ohne X-Role-Header
+When die Anfrage einen gültigen Endpunkt trifft
+Then wird die Anfrage normal verarbeitet
+And das System antwortet nicht mit HTTP 401
+----
+
+== Abhängigkeiten
+
+- 0001 (Projektgrundgerüst)

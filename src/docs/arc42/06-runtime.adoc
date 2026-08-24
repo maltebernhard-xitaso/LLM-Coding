@@ -1,0 +1,243 @@
+== Laufzeitsicht
+
+Die Laufzeitsicht zeigt das Zusammenspiel der Bausteile anhand konkreter Szenarien.
+Drei Kernabläufe decken die wichtigsten Zustandsübergänge eines Gegenstands ab:
+Ausleihe, Rückgabe mit Prüfung und Kautionsabzug sowie den Verfall einer Reservierung.
+
+=== 6.1 Szenario: Gegenstand ausleihen (UC-LND-01)
+
+Der Thekendienst initiiert eine Ausleihe per REST-Aufruf.
+Der `AusleihService` prüft nacheinander alle Business Rules (BR-LND-01 bis BR-MNT-04),
+legt die Ausleihe an, hinterlegt die Kaution und schreibt einen Audit-Eintrag.
+Schlägt eine der Prüfungen fehl, antwortet die API sofort mit `422 Unprocessable Entity`
+und einem maschinenlesbaren `fehlercode`.
+
+[plantuml, runtime-lend, svg]
+----
+@startuml
+skinparam sequenceArrowThickness 1.5
+skinparam participantPadding 10
+skinparam boxPadding 8
+
+actor       Thekendienst      as TD
+participant "REST API"        as API
+participant AusleihService    as AS
+participant KautionService    as KS
+participant AuditService      as AU
+database    Persistenz        as DB
+
+TD  -> API : POST /ausleihen\n{gegenstandId, mitgliedId}
+activate API
+
+API -> AS  : lend(gegenstandId, mitgliedId)
+activate AS
+
+AS  -> DB  : load Gegenstand
+AS  -> DB  : load Kategorie
+AS  -> DB  : load aktive Ausleihen des Mitglieds
+AS  -> DB  : load Reservierungen für Gegenstand
+
+note over AS
+  BR-LND-01: status=verfügbar oder
+             reserviert für dieses Mitglied?
+  BR-LND-03: Mitglied nicht gesperrt?
+  BR-LND-02: aktive Ausleihen < 3?
+  BR-LND-04: Einweisung vorhanden (falls nötig)?
+  BR-MNT-04: nicht wartungsfällig?
+end note
+
+alt Alle Prüfungen bestanden
+
+  AS  -> DB  : create Ausleihe (status=aktiv)
+  AS  -> DB  : set Gegenstand.status = in_ausleihe
+
+  AS  -> KS  : hinterlege(ausleihId, betrag)
+  activate KS
+  KS  -> DB  : create Kautionsbewegung(HINTERLEGUNG)
+  KS  --> AS : ok
+  deactivate KS
+
+  AS  -> AU  : log(GegenstandStatusWechsel:\nverfügbar → in_ausleihe)
+  activate AU
+  AU  --> AS : ok
+  deactivate AU
+
+  AS  --> API : {ausleihId, kautionBetrag, rueckgabefrist}
+  API --> TD  : 201 Created\n{ausleihId, kautionBetrag, rueckgabefrist}
+
+else Eine Prüfung schlägt fehl
+
+  AS  --> API : fehlercode (z. B. MITGLIED_GESPERRT)
+  API --> TD  : 422 Unprocessable Entity\n{fehlercode, beschreibung}
+
+end
+
+deactivate AS
+deactivate API
+@enduml
+----
+
+=== 6.2 Szenario: Rückgabe und Prüfung mit Kautionsabzug (UC-RET-01 + UC-INS-01)
+
+Das Szenario besteht aus zwei zeitlich getrennten Interaktionen.
+Zuerst nimmt der Thekendienst den Gegenstand per REST entgegen und setzt ihn auf `in_pruefung`.
+Anschließend schließt der Wart die Prüfung über die CLI ab, wobei ein Kautionsabzug entstehen kann.
+Ist die Prüfung abgeschlossen, benachrichtigt der `VormerkungService` das nächste wartende Mitglied
+und legt bei Bedarf automatisch eine Reservierung an.
+
+[plantuml, runtime-return, svg]
+----
+@startuml
+skinparam sequenceArrowThickness 1.5
+skinparam participantPadding 10
+skinparam boxPadding 8
+
+actor       Thekendienst      as TD
+actor       Wart              as W
+participant "REST API"        as API
+participant "CLI"             as CLI
+participant RückgabeService   as RS
+participant PrüfungService    as PS
+participant KautionService    as KS
+participant VormerkungService as VS
+participant AuditService      as AU
+database    Persistenz        as DB
+
+== Rückgabe am Tresen (REST) ==
+
+TD  -> API : POST /rueckgaben\n{gegenstandId, ausleihId, auffaelligkeiten}
+activate API
+
+API -> RS  : accept(gegenstandId, ausleihId, auffaelligkeiten)
+activate RS
+
+RS  -> DB  : set Ausleihe.status = zurueckgegeben
+RS  -> DB  : set Gegenstand.status = in_pruefung
+
+RS  -> AU  : log(GegenstandStatusWechsel:\nin_ausleihe → in_pruefung)
+activate AU
+AU  --> RS : ok
+deactivate AU
+
+RS  --> API : ok
+deactivate RS
+
+API --> TD  : 200 OK
+deactivate API
+
+== Prüfung durch Wart (CLI) ==
+
+W   -> CLI : leihgut-cli pruefung abschliessen\n--ausleih-id=X --abzug=20\n--beschreibung="Kratzer"
+activate CLI
+
+CLI -> PS  : complete(ausleihId, abzugEur=20, beschreibung)
+activate PS
+
+PS  -> DB  : create Prüfprotokoll
+
+PS  -> DB  : increment Nutzungszähler
+note right of PS
+  BR-MNT-02: Nutzungszähler ≥ Schwellwert?
+  → Gegenstand.status = wartungsfällig
+  sonst → verfügbar
+end note
+
+PS  -> DB  : set Ausleihe.status = abgeschlossen
+
+PS  -> KS  : freigabe(ausleihId, abzugEur=20)
+activate KS
+KS  -> DB  : create Kautionsbewegung(ABZUG, 20 €)
+KS  -> DB  : create Kautionsbewegung(FREIGABE, Restbetrag)
+KS  --> PS : ok
+deactivate KS
+
+PS  -> VS  : notifyItemAvailable(gegenstandId)
+activate VS
+VS  -> DB  : load Vormerkungs-Queue für Kategorie
+alt Queue nicht leer
+  VS  -> DB  : create Reservierung für erstes\nnicht-gesperrtes Mitglied
+else Queue leer
+  VS  -> DB  : Gegenstand.status bleibt verfügbar\n(oder wartungsfällig per BR-MNT-02)
+end
+VS  --> PS : ok
+deactivate VS
+
+PS  -> AU  : log(AusleihStatusWechsel: aktiv → abgeschlossen,\nGegenstandStatusWechsel)
+activate AU
+AU  --> PS : ok
+deactivate AU
+
+PS  --> CLI : ok
+deactivate PS
+
+CLI --> W  : Prüfung abgeschlossen, Kaution freigegeben
+deactivate CLI
+@enduml
+----
+
+=== 6.3 Szenario: Reservierungsverfall (BR-RSV-05/06)
+
+Reservierungen verfallen nach Ablauf ihrer Frist (`verfaelltAm`).
+Das System prüft den Verfall _lazy_ beim nächsten Ausleihversuch,
+nicht durch einen geplanten Hintergrundprozess.
+Versucht Mitglied B einen Gegenstand auszuleihen, der für Mitglied A reserviert ist,
+prüft der `AusleihService` zunächst den `VormerkungService`.
+Ist die Reservierung abgelaufen, wird sie gelöscht und die Ausleihe für B freigegeben.
+
+[plantuml, runtime-expiry, svg]
+----
+@startuml
+skinparam sequenceArrowThickness 1.5
+skinparam participantPadding 10
+skinparam boxPadding 8
+
+actor       Thekendienst      as TD
+participant "REST API"        as API
+participant AusleihService    as AS
+participant VormerkungService as VS
+participant AuditService      as AU
+database    Persistenz        as DB
+
+TD  -> API : POST /ausleihen\n{gegenstandId, mitgliedId=MitgliedB}
+activate API
+
+API -> AS  : lend(gegenstandId, MitgliedB)
+activate AS
+
+AS  -> DB  : load Gegenstand\n(status=reserviert für MitgliedA)
+
+AS  -> VS  : checkExpiry(reservierungId)
+activate VS
+
+VS  -> VS  : today > verfaelltAm? → JA
+
+VS  -> DB  : delete Reservierung (MitgliedA)
+VS  -> DB  : advance queue:\nnächstes Mitglied oder status=verfügbar
+VS  --> AS : reservierung abgelaufen, status jetzt verfügbar
+deactivate VS
+
+note over AS
+  Re-check: Gegenstand.status = verfügbar
+  → Ausleihe für MitgliedB freigegeben
+end note
+
+AS  -> DB  : create Ausleihe (status=aktiv)
+AS  -> DB  : set Gegenstand.status = in_ausleihe
+
+note over AS, DB
+  Ab hier identisch mit Szenario 6.1 ab Schritt 5:
+  Kautionshinterlegung und Audit-Log
+end note
+
+AS  -> AU  : log(GegenstandStatusWechsel:\nverfügbar → in_ausleihe)
+activate AU
+AU  --> AS : ok
+deactivate AU
+
+AS  --> API : {ausleihId, kautionBetrag, rueckgabefrist}
+deactivate AS
+
+API --> TD  : 201 Created\n{ausleihId, kautionBetrag, rueckgabefrist}
+deactivate API
+@enduml
+----

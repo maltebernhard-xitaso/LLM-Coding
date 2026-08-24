@@ -1,0 +1,65 @@
+== Kontextabgrenzung
+
+=== 3.1 Fachlicher Kontext
+
+Leihgut stellt zwei Schnittstellen bereit: eine REST-API für Thekendienst und Mitglied sowie eine CLI für Wart und Katalogverwalter.
+Die einzige externe Systemabhängigkeit ist die Mitgliederverwaltung, die MitgliedIds vergibt.
+Leihgut speichert keine Mitgliederdaten und nimmt keine Verbindung zur Mitgliederverwaltung auf — die MitgliedId wird vom Aufrufer übergeben und blind vertraut.
+
+[cols="3,3,1,4", options="header"]
+|===
+| Nachbarsystem / Akteur | Kanal | Richtung | Inhalt
+
+| Thekendienst
+| REST API (HTTP/JSON)
+| → Leihgut
+| Ausleihe, Rückgabe, Statusabfrage
+
+| Mitglied
+| REST API (HTTP/JSON)
+| → Leihgut
+| Katalogabfrage, Vormerkung, Verlängerung
+
+| Wart
+| CLI (stdin/stdout)
+| → Leihgut
+| Prüfprotokoll, Wartung, Ausmusterung
+
+| Katalogverwalter
+| CLI (stdin/stdout)
+| → Leihgut
+| Gegenstand/Kategorie anlegen und bearbeiten
+
+| Mitgliederverwaltung
+| MitgliedId (extern vergeben)
+| → Leihgut
+| Identifikation des Mitglieds; kein Datenaustausch
+|===
+
+=== 3.2 Technischer Kontext
+
+[plantuml, context-diagram, svg]
+----
+@startuml
+!include <C4/C4_Context.puml>
+
+Person(thekendienst, "Thekendienst", "Gibt Gegenstände aus und nimmt sie zurück")
+Person(mitglied, "Mitglied", "Leiht Gegenstände und legt Vormerkungen an")
+Person(wart, "Wart", "Führt Prüfungen und Wartungen durch")
+Person(katalogverwalter, "Katalogverwalter", "Pflegt Gegenstände und Kategorien")
+
+System(leihgut, "Leihgut", "Verwaltung von Ausleihe, Kaution, Vormerkung und Wartung")
+
+System_Ext(mitgliederverwaltung, "Mitgliederverwaltung", "Externe Quelle der MitgliedId; kein Datenaustausch")
+
+Rel(thekendienst, leihgut, "REST API", "HTTP/JSON")
+Rel(mitglied, leihgut, "REST API", "HTTP/JSON")
+Rel(wart, leihgut, "CLI", "stdin/stdout")
+Rel(katalogverwalter, leihgut, "CLI", "stdin/stdout")
+Rel_R(mitgliederverwaltung, leihgut, "MitgliedId", "extern vergeben, blind vertraut")
+
+@enduml
+----
+
+Außerhalb des Systemschnitts liegen: Mitgliederverwaltung und Mitgliederdatenpflege, Kassensystem oder Zahlungsabwicklung, E-Mail- und Push-Benachrichtigungen sowie jede Form von Web-UI.
+Leihgut läuft als einzelner Prozess ohne Abhängigkeit zu externen Diensten zur Laufzeit.

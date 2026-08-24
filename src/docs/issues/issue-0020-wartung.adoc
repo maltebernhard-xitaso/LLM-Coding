@@ -1,0 +1,20 @@
+= Issue 0020: Wartung
+:issue-id: 0020
+:type: EPIC
+:status: open
+:priority: Must
+:refs: UC-MNT-01, BR-MNT-03, BR-MNT-04
+
+== Beschreibung
+
+Abschluss einer Wartung durch den Wart.
+Setzt wartungsfälligen Gegenstand auf verfügbar und den Nutzungszähler auf null.
+
+== Akzeptanzkriterien
+
+Story-Issue 0021 ist closed.
+
+== Abhängigkeiten
+
+- 0001
+- 0015 (Rückgabe und Prüfung)

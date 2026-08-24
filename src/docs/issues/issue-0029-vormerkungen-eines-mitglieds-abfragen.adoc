@@ -1,0 +1,29 @@
+= Issue 0029: Vormerkungen eines Mitglieds abfragen
+:issue-id: 0029
+:type: Story
+:status: open
+:priority: Should
+:refs: UC-QRY-04, BR-RSV-01, BR-RSV-02, BR-RSV-03, BR-RSV-04, BR-RSV-05
+
+== Beschreibung
+
+Als Mitglied frage ich meine offenen Vormerkungen und Reservierungen ab. Für jede Position wird die Kategorie und der eigene Warteschlangenplatz angezeigt. Falls eine Reservierung vorliegt, werden zusätzlich GegenstandId und Verfallsdatum der Reservierung ausgegeben.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Mitglied M-001 hat 1 Vormerkung (Position 2) und 1 Reservierung (verfällt 2026-01-15)
+When GET /mitglieder/M-001/vormerkungen
+Then HTTP 200 mit 2 Einträgen:
+  - typ=Vormerkung, kategorieId=kat-1, position=2
+  - typ=Reservierung, gegenstandId=G-001, verfaelltAm=2026-01-15
+
+Given Mitglied M-002 hat keine Vormerkungen
+When GET /mitglieder/M-002/vormerkungen
+Then HTTP 200 mit leerer Liste und total=0
+----
+
+== Abhängigkeiten
+
+- 0025 (Abfragen)

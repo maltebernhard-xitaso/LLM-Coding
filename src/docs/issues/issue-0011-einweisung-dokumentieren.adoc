@@ -1,0 +1,30 @@
+= Issue 0011: Einweisung dokumentieren
+:issue-id: 0011
+:type: Story
+:status: open
+:priority: Must
+:refs: UC-TRN-01, BR-LND-04, VR-TRN-01
+
+== Beschreibung
+
+Als Wart dokumentiere ich die Einweisung eines Mitglieds für eine Kategorie über die CLI.
+Die Einweisung gilt für alle Gegenstände dieser Kategorie.
+Für eine bereits eingewiesene Kombination (MitgliedId + KategorieId) wird kein Duplikat angelegt, sondern die bestehende Einweisung zurückgegeben.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Kategorie "Kettensäge" (einweisungspflichtig=true) existiert
+When leihgut-cli einweisung anlegen --mitglied=M-001 --kategorie=kat-kettensaege
+Then wird Einweisung mit Datum gespeichert
+And Exit-Code ist 0
+
+Given Einweisung für M-001/kat-kettensaege existiert bereits
+When leihgut-cli einweisung anlegen --mitglied=M-001 --kategorie=kat-kettensaege
+Then ist Exit-Code 0 und die bestehende Einweisung wird zurückgegeben (idempotent)
+----
+
+== Abhängigkeiten
+
+- 0010 (Einweisungsverwaltung)

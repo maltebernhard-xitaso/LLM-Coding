@@ -1,0 +1,259 @@
+== Qualitätsanforderungen
+
+=== 10.1 Qualitätsziele (Verweis auf Kapitel 1.2)
+
+Die drei obersten Qualitätsziele aus Kapitel 1.2 sind:
+
+[cols="1,3,4", options="header"]
+|===
+| Rang | Qualitätsmerkmal | Konkretisierung
+
+| 1
+| Korrektheit
+| Der Kautionssaldo eines Mitglieds weicht nach beliebig vielen Ausleihen und Rückgaben niemals von der buchhalterischen Nachrechnung ab.
+  Abweichung = 0 Cent ist das messbare Erfolgskriterium.
+
+| 2
+| Sicherheit
+| Kein einweisungspflichtiger Gegenstand wird ohne dokumentierte Einweisung ausgegeben.
+  0 Ausgaben ohne Einweisung ist das messbare Erfolgskriterium.
+
+| 3
+| Antwortzeit
+| Ausgabefähigkeitsprüfung antwortet am 95. Perzentil unter 300 ms.
+|===
+
+Verfügbarkeit ist bewusst kein Top-Qualitätsziel: Das System öffnet zweimal pro Woche;
+geplante Ausfallzeiten sind nicht prüfungsrelevant.
+
+=== 10.2 Qualitätsszenarien
+
+Die Szenarien decken alle acht ISO/IEC 25010-Merkmale ab.
+Jedes Szenario ist entweder als *KONKRETISIERUNG* eines Kapitel-1.2-Ziels
+oder als *ABGELEITET* (aus Systemstruktur oder Betriebskontext) markiert.
+
+==== QS-01 — Funktionale Eignung / Korrektheit
+*KONKRETISIERUNG — Top-Qualitätsziel 1*
+
+[cols="1,4", options="header"]
+|===
+| Dimension | Inhalt
+
+| Source
+| Externer Auditor
+
+| Stimulus
+| Nachrechnen des Kautionssaldos für ein Mitglied mit 50 abgeschlossenen Ausleihen
+  aus dem ZustandswechselLog
+
+| Artifact
+| `KautionService` + `ZustandswechselLog`
+
+| Environment
+| Produktionsbetrieb mit echter Persistenz
+
+| Response
+| System gibt den korrekten Kautionssaldo aus; der Saldo stimmt cent-genau
+  mit der buchhalterischen Nachrechnung über alle Logereignisse überein
+
+| Response Measure
+| Abweichung = 0 Cent; nachgewiesen durch automatisierten Regressionstest
+  gegen das Bewegungslog (UC-KAU-*)
+|===
+
+==== QS-02 — Sicherheit / Zugriffskontrolle
+*KONKRETISIERUNG — Top-Qualitätsziel 2*
+
+[cols="1,4", options="header"]
+|===
+| Dimension | Inhalt
+
+| Source
+| Thekendienst ohne dokumentierte Einweisung für die Kategorie „Kettensäge"
+
+| Stimulus
+| `POST /ausleihen` mit einweisungspflichtigem Gegenstand und einer `mitgliedId`
+  ohne hinterlegte Einweisung für diese Kategorie
+
+| Artifact
+| `AusleihService` (BR-LND-04)
+
+| Environment
+| Normalbetrieb; keine Authentifizierung in Release 1
+
+| Response
+| System verweigert die Ausgabe mit HTTP 422 und Fehlercode `TRAINING_REQUIRED`;
+  kein Ausleihdatensatz wird angelegt
+
+| Response Measure
+| 0 Ausgaben ohne Einweisung in der Produktionsdatenbank;
+  nachgewiesen durch automatisierten Test je Schnittstelle (REST + CLI)
+|===
+
+==== QS-03 — Leistungseffizienz / Antwortzeit
+*KONKRETISIERUNG — Top-Qualitätsziel 3*
+
+[cols="1,4", options="header"]
+|===
+| Dimension | Inhalt
+
+| Source
+| Thekendienst
+
+| Stimulus
+| Ausgabefähigkeitsprüfung eines Gegenstands (alle 6 Bedingungen: Aktivstatus,
+  Lager, offene Ausleihe, Reservierung, Einweisung, Kautionslimit)
+
+| Artifact
+| REST API → `AusleihService`
+
+| Environment
+| 400 Gegenstände, 800 Mitglieder in der Persistenz; Normallast
+
+| Response
+| Vollständige Antwort mit Ausgabefähigkeitsstatus und ggf. Ablehnungsgrund
+
+| Response Measure
+| < 300 ms am 95. Perzentil über 100 aufeinanderfolgende Aufrufe;
+  gemessen mit einem Last-Skript gegen die laufende Instanz
+|===
+
+==== QS-04 — Zuverlässigkeit / Datenkonsistenz
+*ABGELEITET*
+
+[cols="1,4", options="header"]
+|===
+| Dimension | Inhalt
+
+| Source
+| Stromausfall oder Prozessabsturz während einer Ausleihtransaktion
+
+| Stimulus
+| Prozess stirbt nach Anlage des Ausleihdatensatzes, aber vor Anlage
+  der korrespondierenden Kautionsbewegung
+
+| Artifact
+| Persistenzschicht (Transaktionsgrenzen)
+
+| Environment
+| Produktion; kein Clustering
+
+| Response
+| Datenbank bleibt konsistent; keine halbfertigen Ausleihen nach Wiederanlauf
+
+| Response Measure
+| 0 Ausleihen ohne korrespondierende Kautionsbewegung nach Wiederanlauf;
+  nachgewiesen durch Konsistenzcheck-Query im Integrationstest
+|===
+
+==== QS-05 — Wartbarkeit / Testbarkeit
+*ABGELEITET*
+
+[cols="1,4", options="header"]
+|===
+| Dimension | Inhalt
+
+| Source
+| Entwickler
+
+| Stimulus
+| Schreiben eines Tests für Reservierungsverfall (BR-RSV-05)
+  ohne echte Wartezeit
+
+| Artifact
+| Austauschbare Datumsquelle (`Clock`-Abstraktion, Randbedingung 2.1)
+
+| Environment
+| Entwicklungsumgebung; kein Produktionszustand
+
+| Response
+| Test setzt ein fiktives Datum und prüft Verfall deterministisch
+  ohne `sleep()`-Aufruf
+
+| Response Measure
+| 100 % der zeitabhängigen Tests laufen deterministisch;
+  0 `sleep()`-Aufrufe im Testcode; nachgewiesen durch statische Analyse
+|===
+
+==== QS-06 — Kompatibilität / Interoperabilität
+*ABGELEITET*
+
+[cols="1,4", options="header"]
+|===
+| Dimension | Inhalt
+
+| Source
+| Thekendienst-Anwendung (REST-Client)
+
+| Stimulus
+| Anfrage ohne `Accept`-Header oder mit falschem `Content-Type`
+
+| Artifact
+| REST API
+
+| Environment
+| Normalbetrieb
+
+| Response
+| System antwortet mit `400 Bad Request` und strukturierter Fehlermeldung
+  gemäß Schnittstellenvertrag
+
+| Response Measure
+| 100 % der Fehlerantworten folgen dem definierten Fehlerformat;
+  nachgewiesen durch Contract-Test je Endpunkt
+|===
+
+==== QS-07 — Übertragbarkeit / Installierbarkeit
+*ABGELEITET*
+
+[cols="1,4", options="header"]
+|===
+| Dimension | Inhalt
+
+| Source
+| Vereinsmitglied mit privatem Laptop
+
+| Stimulus
+| Systemstart ohne vorherige Konfigurationsarbeit
+
+| Artifact
+| Leihgut-Prozess (Single-Binary oder entsprechendes Startskript)
+
+| Environment
+| Windows, macOS oder Linux; kein Serverinfrastruktur des Vereins
+
+| Response
+| System startet und nimmt Anfragen entgegen
+
+| Response Measure
+| Startzeit < 10 Sekunden nach Startbefehl;
+  keine manuelle Konfiguration außer einem einzigen Startbefehl
+  (Randbedingung 2.1: „Ein Prozess, lokal startbar")
+|===
+
+==== QS-08 — Benutzbarkeit / Erlernbarkeit
+*ABGELEITET*
+
+[cols="1,4", options="header"]
+|===
+| Dimension | Inhalt
+
+| Source
+| Neuer Thekendienst ohne Vorkenntnisse
+
+| Stimulus
+| Erste Ausleihe an der Theke nach einer kurzen mündlichen Einweisung
+
+| Artifact
+| REST API + aufrufendes Tool (CLI oder HTTP-Client)
+
+| Environment
+| Vereinslokal, Samstag; 20 wartende Mitglieder
+
+| Response
+| Ausleihe erfolgreich abgeschlossen; Thekendienst benötigt keine zweite Einweisung
+
+| Response Measure
+| Gesamtdauer des Ausgabevorgangs < 30 Sekunden
+  (Erfolgskriterium aus dem PRD, UC-LND-*)
+|===

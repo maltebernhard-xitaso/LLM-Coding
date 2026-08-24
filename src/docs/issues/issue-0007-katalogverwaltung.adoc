@@ -1,0 +1,23 @@
+= Issue 0007: Katalogverwaltung
+:issue-id: 0007
+:type: EPIC
+:status: open
+:priority: Must
+:refs: UC-CAT-01, UC-CAT-02
+
+== Beschreibung
+
+Verwaltung von Kategorien und Gegenständen über die CLI.
+Bildet die Grundlage für alle Ausleih-, Prüf- und Vormerkvorgänge.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given alle Story-Issues 0008 und 0009 sind bearbeitet
+Then sind beide Issues geschlossen
+----
+
+== Abhängigkeiten
+
+- 0001 (Projektgrundgerüst)

@@ -1,0 +1,28 @@
+= Issue 0008: Kategorie anlegen
+:issue-id: 0008
+:type: Story
+:status: open
+:priority: Must
+:refs: UC-CAT-02, BR-CAT-02, BR-CAT-04, VR-CAT-01
+
+== Beschreibung
+
+Als Katalogverwalter lege ich eine neue Kategorie mit Name, Leihdauer (Tage), Wartungsintervall (Anzahl Ausleihen) und Einweisungspflicht (Boolean) über die CLI an.
+Fehlt ein Pflichtfeld oder ist ein Wert ungültig, schlägt die Operation mit Exit-Code 1 und einer Fehlermeldung auf stderr fehl.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given keine Kategorie mit dem Namen "Bohrhammer" existiert
+When leihgut-cli kategorie anlegen --name="Bohrhammer" --leihdauer=7 --wartungsintervall=20 --einweisung=false
+Then wird die Kategorie angelegt und eine ID ausgegeben
+
+Given ein Aufruf ohne --leihdauer
+When leihgut-cli kategorie anlegen --name="X"
+Then ist Exit-Code 1 und stderr enthält "leihdauer"
+----
+
+== Abhängigkeiten
+
+- 0007 (Katalogverwaltung)

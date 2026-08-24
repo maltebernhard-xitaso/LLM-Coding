@@ -1,0 +1,36 @@
+= Issue 0003: CLI-Grundgerüst
+:issue-id: 0003
+:type: Story
+:status: open
+:priority: Must
+:refs: ADR-002, 02-interface-contract.adoc
+
+== Beschreibung
+
+Die CLI `leihgut-cli` nimmt Befehle entgegen und verarbeitet diese entsprechend ihrer Art.
+Bei Erfolg wird Exit-Code 0 zurückgegeben, bei einem fachlichen Fehler Exit-Code 1 und bei einem technischen Fehler Exit-Code 2.
+Fehlermeldungen werden ausschließlich auf stderr ausgegeben.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given die CLI wird mit einem unbekannten Befehl aufgerufen
+When leihgut-cli xyz ausgeführt wird
+Then ist der Exit-Code 1
+And stderr enthält eine Fehlermeldung
+
+Given die CLI wird mit --help aufgerufen
+When leihgut-cli --help ausgeführt wird
+Then ist der Exit-Code 0
+And stdout listet alle verfügbaren Befehle auf
+
+Given die CLI bricht aufgrund eines technischen Fehlers ab
+When ein interner Fehler auftritt
+Then ist der Exit-Code 2
+And stderr enthält eine technische Fehlermeldung
+----
+
+== Abhängigkeiten
+
+- 0001 (Projektgrundgerüst)

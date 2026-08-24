@@ -1,0 +1,384 @@
+== Architekturentscheidungen
+
+Jede Entscheidung folgt dem Nygard-ADR-Format (Title, Status, Context, Decision, Consequences)
+und enthält eine 3-Punkte-Pugh-Matrix der bewerteten Alternativen.
+
+Bewertungsschema der Pugh-Matrix: `+` besser als Referenz, `0` gleichwertig, `-` schlechter.
+
+=== ADR-001: Programmiersprache — Kotlin/JVM
+
+*Status:* ACCEPTED
+
+==== Kontext
+
+Die Spezifikation macht keine Technologievorgaben.
+Bewertet wurden JVM/Kotlin, Go und Python anhand von Typsicherheit, Testökosystem, lokalem Betrieb und Verfügbarkeit von Kotlin-nativen Bibliotheken für REST, CLI und Persistenz.
+
+==== Pugh-Matrix
+
+[cols="<,^,^,^", options="header"]
+|===
+| Kriterium
+| Referenz: JVM/Kotlin
+| Go
+| Python
+
+| Typsicherheit
+| 0
+| +
+| -
+
+| Kotlin-native Libs (Ktor, Clikt, Exposed)
+| 0
+| -
+| -
+
+| Testökosystem (Kotest, MockK)
+| 0
+| -
+| 0
+
+| Lokaler Betrieb ohne externe Deps
+| 0
+| +
+| 0
+
+| *Summe*
+| *0*
+| *0*
+| *-3*
+|===
+
+==== Entscheidung
+
+*Kotlin (JVM 21)* als Implementierungssprache.
+Go schneidet in der Pugh-Matrix gleich ab, fällt aber heraus, weil das Kotlin-Bibliotheks-Ökosystem (Ktor, Clikt, Exposed) alle offenen Teilentscheidungen in einer kohärenten Plattform schließt.
+Die detaillierten Framework-Entscheidungen sind in ADR-006 festgehalten.
+
+==== Konsequenzen
+
+* Gradle mit Kotlin DSL als Build-Tool (Standard im Kotlin-Ökosystem, kein separates ADR nötig).
+* JVM 21 LTS als Laufzeitumgebung; `java.time.Clock` als austauschbare Datumsquelle.
+* Risiko R-004 ist geschlossen.
+* ADR-006 (Framework-Stack) wird sofort gefasst.
+
+---
+
+=== ADR-002: REST-API + CLI, kein Web-Frontend
+
+*Status:* ACCEPTED
+
+==== Kontext
+
+Für die Ausgabe von Gegenständen an der Theke braucht es eine maschinenlesbare Schnittstelle.
+Eine Web-UI würde visuelle Konsistenz erfordern, die sich nicht automatisch testen lässt,
+und erhöht den Entwicklungsaufwand in Release 1 unverhältnismäßig.
+Mitglieder benötigen Zugriff für Vormerkungen (UC-RSV-01).
+
+==== Pugh-Matrix
+
+[cols="<,^,^,^", options="header"]
+|===
+| Kriterium
+| Referenz: REST+CLI
+| REST+Web-UI
+| Nur CLI
+
+| Automatische Testbarkeit
+| 0
+| -
+| 0
+
+| Entwicklungsaufwand
+| 0
+| -
+| +
+
+| Mitglied-Self-Service (Vormerkung)
+| 0
+| +
+| -
+
+| *Summe*
+| *0*
+| *-1*
+| *0*
+|===
+
+==== Entscheidung
+
+REST-API für Thekendienst und Mitglied.
+CLI für Wart und Katalogverwaltung.
+Kein Web-Frontend in Release 1.
+
+==== Konsequenzen
+
+Mitglieder nutzen die REST-API direkt oder über eine zukünftige App.
+Für Release 1 akzeptabel, da der Fokus auf dem Thekenbetrieb liegt.
+Ein Web-Frontend bleibt als Option für Release 2 offen.
+
+---
+
+=== ADR-003: Einzelner Prozess ohne externe Dienste
+
+*Status:* ACCEPTED
+
+==== Kontext
+
+Der Verein verfügt über keine Serverinfrastruktur.
+Mail, Zahlungsanbindung und Cloud sind explizit Out of Scope (vgl. Abschnitt 1).
+Das System muss lokal im Vereinslokal ohne Internet betrieben werden können.
+
+==== Pugh-Matrix
+
+[cols="<,^,^,^", options="header"]
+|===
+| Kriterium
+| Referenz: Single Process
+| Microservices
+| Serverless
+
+| Betriebsaufwand
+| 0
+| -
+| -
+
+| Skalierbarkeit
+| 0
+| +
+| +
+
+| Ausfallsicherheit
+| 0
+| 0
+| +
+
+| Passt zum Vereinsbetrieb
+| 0
+| -
+| -
+
+| *Summe*
+| *0*
+| *-1*
+| *0*
+|===
+
+==== Entscheidung
+
+Ein einziger Prozess.
+Alle Komponenten — REST API, CLI, Domänenkern, Persistenz — laufen in einem Prozess.
+
+==== Konsequenzen
+
+Einfacher Betrieb ohne Netzwerk-Overhead zwischen Komponenten.
+Keine Cloud-Kosten.
+Skalierung ist nicht erforderlich: 400 Gegenstände, 800 Mitglieder.
+Serverless scheidet wegen fehlender Internetverbindung aus.
+
+---
+
+=== ADR-004: Lazy Auswertung des Reservierungsverfalls
+
+*Status:* ACCEPTED
+
+==== Kontext
+
+Reservierungen verfallen nach 3 Tagen ohne Abholung (BR-RSV-05).
+Der Verfall könnte durch einen Hintergrundprozess zu einem definierten Zeitpunkt
+oder lazy beim nächsten fachlichen Zugriff ausgewertet werden.
+Das System hat keinen dedizierten Hintergrundprozess (vgl. ADR-003).
+
+==== Pugh-Matrix
+
+[cols="<,^,^,^", options="header"]
+|===
+| Kriterium
+| Referenz: Cron Job
+| Lazy (on access)
+| DB-Trigger
+
+| Infrastrukturaufwand
+| 0
+| +
+| -
+
+| Zeitliche Genauigkeit
+| 0
+| -
+| 0
+
+| Testbarkeit
+| 0
+| +
+| -
+
+| Passt zu Einzelprozess (ADR-003)
+| 0
+| +
+| -
+
+| *Summe*
+| *0*
+| *+2*
+| *-3*
+|===
+
+==== Entscheidung
+
+Lazy Auswertung beim nächsten fachlichen Zugriff (z.B. Abholversuch oder Statusabfrage).
+Kein Hintergrundprozess, kein Scheduler.
+
+==== Konsequenzen
+
+Eine verfallene Reservierung bleibt bis zum nächsten Zugriff in der Datenbank.
+Das ist fachlich korrekt, da der Verfall erst beim Abholversuch relevant wird.
+Die leichte zeitliche Unschärfe wird akzeptiert.
+Risiko R-002 dokumentiert den Fall, dass eine verfallene Reservierung fälschlicherweise als aktiv angezeigt wird.
+
+---
+
+=== ADR-005: Keine Authentifizierung in Release 1
+
+*Status:* ACCEPTED
+
+==== Kontext
+
+Echter Login und Zugriffskontrolle erhöhen den Entwicklungsaufwand erheblich.
+Die REST-API ist ausschließlich im Intranet des Vereinslokals erreichbar.
+Rollen (Thekendienst, Wart, Mitglied) werden über einen HTTP-Header übergeben,
+aber in Release 1 nicht kryptografisch durchgesetzt.
+
+==== Pugh-Matrix
+
+[cols="<,^,^,^", options="header"]
+|===
+| Kriterium
+| Referenz: Kein Auth (R1)
+| JWT-Auth
+| Basic Auth
+
+| Entwicklungsaufwand
+| 0
+| -
+| -
+
+| Sicherheit
+| -
+| +
+| 0
+
+| Testaufwand
+| 0
+| -
+| -
+
+| Passt zu lokaler Netzinfrastruktur
+| 0
+| 0
+| +
+
+| *Summe*
+| *-1*
+| *-1*
+| *0*
+|===
+
+==== Entscheidung
+
+Keine Authentifizierung in Release 1.
+Die Rolle wird via `X-Role`-Header übergeben und nicht geprüft.
+
+==== Konsequenzen
+
+Sicherheitsrisiken T-001, T-002 und T-005 aus dem Threat Model sind aktiv.
+Mitigiert durch Netzwerksegmentierung: das System ist nur im Vereins-LAN erreichbar.
+Authentifizierung ist für Release 2 vorgesehen.
+Das Risiko ist als R-001 dokumentiert.
+
+---
+
+=== ADR-006: Framework-Stack (Kotlin)
+
+*Status:* ACCEPTED
+
+==== Kontext
+
+Mit Kotlin/JVM als Sprache (ADR-001) müssen REST-Framework, CLI-Bibliothek, ORM/Persistenz und Test-Stack festgelegt werden.
+Bewertet wurde jeweils gegen die engste Alternative.
+
+==== Entscheidungen im Überblick
+
+[cols="2,2,2,3", options="header"]
+|===
+| Dimension | Entscheidung | Alternative | Ausschlaggebendes Argument
+
+| REST-Framework
+| Ktor (embedded Netty)
+| Spring Boot
+| Kein Applikationsserver, minimaler Overhead, Single-Process passt zu Ktor
+
+| CLI-Bibliothek
+| Clikt
+| kotlinx-cli
+| Typsicher, ausdrucksstarke DSL, aktiv gepflegt
+
+| ORM / SQL
+| Exposed (DSL-Modus)
+| Hibernate/JPA
+| Kotlin-native, kein XML/Annotation-Overhead, passend für kleine Schemata
+
+| Datenbank
+| SQLite (lokale Datei)
+| H2 / PostgreSQL
+| Kein separater Prozess; eine Datei = gesamte Datenbasis; passt zu Single-Process
+
+| Test-Framework
+| JUnit 5 + Kotest + MockK
+| JUnit 5 allein
+| Kotest für Property-/Invariantentests (BR-CAT-04, Kautionsbilanz); MockK für Kotlin-idiomatisches Mocking
+
+| Datumsquelle
+| `java.time.Clock`
+| Eigene Abstraktion
+| JVM-stdlib, direkt injizierbar, kein zusätzlicher Wrapper nötig
+
+| Build
+| Gradle + Kotlin DSL
+| Maven
+| Standard im Kotlin-Ökosystem; typsichere Build-Skripte
+|===
+
+==== Pugh-Matrix: REST-Framework
+
+[cols="<,^,^", options="header"]
+|===
+| Kriterium | Referenz: Spring Boot | Ktor
+
+| Startzeit / Overhead
+| 0
+| +
+
+| Kotlin-Idiomatik
+| 0
+| +
+
+| Konventionen / Ökosystem
+| 0
+| -
+
+| Passt zu Single-Process ohne Container
+| 0
+| +
+
+| *Summe*
+| *0*
+| *+2*
+|===
+
+==== Konsequenzen
+
+* `build.gradle.kts` mit Abhängigkeiten: `ktor-server-netty`, `clikt`, `exposed-core`, `exposed-jdbc`, `sqlite-jdbc`, `junit-jupiter`, `kotest-runner-junit5`, `mockk`.
+* SQLite-Datenbankdatei als Konfigurationsparameter (Standard: `leihgut.db`).
+* `java.time.Clock` wird als Konstruktorparameter in alle Services injiziert; Tests übergeben `Clock.fixed(...)`.
+* Risiko R-004 ist damit vollständig geschlossen.

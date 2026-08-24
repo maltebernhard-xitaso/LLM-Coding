@@ -1,0 +1,92 @@
+== Lösungsstrategie
+
+Die folgende Tabelle verbindet die obersten Qualitätsziele (Kapitel 1.2) mit den
+architektonischen Strategien, die sie absichern.
+
+[cols="2,5", options="header"]
+|===
+| Qualitätsziel | Strategie
+
+| Korrektheit der Kaution
+| Reiches Domänenmodell mit expliziten Zustandsmaschinen (Gegenstand, Ausleihe,
+  Vormerkung); jede Zustandsänderung erzeugt einen Audit-Log-Eintrag;
+  Kautionsbewegungen als eigene Entität.
+
+| Sicherheit (Einweisungspflicht)
+| Alle sechs Ausgabebedingungen werden in einer einzigen Operation geprüft
+  (BR-LND-01..05, BR-MNT-04); kein Bypass über eine andere Route möglich.
+
+| Antwortzeit < 300 ms
+| Ausgabefähigkeitsprüfung als lesender Datenbankzugriff ohne Netzwerkhops;
+  alle Prüfregeln in einer Abfrage (oder In-Memory nach Ladevorgang).
+
+| Nachvollziehbarkeit
+| ZustandswechselLog und Kautionsbewegung als First-Class-Entitäten;
+  keine impliziten Seiteneffekte.
+|===
+
+
+=== Rollenbasierte Schnittstellentrennung
+
+Die REST API bedient Echtzeitoperationen an der Theke und durch Mitglieder:
+Ausleihe, Rückgabe, Vormerkung, Statusabfragen.
+Die CLI bedient privilegierte, seltene Operationen, die der Wart oder
+Katalogverantwortliche durchführt: Gegenstandsaufnahme, Sperrung,
+Wartungsmarkierung, Datenbankexport.
+
+Die Zugangspunkte überschneiden sich nicht.
+Dadurch lassen sich Berechtigungen und Validierungslogik pro Schnittstelle
+scharf trennen, ohne eine gemeinsame Middleware-Schicht zu benötigen.
+
+
+=== Lazy Auswertung von Reservierungsverfall
+
+Es gibt keine Hintergrundprozesse, Cronjobs oder Scheduler.
+Ob eine Vormerkung verfallen ist (BR-RSV-05), wird erst beim nächsten
+Abholversuch geprüft — dann wechselt die Vormerkung in den Zustand `EXPIRED`
+und der nächste Wartelisteneintrag rückt vor.
+
+Das vereinfacht die Infrastruktur erheblich: Der Verein betreibt keine
+Serverinfrastruktur, auf der zeitgesteuerte Prozesse zuverlässig laufen
+könnten.
+Die fachliche Korrektheit bleibt gewahrt, weil kein Mitglied einen Gegenstand
+über eine verfallene Vormerkung tatsächlich erhalten kann.
+
+
+=== Austauschbare Datumsquelle
+
+Das System liest das aktuelle Datum ausschließlich über eine abstrakte
+Schnittstelle (z. B. `Clock` oder `DateProvider`), niemals direkt aus der
+Laufzeitumgebung.
+Tests injizieren eine feste, kontrollierte Zeit; der Produktivbetrieb nutzt
+die Systemuhr.
+
+Diese Strategie macht alle zeitabhängigen Geschäftsregeln (Fristen,
+Verfall, Überziehungsgebühren) deterministisch testbar, ohne dass
+Testdaten in der Zukunft liegen oder Wartezeiten eingebaut werden müssen.
+
+
+=== Technologieentscheidung offen
+
+Sprache, Framework und Persistenz sind noch nicht festgelegt (ADR-001 offen).
+Die Architektur stellt keine Anforderungen, die eine bestimmte Technologie
+erzwingen.
+Die Domänenschicht ist technologieunabhängig formuliert: reine Datenstrukturen,
+Zustandsmaschinen und Geschäftsregeln ohne Framework-Abhängigkeiten.
+
+Sobald das Team eine Sprache und ein Persistenzmodell gewählt hat, wird ADR-001
+geschlossen und die entsprechenden Technologieentscheidungen in Kapitel 4 und 9
+ergänzt.
+
+
+=== Keine Authentifizierung in Release 1
+
+Die Rolle des aufrufenden Clients wird über den HTTP-Header `X-Role` (REST API)
+bzw. ein CLI-Flag übergeben und vom System nicht kryptografisch geprüft.
+Das senkt die Einstiegshürde für die frühe Entwicklungsphase erheblich und
+vermeidet eine Abhängigkeit von einem Identity-Provider, bevor die
+Kerndomäne stabil ist.
+
+Die daraus resultierende Sicherheitslücke — jeder Aufrufer kann eine beliebige
+Rolle vortäuschen — ist als Risiko R-001 dokumentiert und muss vor dem
+Produktivbetrieb mit echter Benutzer-Authentifizierung geschlossen werden.

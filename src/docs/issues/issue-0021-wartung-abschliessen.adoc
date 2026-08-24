@@ -1,0 +1,34 @@
+= Issue 0021: Wartung abschließen
+:issue-id: 0021
+:type: Story
+:status: open
+:priority: Must
+:refs: UC-MNT-01, BR-MNT-03, BR-MNT-04, BR-RSV-04
+
+== Beschreibung
+
+Als Wart schließe ich die Wartung eines wartungsfälligen Gegenstands ab.
+Das System setzt den Gegenstand auf `verfuegbar` und den Nutzungszähler auf 0.
+Falls eine Vormerkung für die Kategorie besteht, wird der Gegenstand direkt reserviert.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Gegenstand G-001 ist wartungsfaellig, keine Vormerkung für Kategorie
+When leihgut-cli wartung abschliessen --gegenstand=G-001
+Then Gegenstand G-001 hat Status verfuegbar
+And Nutzungszähler = 0
+
+Given Gegenstand G-001 ist wartungsfaellig, Vormerkung für Kategorie von M-001 besteht
+When leihgut-cli wartung abschliessen --gegenstand=G-001
+Then Gegenstand G-001 hat Status reserviert für M-001
+
+Given Gegenstand G-001 ist verfuegbar (nicht wartungsfaellig)
+When leihgut-cli wartung abschliessen --gegenstand=G-001
+Then Exit-Code 1 mit Fehlermeldung "Gegenstand ist nicht wartungsfällig"
+----
+
+== Abhängigkeiten
+
+- 0020 (Wartung)

@@ -1,0 +1,30 @@
+= Issue 0025: Abfragen
+:issue-id: 0025
+:type: EPIC
+:status: open
+:priority: Should
+:refs: UC-QRY-01, UC-QRY-02, UC-QRY-03, UC-QRY-04, 04-audit-log.adoc
+
+== Beschreibung
+
+Lesende REST-Endpunkte für Katalog, Ausleihen und Vormerkungs-Positionen. Ermöglicht Thekendienst und Mitglieder, den Systemzustand einzusehen, ohne schreibende Operationen auszulösen.
+
+Die Endpunkte geben konsistente Antworten zurück und enthalten stets das Feld `total` bei Listen. Alle Abfragen sind idempotent und haben keine Seiteneffekte.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given Story-Issue 0026 ist closed
+And Story-Issue 0027 ist closed
+And Story-Issue 0028 ist closed
+And Story-Issue 0029 ist closed
+Then EPIC 0025 gilt als abgeschlossen
+----
+
+== Abhängigkeiten
+
+- 0001 (Projektinitialisierung)
+- 0007 (Katalogverwaltung)
+- 0012 (Ausleihe und Rückgabe)
+- 0022 (Vormerkung und Reservierung)

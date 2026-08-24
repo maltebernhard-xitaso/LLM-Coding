@@ -1,0 +1,26 @@
+= Issue 0001: Projektgrundgerüst
+:issue-id: 0001
+:type: EPIC
+:status: open
+:priority: Must
+:refs: ADR-001, ADR-002, ADR-003, ADR-005
+
+== Beschreibung
+
+Das Grundgerüst des Systems umfasst den REST-API-Rahmen, den CLI-Rahmen, die Persistenzschicht, eine austauschbare Datumsquelle sowie den Audit-Log-Mechanismus.
+Es bildet die technische Basis, auf der alle weiteren EPICs und Stories aufbauen.
+Alle anderen EPICs hängen von diesem EPIC ab.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given alle Story-Issues 0002 bis 0006 sind vorhanden
+When der Fortschritt des EPICs bewertet wird
+Then sind alle Story-Issues 0002–0006 geschlossen
+And das System ist end-to-end lauffähig
+----
+
+== Abhängigkeiten
+
+- keine

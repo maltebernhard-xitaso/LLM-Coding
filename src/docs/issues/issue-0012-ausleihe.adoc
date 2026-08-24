@@ -1,0 +1,26 @@
+= Issue 0012: Ausleihe
+:issue-id: 0012
+:type: EPIC
+:status: open
+:priority: Must
+:refs: UC-LND-01, UC-LND-02, BR-LND-01..08
+
+== Beschreibung
+
+Ausleihe von Gegenständen über die REST-API inkl. aller sechs Ausgabebedingungen und Verlängerung.
+Der komplexeste Teilbereich des Systems.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given alle Story-Issues 0013 und 0014 sind bearbeitet
+Then sind beide Issues geschlossen
+----
+
+== Abhängigkeiten
+
+- 0001 (Projektgrundgerüst)
+- 0007 (Katalogverwaltung)
+- 0010 (Einweisungsverwaltung)
+- 0022 (Vormerkung und Reservierung)

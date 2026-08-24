@@ -1,0 +1,69 @@
+== Einführung und Ziele
+
+=== Fachliche Aufgabe
+
+Leihgut ist ein Ausleihverwaltungssystem für die *Bibliothek der Dinge* — einen Verein, der Werkzeug und Alltagsgegenstände (~400 Artikel, ~800 Mitglieder) an zwei Öffnungstagen (Dienstag und Samstag) verleiht.
+
+Das System löst drei konkrete Probleme, die im papierbasierten Betrieb auftreten:
+
+1. **Warteschlangen an der Theke** — Der Thekendienst muss bei bis zu 20 wartenden Personen in unter 30 Sekunden prüfen können, ob ein Artikel ausleihbar ist (kein aktiver Verleih, keine offene Wartung, Mitglied ohne Sperre). Das Papierbuch erlaubt das nicht.
+
+2. **Fehlerhafte Kautionsabwicklung** — Beim Rückgabe wird die hinterlegte Kaution bar ausgezahlt. Ohne lückenlose Aufzeichnung aller Kautionsbewegungen kommt es zu falschen Auszahlungen. Leihgut führt ein unveränderliches Bewegungsprotokoll je Mitglied.
+
+3. **Unsichere Geräteausgabe** — Einweisungspflichtige Geräte werden an ungeschulte Mitglieder ausgegeben, weil die Qualifikation im Papierbuch nicht geprüft wird. Aktive Wartungsaufträge werden ignoriert und durch Verlängerungen überschrieben. Leihgut erzwingt beide Prüfungen maschinell.
+
+Das System stellt eine *REST API* (für Thekendienst und Mitglieder) sowie eine *CLI* (für den Wart und die Katalogpflege) bereit. Eine Web-Oberfläche ist nicht Bestandteil des Systems.
+
+=== Qualitätsziele
+
+Die folgende Tabelle nennt die drei wichtigsten Qualitätsziele in absteigender Priorität.
+Sie bilden die Grundlage für architektonische Entscheidungen und werden in Kapitel 10 als messbare Szenarien ausgearbeitet.
+
+[cols="^1,2,4,3", options="header"]
+|===
+| Priorität | Qualitätsmerkmal | Szenario | Messbare Antwort
+
+| 1
+| *Korrektheit*
+| Ein Mitglied mit 50 abgeschlossenen Ausleihen hat nach Verarbeitung aller Kautionsbewegungen kein offenes Saldo.
+| Abweichung zwischen berechnetem und tatsächlichem Kautionssaldo = 0 Cent; verifiziert durch automatisierten Invariantentest über die gesamte Bewegungshistorie.
+
+| 2
+| *Sicherheit*
+| Für einen einweisungspflichtigen Artikel wird ein Ausleihversuch durch ein Mitglied ohne dokumentierte Einweisung gestartet.
+| Die Ausgabe wird abgelehnt (HTTP 422 / CLI-Fehler); kein solches Gerät wird jemals ausgegeben. Mindestens ein automatisierter Test pro Schnittstelle (REST und CLI) sichert diese Invariante ab.
+
+| 3
+| *Antwortzeit*
+| Der Thekendienst startet den Ausgabefähigkeitscheck (Ausleihbarkeit eines Artikels für ein Mitglied) bei 400 Artikeln und 800 Mitgliedern im System.
+| 95. Perzentile ≤ 300 ms über 100 aufeinanderfolgende Aufrufe unter Normalbetrieb.
+|===
+
+NOTE: *Verfügbarkeit* ist bewusst kein Qualitätsziel. Der Verein öffnet zweimal wöchentlich; eine Downtime zwischen den Öffnungszeiten ist betrieblich folgenlos.
+
+=== Stakeholder
+
+[cols="2,2,5", options="header"]
+|===
+| Rolle | Persona | Erwartung
+
+| Thekendienst
+| Karim
+| Ausgabefähigkeit eines Artikels in unter 30 Sekunden prüfen; Kaution ohne Kopfrechnung korrekt abwickeln.
+
+| Mitglied
+| Sabine
+| Verfügbarkeit von Artikeln einsehen; Vormerken (Reservierung) ohne Telefonanruf; Kautionsstatus selbst nachvollziehen.
+
+| Wart
+| Rolf
+| Prüfprotokoll für einen Artikel erstellen; Kautionsabzug bei Schaden festlegen; Wartungsauftrag abschließen und Artikel wieder freigeben.
+
+| Vereinsvorstand
+| —
+| Keine ungeklärten Kautionsfälle; vollständige Nachvollziehbarkeit aller Ausleih- und Kautionsvorgänge für Jahresabschluss und Streitfälle.
+
+| Entwickler
+| —
+| Klare Schnittstellenverträge (REST, CLI); testbare Domänenlogik ohne Framework-Abhängigkeiten; nachvollziehbare Architekturentscheidungen.
+|===

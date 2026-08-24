@@ -1,0 +1,33 @@
+= Issue 0005: Austauschbare Datumsquelle
+:issue-id: 0005
+:type: Story
+:status: open
+:priority: Must
+:refs: ADR-004, BR-RSV-05, BR-BLK-01, BR-BLK-02
+
+== Beschreibung
+
+Das System greift auf das aktuelle Datum ausschließlich über eine abstrakte Schnittstelle (z. B. `Clock` oder `DateProvider`) zu.
+Im Produktivbetrieb delegiert diese Schnittstelle an die Systemuhr.
+In Tests kann ein festes Datum injiziert werden, sodass datumsabhängige Geschäftsregeln deterministisch und reproduzierbar geprüft werden können.
+
+== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Given eine Testumgebung mit fixiertem Datum 2026-01-15
+When das System das aktuelle Datum abfragt
+Then liefert es 2026-01-15
+
+Given der Produktivbetrieb ohne Test-Injektion
+When das System das aktuelle Datum abfragt
+Then liefert es das aktuelle Systemdatum
+
+Given eine datumsabhängige Geschäftsregel (z. B. Reservierungsfrist)
+When das Testdatum auf einen Grenzwert gesetzt wird
+Then verhält sich das System entsprechend der Regel für dieses Datum
+----
+
+== Abhängigkeiten
+
+- 0001 (Projektgrundgerüst)
