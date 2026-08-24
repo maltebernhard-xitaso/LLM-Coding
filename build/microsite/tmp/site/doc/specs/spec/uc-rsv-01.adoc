@@ -1,0 +1,435 @@
+:jbake-status: draft
+:jbake-order: -1
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: UC-RSV-01: Gegenstand vormerken
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== UC-RSV-01: Gegenstand vormerken
+
+=== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Feld | Inhalt
+
+| Use-Case-ID
+| UC-RSV-01
+
+| Name
+| Gegenstand vormerken
+
+| Primärakteur
+| Mitglied
+
+| Weitere Akteure
+| Leihgut-System (sekundär)
+
+| Auslöser
+| Ein Mitglied möchte einen Gegenstand einer bestimmten Kategorie ausleihen, der zurzeit nicht verfügbar ist, und stellt sich in die Warteschlange.
+
+| Vorbedingungen
+a|
+* Das Mitglied ist im System bekannt (mitgliedId wird blind vertraut).
+* Die angegebene Kategorie existiert und ist nicht ausgemustert.
+* Die Kategorie besitzt mindestens einen Gegenstand (unabhängig vom aktuellen Status).
+
+| Nachbedingungen (Erfolg)
+a|
+* Eine Vormerkung mit eindeutiger ID ist persistent gespeichert.
+* Die Warteschlangenposition des Mitglieds in der Kategorie ist ermittelt und zurückgemeldet.
+* Die Eingangszeit der Vormerkung ist gesetzt (UTC-Zeitstempel).
+
+| Nachbedingungen (Misserfolg)
+a|
+* Es wurde keine Vormerkung angelegt.
+* Der Ausgangszustand des Systems bleibt unverändert.
+
+| Annahmen
+a|
+* Die Identifikation des Mitglieds erfolgt ausschließlich über den Anfrageparameter `mitgliedId`; der Header `X-Role: mitglied` wird entgegengenommen, aber serverseitig nicht erzwungen.
+* Einweisungspflicht (BR-EIN-01) wird beim Vormerken *nicht* geprüft – diese Prüfung findet erst beim Ausleihen (UC-LND-01) statt.
+
+| Frequenz
+| Mehrmals täglich; Spitzenlast bei populären Kategorien möglich.
+|===
+
+==== Haupterfolgsszenario
+
+[cols="1,4", options="header"]
+|===
+| Schritt | Beschreibung
+
+| 1
+| Das Mitglied sendet `POST /vormerkungen` mit `mitgliedId` und `kategorieId`.
+
+| 2
+| Das System validiert, dass die Kategorie existiert und nicht ausgemustert ist.
+
+| 3
+| Das System prüft, ob die Kategorie mindestens einen Gegenstand enthält.
+
+| 4
+| Das System ermittelt die aktuelle Länge der Warteschlange für die Kategorie.
+
+| 5
+| Das System legt eine neue Vormerkung an (FIFO-Einreihung nach Eingangszeit).
+
+| 6
+| Das System antwortet mit `201 Created`, der Vormerkungs-ID, der Warteschlangenposition und dem UTC-Zeitstempel.
+|===
+
+==== Erweiterungen
+
+[cols="1,2,4", options="header"]
+|===
+| ID | Bedingung | Reaktion
+
+| E1
+| Kategorie nicht gefunden
+| Das System bricht die Verarbeitung ab und antwortet mit `404 CATEGORY_NOT_FOUND`. Es wird keine Vormerkung angelegt.
+
+| E2
+| Mitglied ist gesperrt (Sperre aktiv)
+| Das System legt die Vormerkung dennoch an (BR-RSV-08). Die Antwort enthält `201 Created` mit einem Hinweisfeld `"warnung": "Mitglied ist gesperrt; Ausleihe erst nach Aufhebung der Sperre möglich."`.
+
+| E3
+| Keine Gegenstände der Kategorie aktuell verfügbar (alle verliehen, in Wartung o. Ä.)
+| Das System legt die Vormerkung trotzdem an. Die Warteschlange speichert den Anspruch; eine Reservierung entsteht automatisch, sobald ein Gegenstand nach Inspektion (UC-INS-01) oder Wartung (UC-MNT-01) freigegeben wird (BR-RSV-01).
+|===
+
+==== Referenzierte Geschäftsregeln
+
+[cols="1,3", options="header"]
+|===
+| Regel-ID | Beschreibung
+
+| BR-RSV-01
+| Eine Vormerkung bezieht sich auf eine Kategorie, nicht auf einen konkreten Gegenstand.
+
+| BR-RSV-02
+| Ein Mitglied darf mehrere Vormerkungen für dieselbe Kategorie halten; jede hat eine eigene Position in der Warteschlange.
+
+| BR-RSV-03
+| Die Warteschlange ist FIFO und sortiert nach dem Erstellungszeitpunkt (Eingangszeit UTC).
+
+| BR-LND-02
+| Vormerkungen zählen nicht gegen das Ausleih-Limit von drei gleichzeitigen Leihobjekten.
+
+| BR-RSV-08
+| Ein gesperrtes Mitglied darf sich vormerken lassen. Die Sperre blockiert lediglich die tatsächliche Ausleihe.
+
+| BR-MNT-04
+| Ein wartungsfälliger Gegenstand kann nicht reserviert werden. Da eine Vormerkung keine Reservierung ist, greift diese Regel erst bei der automatischen Reservierungserstellung nach Freigabe, nicht beim Einreihen in die Warteschlange.
+|===
+
+---
+
+=== System-Use-Case: REST POST /vormerkungen
+
+==== Eingabe
+
+[source,http]
+----
+POST /vormerkungen
+X-Role: mitglied
+Content-Type: application/json
+
+{
+  "mitgliedId": "M-1234",
+  "kategorieId": "kat-42"
+}
+----
+
+[cols="1,1,1,3", options="header"]
+|===
+| Feld | Typ | Pflicht | Beschreibung
+
+| `mitgliedId`
+| String
+| Ja
+| Eindeutige Mitglieds-ID. Wird blind vertraut (keine Authentifizierungsprüfung in diesem UC).
+
+| `kategorieId`
+| String
+| Ja
+| Eindeutige Kategorie-ID. Muss im System existieren.
+|===
+
+==== Validierung
+
+[cols="1,2,2", options="header"]
+|===
+| Prüfung | Fehlerfall | HTTP-Antwort
+
+| `mitgliedId` ist vorhanden und nicht leer
+| Fehlt oder ist leer
+| `400 MISSING_FIELD`
+
+| `kategorieId` ist vorhanden und nicht leer
+| Fehlt oder ist leer
+| `400 MISSING_FIELD`
+
+| Kategorie existiert in der Datenbank
+| Kategorie unbekannt
+| `404 CATEGORY_NOT_FOUND`
+
+| Kategorie ist nicht ausgemustert
+| `status == "ausgemustert"`
+| `404 CATEGORY_NOT_FOUND` (ausgemusterte Kategorien werden für Clients nicht unterschieden von unbekannten)
+
+| Kategorie besitzt mindestens einen Gegenstand
+| Keine Gegenstände vorhanden
+| `404 CATEGORY_NOT_FOUND`
+|===
+
+NOTE: Es findet keine Duplikatprüfung statt. Mehrere Vormerkungen desselben Mitglieds für dieselbe Kategorie sind explizit erlaubt (BR-RSV-02).
+
+NOTE: Die Einweisungspflicht einer Kategorie wird beim Vormerken *nicht* geprüft. Die Prüfung erfolgt erst in UC-LND-01.
+
+==== Verarbeitung
+
+. Eingabe deserialisieren und validieren (Felder vorhanden, Kategorie existent, nicht ausgemustert, mindestens ein Gegenstand).
+. Sperrstatus des Mitglieds abfragen. Falls gesperrt: Vormerkung wird dennoch angelegt; Warnungsfeld für Antwort vormerken (E2).
+. Aktuellen Warteschlangenstand für die Kategorie ermitteln: `queuePosition = COUNT(offene Vormerkungen für kategorieId) + 1`.
+. Neue Vormerkung mit folgenden Attributen persistieren:
+  * `vormerkungId` (systemgeneriert, eindeutig)
+  * `mitgliedId`
+  * `kategorieId`
+  * `eingangszeit` (UTC-Zeitstempel des Empfangs)
+  * `status = "wartend"`
+. Erfolgsantwort zusammenstellen und senden.
+
+==== Erfolgsantwort (201 Created)
+
+[source,json]
+----
+{
+  "vormerkungId": "v-77",
+  "kategorieId": "kat-42",
+  "queuePosition": 3,
+  "eingangszeit": "2026-08-24T10:15:00Z"
+}
+----
+
+Bei gesperrtem Mitglied (E2) enthält die `201`-Antwort zusätzlich:
+
+[source,json]
+----
+{
+  "vormerkungId": "v-77",
+  "kategorieId": "kat-42",
+  "queuePosition": 3,
+  "eingangszeit": "2026-08-24T10:15:00Z",
+  "warnung": "Mitglied ist gesperrt; Ausleihe erst nach Aufhebung der Sperre möglich."
+}
+----
+
+==== Fehlerantworten
+
+[cols="1,1,3", options="header"]
+|===
+| HTTP-Status | Fehlercode | Beschreibung
+
+| `400 Bad Request`
+| `MISSING_FIELD`
+| Ein Pflichtfeld fehlt oder ist leer.
+
+| `404 Not Found`
+| `CATEGORY_NOT_FOUND`
+| Die angegebene `kategorieId` existiert nicht, ist ausgemustert oder besitzt keine Gegenstände.
+|===
+
+[source,json]
+----
+{
+  "fehlercode": "CATEGORY_NOT_FOUND",
+  "nachricht": "Die Kategorie 'kat-42' wurde nicht gefunden oder ist nicht verfügbar."
+}
+----
+
+---
+
+=== Aktivitätsdiagramm
+
+[plantuml, uc-rsv-01-activity, svg]
+----
+@startuml
+skinparam activityBackgroundColor #FAFAFA
+skinparam activityBorderColor #555555
+skinparam arrowColor #333333
+skinparam activityDiamondBackgroundColor #FFF8DC
+skinparam activityDiamondBorderColor #888888
+
+title UC-RSV-01: Gegenstand vormerken – Aktivitätsdiagramm
+
+start
+
+:POST /vormerkungen empfangen\n(mitgliedId, kategorieId);
+
+:Eingabe deserialisieren\nund Pflichtfelder prüfen;
+
+if (Pflichtfelder vollständig?) then (nein)
+  :400 MISSING_FIELD zurückgeben;
+  stop
+else (ja)
+endif
+
+:Kategorie in der Datenbank suchen;
+
+if (Kategorie gefunden\nund nicht ausgemustert\nund hat Gegenstände?) then (nein)
+  :404 CATEGORY_NOT_FOUND zurückgeben;
+  stop
+else (ja)
+endif
+
+:Sperrstatus des Mitglieds abfragen;
+
+if (Mitglied gesperrt?) then (ja)
+  :Warnungshinweis\nvorbereiten\n(BR-RSV-08);
+else (nein)
+endif
+
+:Warteschlangenposition berechnen\n(COUNT offener Vormerkungen + 1);
+
+:Neue Vormerkung anlegen\n(vormerkungId, mitgliedId, kategorieId,\neingangszeit UTC, status = "wartend");
+
+if (Warnung gesetzt?) then (ja)
+  :201 Created zurückgeben\n+ Warnungsfeld;
+else (nein)
+  :201 Created zurückgeben;
+endif
+
+stop
+
+note right
+  Keine Duplikatprüfung –
+  mehrere Vormerkungen pro
+  Kategorie erlaubt (BR-RSV-02).
+
+  Einweisungspflicht wird hier
+  nicht geprüft (→ UC-LND-01).
+
+  Automatische Reservierung
+  entsteht erst nach Freigabe
+  durch UC-INS-01 / UC-MNT-01.
+end note
+
+@enduml
+----
+
+---
+
+=== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Feature: UC-RSV-01 Gegenstand vormerken
+
+  # --- Szenario 1: Happy Path ---
+  Scenario: Mitglied reiht sich erfolgreich in die Warteschlange ein
+    Given die Kategorie "kat-42" existiert, ist nicht ausgemustert und hat Gegenstände
+    And das Mitglied "M-1234" ist nicht gesperrt
+    And es befinden sich 2 offene Vormerkungen für "kat-42" in der Warteschlange
+    When das Mitglied "M-1234" einen POST auf /vormerkungen schickt
+      """
+      { "mitgliedId": "M-1234", "kategorieId": "kat-42" }
+      """
+    Then antwortet das System mit HTTP 201
+    And die Antwort enthält ein Feld "vormerkungId" mit einem nicht-leeren Wert
+    And die Antwort enthält "kategorieId": "kat-42"
+    And die Antwort enthält "queuePosition": 3
+    And die Antwort enthält ein Feld "eingangszeit" im ISO-8601-UTC-Format
+
+  # --- Szenario 2: Mehrere Vormerkungen desselben Mitglieds für dieselbe Kategorie ---
+  Scenario: Mitglied darf mehrere Vormerkungen für dieselbe Kategorie halten
+    Given die Kategorie "kat-42" existiert und hat Gegenstände
+    And das Mitglied "M-1234" hat bereits eine offene Vormerkung für "kat-42"
+    When das Mitglied "M-1234" erneut POST /vormerkungen mit "kategorieId": "kat-42" schickt
+    Then antwortet das System mit HTTP 201
+    And die neue Vormerkung hat eine andere "vormerkungId" als die erste
+    And die "queuePosition" der neuen Vormerkung ist größer als die der ersten
+
+  # --- Szenario 3: Gesperrtes Mitglied darf sich vormerken ---
+  Scenario: Gesperrtes Mitglied wird in die Warteschlange eingereiht, erhält aber eine Warnung
+    Given die Kategorie "kat-10" existiert und hat Gegenstände
+    And das Mitglied "M-9999" ist mit einer aktiven Sperre versehen
+    When das Mitglied "M-9999" POST /vormerkungen mit "kategorieId": "kat-10" schickt
+    Then antwortet das System mit HTTP 201
+    And die Antwort enthält eine Vormerkung mit gültiger "vormerkungId"
+    And die Antwort enthält das Feld "warnung" mit einem Hinweis auf die aktive Sperre
+
+  # --- Szenario 4: Kategorie nicht gefunden ---
+  Scenario: Anfrage mit unbekannter kategorieId wird abgelehnt
+    Given keine Kategorie mit der ID "kat-99999" existiert im System
+    When ein Mitglied POST /vormerkungen mit "kategorieId": "kat-99999" schickt
+    Then antwortet das System mit HTTP 404
+    And die Antwort enthält "fehlercode": "CATEGORY_NOT_FOUND"
+    And es wird keine Vormerkung angelegt
+
+  # --- Szenario 5: Warteschlangenposition korrekt zurückgegeben ---
+  Scenario: Warteschlangenposition spiegelt die korrekte FIFO-Reihenfolge wider
+    Given die Kategorie "kat-07" existiert und hat Gegenstände
+    And es existieren 0 offene Vormerkungen für "kat-07"
+    When Mitglied "M-0001" POST /vormerkungen für "kat-07" schickt
+    Then erhält "M-0001" "queuePosition": 1
+    When Mitglied "M-0002" POST /vormerkungen für "kat-07" schickt
+    Then erhält "M-0002" "queuePosition": 2
+    When Mitglied "M-0003" POST /vormerkungen für "kat-07" schickt
+    Then erhält "M-0003" "queuePosition": 3
+
+  # --- Szenario 6: Ausgemusterte Kategorie wird abgelehnt ---
+  Scenario: Anfrage für ausgemusterte Kategorie wird abgelehnt
+    Given die Kategorie "kat-00" existiert, hat aber den Status "ausgemustert"
+    When ein Mitglied POST /vormerkungen mit "kategorieId": "kat-00" schickt
+    Then antwortet das System mit HTTP 404
+    And die Antwort enthält "fehlercode": "CATEGORY_NOT_FOUND"
+
+  # --- Szenario 7: Pflichtfeld fehlt ---
+  Scenario: Anfrage ohne kategorieId wird abgelehnt
+    When ein Mitglied POST /vormerkungen ohne das Feld "kategorieId" schickt
+    Then antwortet das System mit HTTP 400
+    And die Antwort enthält "fehlercode": "MISSING_FIELD"
+----
+
+---
+
+=== EARS-Anforderungen
+
+[cols="1,1,4", options="header"]
+|===
+| Req-ID | EARS-Muster | Anforderung
+
+| REQ-RSV-01
+| When
+| *When* ein Mitglied `POST /vormerkungen` mit gültiger `mitgliedId` und einer existierenden, nicht ausgemusterten Kategorie mit mindestens einem Gegenstand aufruft, *shall* das System eine Vormerkung mit eindeutiger ID, Eingangszeit (UTC) und berechneter Warteschlangenposition persistent speichern und mit `201 Created` antworten.
+
+| REQ-RSV-02
+| When
+| *When* die in der Anfrage angegebene `kategorieId` nicht im System existiert, ausgemustert ist oder keine Gegenstände enthält, *shall* das System die Anfrage ablehnen, keine Vormerkung anlegen und mit `404 CATEGORY_NOT_FOUND` antworten.
+
+| REQ-RSV-03
+| While
+| *While* ein Mitglied eine aktive Sperre (Sperre-Status) trägt, *shall* das System eine Vormerkung dennoch anlegen und in der `201`-Antwort ein Warnungsfeld ausgeben, das auf die bestehende Sperre und die dadurch blockierte Ausleihe hinweist (BR-RSV-08).
+
+| REQ-RSV-04
+| When
+| *When* das System die Warteschlangenposition für eine neue Vormerkung berechnet, *shall* es die Anzahl der offenen Vormerkungen für dieselbe Kategorie zählen und `queuePosition = COUNT + 1` zurückgeben, sodass die FIFO-Reihenfolge (BR-RSV-03) gewahrt ist.
+
+| REQ-RSV-05
+| If
+| *If* ein Mitglied bereits eine oder mehrere Vormerkungen für dieselbe Kategorie besitzt, *shall* das System eine weitere Vormerkung mit eigenständiger ID und separater Warteschlangenposition anlegen, ohne eine Duplikatprüfung durchzuführen (BR-RSV-02).
+
+| REQ-RSV-06
+| When
+| *When* ein Mitglied eine Vormerkung für eine Kategorie stellt, die den Einweisungspflichtstatus trägt, *shall* das System die Einweisungspflicht beim Vormerken *nicht* prüfen; die Prüfung *shall* ausschließlich in UC-LND-01 stattfinden.
+|===

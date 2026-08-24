@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="de">
+<head>
+    
+    <!-- sourceuri: specs/spec/uc-mnt-01.html -->
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+    <meta content="jbake" name="generator">
+    <meta content="INDEX, FOLLOW" name="ROBOTS">
+
+    <title>UC-MNT-01: Wartung abschließen</title>
+    <meta content="docToolchain" property="og:title">
+    <meta content="build your dev docs the easy way..." property="og:description">
+    <meta content="website" property="og:type">
+    <meta content="docToolchain" property="og:site_name">
+    <meta content="docToolchain" itemprop="name">
+    <meta content="build your dev docs the easy way..." itemprop="description">
+    <meta content="summary" name="twitter:card">
+    <meta content="docToolchain" name="twitter:title">
+    <meta content="build your dev docs the easy way..." name="twitter:description">
+
+    <link as="style"
+        href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        rel="preload">
+    <link href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        integrity=""
+        rel="stylesheet">
+    <link href="../../css/asciidoctor.css" rel="stylesheet">
+    <link href="../../css/prettify.css" rel="stylesheet">
+    <link href="../../css/theme-v4.css" rel="stylesheet">
+
+    <!-- favicon generated with https://www.favicon-generator.org/ -->
+    <link rel="shortcut icon" href="../../favicon.ico">
+    <link rel="apple-touch-icon" sizes="57x57" href="../../apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="../../apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="../../apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="../../apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="../../apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="../../apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="../../apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="../../apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="../../ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <script src="../../js/jquery-3.5.1.min.js"></script>
+    <style>
+    div.bg-light {
+        background-color: rgba(127, 180, 224, 0.3) !important;
+    }
+
+    /* for blog posts */
+    span.blogtag {
+        border-radius: 10px;
+        background-color: #30638E;
+        color: white;
+        padding: 5px 10px;
+    }
+
+    span.blogblogtag a {
+        color: white;
+        padding: 0
+    }
+
+    span.blogtag span {
+        margin-left: 10px;
+        border-radius: 10px;
+        background-color: white;
+        color: #30638E;
+    }
+
+    div.td-toc {
+        height: calc(100vh - 5rem) !important;
+    }
+
+    div#toctitle {
+        display: none
+    }
+
+    #td-section-nav {
+        max-height: calc(100vh - 4rem);
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    .td-page-meta {
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    #td-section-nav ul.td-sidebar-nav__section {
+        padding-left: 0;
+    }
+
+    span.navbar-logo {
+        padding-right: 1.5em;
+    }
+
+    .match {
+        font-size: smaller;
+    }
+
+    .admonitionblock td.icon .fa:before {
+        font-size: xxx-large;
+    }
+    </style>
+
+    <style>
+    div.openblock.primary div.content, div.openblock.secondary div.content {
+        border: 1px solid #7a2518;
+        padding: 5px;
+    }
+
+    div.openblock.primary div.content div.content, div.openblock.secondary div.content div.content {
+        border: 0 solid #7a2518;
+        padding: 0;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .switch {
+        border-width: 1px 1px 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+        display: inline-block;
+    }
+
+    .switch--item {
+        padding: 2px 10px;
+        background-color: #ffffff;
+        color: #7a2518;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .switch--item:not(:first-child) {
+        border-width: 0 0 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+    }
+
+    .switch--item.selected {
+        background-color: #7a2519;
+        color: #ffffff;
+    }
+    </style>
+
+    <!-- copy-n-paste.js -->
+    <style>
+        div.listingblock {
+            position: relative;
+        }
+        div.listingblock > span.icon {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            visibility: hidden;
+            z-index: 2;
+            cursor: pointer;
+        }
+        div.listingblock:hover > span.icon {
+            visibility: visible;
+        }
+        div.listingblock div.content pre {
+            margin: 0;
+        }
+    </style>
+    <style>
+        .td-sidebar-nav__section {
+            padding-left: 9px;
+        }
+        details {
+            margin-left: 10px;
+        }
+        summary {
+            cursor: pointer;
+            padding-left: 10px; /* Erhöhter linker Padding für den Pfeil */
+            list-style: none;
+            position: relative; /* Für absolute Positionierung des Pfeils */
+        }
+        summary::before {
+            content: '>';
+            position: absolute;
+            left: 10px; /* Position des Pfeils */
+            top: 50%;
+            transform: translateY(-50%) translateX(-120%);
+            transition: transform 0.3s;
+        }
+        details[open] > summary::before {
+            transform: translateY(-50%) translateX(-120%) rotate(90deg);
+        }
+    </style>
+
+    <!-- docToolchain v4 theme overlay — self-hosted fonts (no Google CDN) -->
+    <link href="../../css/fonts.css" rel="stylesheet">
+    <link href="../../css/doctoolchain-v4.css" rel="stylesheet">
+
+    <!-- brand customization from docToolchainConfig.groovy (microsite.color* / microsite.font*) -->
+    <!-- dtc:theme-config:start -->
+    
+    
+    <!-- dtc:theme-config:end -->
+    <script>
+        // apply persisted colour scheme before first paint (no flash)
+        (function () {
+            try {
+                var t = localStorage.getItem('dtc-theme');
+                if (!t) {
+                    t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+</head>
+
+<body onload="prettyPrint()" class="td-section">
+<header>
+	
+<nav class="js-navbar-scroll navbar navbar-expand navbar-dark flex-column flex-md-row td-navbar">
+    <a class="navbar-brand" href="../../index.html">
+        <span class="navbar-logo"><img src="../../images/doctoolchain-logo-blue.png" alt="Leihgut" width="32px" /></span><span
+            class="font-weight-bold">Leihgut</span>
+    </a>
+    <div class="td-navbar-nav-scroll ml-md-auto" id="main_navbar">
+        <ul class="navbar-nav mt-2 mt-lg-0">
+    <li class="nav-item mr-4 mb-2 mb-lg-0"><!--img src="../../images/status.png" alt="status" width="16" height="16" onerror="this.style.display='none'"--></li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/prd.html"><span>Leihgut</span></a>
+            </li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/spec/00-business-rules.html"><span>specs</span></a>
+            </li>
+
+        </ul>
+    </div>
+    <div class="navbar-nav d-none d-lg-block" >
+    
+        <form action="../../search.html">
+        <input aria-label="Search this site…" autocomplete="off" class="form-control td-search-input"
+               placeholder=" Search this site…" type="search" name="q">
+        </form>
+    
+    </div>
+    <button type="button" class="dtc-theme-toggle" aria-label="Toggle colour scheme" onclick="dtcToggleTheme()">🌙</button>
+</nav>
+
+</header>
+<div class="container-fluid td-outer">
+	<div class="td-main">
+		<div class="row flex-xl-nowrap">
+			<div class="col-12 col-md-3 col-xl-2 td-sidebar d-print-none">
+				<div class="td-sidebar__inner" id="td-sidebar-menu" >
+					
+     
+        <form class="td-sidebar__search d-flex align-items-center d-lg-none" action="../../search.html">
+
+            <input aria-label="Search this site…" name="q" autocomplete="off" class="form-control td-search-input"
+                   placeholder=" Search this site…" type="search">
+
+
+            <button aria-controls="td-docs-nav" aria-expanded="false"
+                    aria-label="Toggle section navigation" class="btn btn-link td-sidebar__toggle d-md-none p-0 ml-3 fas fa-bars" data-target="#td-section-nav"
+                    data-toggle="collapse" type="button">
+            </button>
+        </form>
+    
+
+
+        <nav aria-label="Submenu" class="collapse td-sidebar-nav" id="td-section-nav" >
+
+            <ul class="td-sidebar-nav__section">
+                <li class="td-sidebar-nav__section-title">
+                    <span class="align-left pl-0 pr-2 pt-2 active td-sidebar-link td-sidebar-link__section">specs</span>
+                </li>
+                <li>
+                  <ul>
+                      <li class="collapse show" id="docs">
+                          
+                        <ul class="td-sidebar-nav__section ul-0">
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/00-business-rules.html" title="Business Rules"><span class="arc42-num">01</span> Business Rules</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/01-entity-model.html" title="Entity Model und Zustandsmaschinen"><span class="arc42-num">02</span> Entity Model und Zustandsmaschinen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/02-interface-contract.html" title="Schnittstellenvertrag: Systemweite API-Konventionen"><span class="arc42-num">03</span> Schnittstellenvertrag: Systemweite API-Konventionen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/03-validation-rules.html" title="Validierungsregeln (Querschnitt)"><span class="arc42-num">04</span> Validierungsregeln (Querschnitt)</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/04-audit-log.html" title="Audit-Log"><span class="arc42-num">05</span> Audit-Log</a>
+                                
+                            </li>
+                        </ul>
+                      </li>
+                  </ul>
+                <li>
+        </nav>
+
+				</div>
+			</div>
+			<div class="d-none d-xl-block col-xl-2 td-toc d-print-none">
+				<div class="td-page-meta ml-2 pb-1 pt-2 mb-0">
+					
+
+
+        
+
+        <hr />
+
+        <div id="toc" class="toc">
+<div id="toctitle">Inhalt</div>
+<ul class="sectlevel1">
+<li><a href="#_uc_mnt_01_wartung_abschließen">UC-MNT-01: Wartung abschließen</a>
+<ul class="sectlevel2">
+<li><a href="#_uc_mnt_01_wartung_abschließen_2">UC-MNT-01: Wartung abschließen</a>
+<ul class="sectlevel3">
+<li><a href="#_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</a></li>
+<li><a href="#_system_use_case_cli_leihgut_cli_wartung_abschliessen">System-Use-Case: CLI <code>leihgut-cli wartung abschliessen</code></a></li>
+<li><a href="#_aktivitätsdiagramm">Aktivitätsdiagramm</a></li>
+<li><a href="#_akzeptanzkriterien">Akzeptanzkriterien</a></li>
+<li><a href="#_ears_anforderungen">EARS-Anforderungen</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+
+
+
+
+
+				</div>
+			</div>
+			<main class="col-12 col-md-9 col-xl-8 pl-md-5" role="main">
+				    <nav aria-label="breadcrumb" class="d-none d-md-block d-print-none">
+        <ol class="breadcrumb spb-1">
+            <!--li aria-current="page" class="breadcrumb-item active">
+                <a href="https://example.docsy.dev/docs/">Documentation</a>
+            </li-->
+
+        </ol>
+    </nav>
+
+
+    <div class="td-content">
+        <p>
+            
+<div class="sect1">
+<h2 id="_uc_mnt_01_wartung_abschließen">UC-MNT-01: Wartung abschließen</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_uc_mnt_01_wartung_abschließen_2">UC-MNT-01: Wartung abschließen</h3>
+<div class="paragraph lead">
+<p>Ein Wart schließt die Wartung eines Gegenstands ab, setzt ihn auf <em>verfügbar</em> und löst bei vorhandener Vormerkungs-Warteschlange automatisch eine Reservierung aus.</p>
+</div>
+<hr>
+<div class="sect3">
+<h4 id="_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Merkmal</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Use-Case-ID</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-MNT-01</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Name</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wartung abschließen</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Primärer Akteur</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wart (Wartungswart)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Weitere Akteure</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">System (Leihgut-CLI, Datenhaltung)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Ebene</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Benutzerziel (<em>User Goal</em>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Auslöser (Trigger)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Wart hat die physische Wartung eines Gegenstands abgeschlossen und möchte diesen wieder im System freigeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Vorbedingungen</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Der Gegenstand mit der angegebenen <code>gegenstand-id</code> existiert im System.</p>
+</li>
+<li>
+<p>Der Gegenstand befindet sich im Zustand <code>wartungsfällig</code>.</p>
+</li>
+<li>
+<p>Der Ausführende besitzt die Rolle <code>wart</code> (über <code>--role wart</code> angegeben).</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Nachbedingungen – Erfolg</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p><code>Gegenstand.status</code> ist <code>verfügbar</code>.</p>
+</li>
+<li>
+<p><code>Gegenstand.nutzungszaehler</code> ist <code>0</code>.</p>
+</li>
+<li>
+<p>Falls die Vormerkungs-Warteschlange der Kategorie nicht leer war, wurde für das erste nicht-gesperrte Mitglied eine <code>Reservierung</code> (Gültigkeit 3 Tage) erstellt.</p>
+</li>
+<li>
+<p>Die CLI gibt eine Bestätigungsmeldung aus.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Nachbedingungen – Misserfolg</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Der Zustand des Gegenstands bleibt unverändert.</p>
+</li>
+<li>
+<p>Die CLI gibt eine beschreibende Fehlermeldung aus; kein Datensatz wurde verändert.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Häufigkeit</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mehrmals täglich, abhängig vom Werkzeugbestand.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Priorität</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hoch (Must-have)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect4">
+<h5 id="_haupterfolgsszenario">Haupterfolgsszenario</h5>
+<table class="tableblock frame-all grid-rows stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Wart ruft <code>leihgut-cli wartung abschliessen --gegenstand-id "&lt;id&gt;"</code> auf.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft, ob ein Gegenstand mit der angegebenen ID existiert.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft, ob <code>Gegenstand.status == 'wartungsfällig'</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System setzt <code>Gegenstand.status = 'verfügbar'</code> (BR-MNT-03).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System setzt <code>Gegenstand.nutzungszaehler = 0</code> (BR-MNT-03).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft die Vormerkungs-Warteschlange der Kategorie des Gegenstands.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die Warteschlange ist leer. Das System gibt eine Erfolgsmeldung aus:<br>
+  <code>Wartung abgeschlossen. Gegenstand &lt;id&gt; ist jetzt verfügbar.</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use Case endet erfolgreich.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_erweiterungen">Erweiterungen</h5>
+<div class="sect5">
+<h6 id="_e1_gegenstand_nicht_im_zustand_wartungsfällig_schritt_3">E1 – Gegenstand nicht im Zustand <code>wartungsfällig</code> (Schritt 3)</h6>
+<table class="tableblock frame-all grid-rows stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">3a</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System stellt fest: <code>Gegenstand.status ≠ 'wartungsfällig'</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">3b</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System bricht die Verarbeitung ab, ohne Daten zu ändern.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">3c</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die CLI gibt aus:<br>
+  <code>Fehler: Gegenstand &lt;id&gt; ist nicht wartungsfällig (aktueller Status: &lt;status&gt;).</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">3d</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use Case endet mit Fehler.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect5">
+<h6 id="_e2_gegenstand_nicht_gefunden_schritt_2">E2 – Gegenstand nicht gefunden (Schritt 2)</h6>
+<table class="tableblock frame-all grid-rows stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">2a</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System findet keinen Gegenstand mit der angegebenen ID.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">2b</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System bricht die Verarbeitung ab.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">2c</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die CLI gibt aus:<br>
+  <code>Fehler: Gegenstand mit ID '&lt;id&gt;' nicht gefunden.</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">2d</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use Case endet mit Fehler.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect5">
+<h6 id="_e3_vormerkungs_warteschlange_nicht_leer_schritt_6">E3 – Vormerkungs-Warteschlange nicht leer (Schritt 6)</h6>
+<table class="tableblock frame-all grid-rows stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6a</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System stellt fest, dass die Vormerkungs-Warteschlange der Kategorie mindestens einen Eintrag enthält (BR-RSV-04).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6b</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft abgelaufene Vormerkungen und entfernt diese aus der Schlange (Lazy Expiry, BR-RSV-04).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6c</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft das erste Mitglied in der Schlange auf Kontosperre.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6d</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Falls das Mitglied gesperrt ist: Schlange-Position bleibt erhalten (BR-RSV-09); das System springt zum nächsten Mitglied. Dieser Schritt wiederholt sich, bis ein nicht-gesperrtes Mitglied gefunden wird oder die Schlange erschöpft ist.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6e</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Für das erste nicht-gesperrte Mitglied erstellt das System eine <code>Reservierung</code> mit Ablaufdatum = heute + 3 Tage (BR-RSV-04).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6f</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das Mitglied wird aus der Vormerkungs-Warteschlange entfernt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6g</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die CLI gibt aus:<br>
+  <code>Wartung abgeschlossen. Gegenstand &lt;id&gt; ist jetzt verfügbar. Reservierung für Mitglied &lt;mitglied-id&gt; erstellt (gültig bis &lt;datum&gt;).</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6h</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use Case endet erfolgreich.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Falls die gesamte Schlange aus gesperrten Mitgliedern besteht, wird keine Reservierung erstellt; alle gesperrten Mitglieder behalten ihre Schlangen-Position (BR-RSV-09).
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_referenzierte_geschäftsregeln">Referenzierte Geschäftsregeln</h5>
+<table class="tableblock frame-all grid-rows stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Regel-ID</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ein Wart setzt einen <code>wartungsfällig</code>-Gegenstand auf <code>verfügbar</code> und setzt den Nutzungszähler auf 0 zurück.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ein <code>wartungsfällig</code>-Gegenstand kann weder ausgeliehen noch reserviert werden.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-RSV-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wird ein Gegenstand <code>verfügbar</code>, wird für das erste nicht-gesperrte Mitglied der Vormerkungs-Warteschlange der Kategorie automatisch eine Reservierung (3 Tage Gültigkeit) erstellt; abgelaufene Einträge werden dabei lazily entfernt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-RSV-09</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ein gesperrtes Mitglied wird bei der Reservierungsvergabe übersprungen; seine Schlangen-Position bleibt erhalten.</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_system_use_case_cli_leihgut_cli_wartung_abschliessen">System-Use-Case: CLI <code>leihgut-cli wartung abschliessen</code></h4>
+<div class="sect4">
+<h5 id="_eingabe">Eingabe</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="shell">leihgut-cli wartung abschliessen \
+  --gegenstand-id "g-001" \
+  [--role wart]</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-rows stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Pflicht</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--gegenstand-id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eindeutige Kennung des Gegenstands.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--role</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enum: <code>wart</code>, <code>nutzer</code>, …</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nein</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Rollenangabe; wird <em>nicht</em> systemseitig erzwungen, steuert aber das erlaubte Kommandoset.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_validierung">Validierung</h5>
+<table class="tableblock frame-all grid-rows stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">Prüf-Nr.</th>
+<th class="tableblock halign-left valign-top">Bedingung</th>
+<th class="tableblock halign-left valign-top">Fehlermeldung (Exit-Code 1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">V-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--gegenstand-id</code> ist angegeben und nicht leer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Fehler: --gegenstand-id ist erforderlich.</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">V-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand mit <code>gegenstand-id</code> existiert in der Datenhaltung.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Fehler: Gegenstand mit ID '&lt;id&gt;' nicht gefunden.</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">V-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Gegenstand.status == 'wartungsfällig'</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Fehler: Gegenstand '&lt;id&gt;' ist nicht wartungsfällig (aktueller Status: '&lt;status&gt;').</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_verarbeitung">Verarbeitung</h5>
+<div class="paragraph">
+<p>Alle Schritte laufen atomar (Transaktion). Bei Fehler in einem Schritt wird vollständig zurückgerollt.</p>
+</div>
+<table class="tableblock frame-all grid-rows stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 50%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Aktion</th>
+<th class="tableblock halign-left valign-top">Referenz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">P-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Gegenstand.status ← 'verfügbar'</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-03</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">P-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Gegenstand.nutzungszaehler ← 0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-03</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">P-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vormerkungs-Warteschlange der <code>Gegenstand.kategorie</code> abfragen.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-RSV-04</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">P-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Abgelaufene Vormerkungen aus der Schlange entfernen (Lazy Expiry).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-RSV-04</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">P-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Erstes nicht-gesperrtes Mitglied ermitteln; gesperrte Mitglieder überspringen (Position erhalten).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-RSV-09</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">P-06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Falls nicht-gesperrtes Mitglied gefunden: <code>Reservierung</code> erstellen mit <code>ablaufdatum = heute + 3 Tage</code>; Mitglied aus Schlange entfernen.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-RSV-04</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_erfolgsausgabe">Erfolgsausgabe</h5>
+<div class="paragraph">
+<p><strong>Ohne Vormerkung:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code>Wartung abgeschlossen. Gegenstand g-001 ist jetzt verfügbar.</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Mit erstellter Reservierung:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code>Wartung abgeschlossen. Gegenstand g-001 ist jetzt verfügbar.
+Reservierung für Mitglied m-042 erstellt (gültig bis 2025-09-05).</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Exit-Code: <code>0</code></p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_fehlerausgaben">Fehlerausgaben</h5>
+<table class="tableblock frame-all grid-rows stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 50%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Szenario</th>
+<th class="tableblock halign-left valign-top">Ausgabe (stderr)</th>
+<th class="tableblock halign-center valign-top">Exit-Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--gegenstand-id</code> fehlt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Fehler: --gegenstand-id ist erforderlich.</code></p></td>
+<td class="tableblock halign-center valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand nicht gefunden</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Fehler: Gegenstand mit ID 'g-999' nicht gefunden.</code></p></td>
+<td class="tableblock halign-center valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Status nicht <code>wartungsfällig</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Fehler: Gegenstand 'g-001' ist nicht wartungsfällig (aktueller Status: 'verfügbar').</code></p></td>
+<td class="tableblock halign-center valign-top"><p class="tableblock">1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Systemfehler (Datenhaltung)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Fehler: Interner Systemfehler. Bitte erneut versuchen.</code></p></td>
+<td class="tableblock halign-center valign-top"><p class="tableblock">2</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_aktivitätsdiagramm">Aktivitätsdiagramm</h4>
+<div class="imageblock">
+<div class="content">
+<img src="../../images/uc-mnt-01-activity.svg" alt="uc mnt 01 activity" width="759" height="1986">
+</div>
+</div>
+<hr>
+</div>
+<div class="sect3">
+<h4 id="_akzeptanzkriterien">Akzeptanzkriterien</h4>
+<div class="paragraph">
+<p>Die folgenden Szenarien sind in Gherkin formuliert und referenzieren Use-Case und Geschäftsregeln.</p>
+</div>
+<div class="sect4">
+<h5 id="_szenario_1_erfolgreicher_abschluss_ohne_vormerkungs_warteschlange">Szenario 1 – Erfolgreicher Abschluss ohne Vormerkungs-Warteschlange</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin"># UC-MNT-01 | BR-MNT-03
+Feature: Wartung abschließen
+
+  Szenario: Wartung abschließen – Gegenstand wird verfügbar, Warteschlange leer
+    Angenommen ein Gegenstand mit ID "g-001" existiert im System
+    Und der Gegenstand hat den Status "wartungsfällig"
+    Und der Nutzungszähler des Gegenstands beträgt 5
+    Und die Vormerkungs-Warteschlange der Kategorie des Gegenstands ist leer
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-001" ausführt
+    Dann hat der Gegenstand "g-001" den Status "verfügbar"
+    Und der Nutzungszähler des Gegenstands "g-001" beträgt 0
+    Und die Ausgabe enthält "Wartung abgeschlossen. Gegenstand g-001 ist jetzt verfügbar."
+    Und der Exit-Code ist 0
+    Und es wurde keine Reservierung erstellt</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_2_erfolgreicher_abschluss_mit_vormerkungs_warteschlange_nicht_gesperrtes_mitglied">Szenario 2 – Erfolgreicher Abschluss mit Vormerkungs-Warteschlange (nicht-gesperrtes Mitglied)</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin"># UC-MNT-01 | BR-MNT-03 | BR-RSV-04
+  Szenario: Wartung abschließen – Reservierung für erstes Mitglied der Schlange wird erstellt
+    Angenommen ein Gegenstand mit ID "g-001" hat den Status "wartungsfällig"
+    Und die Vormerkungs-Warteschlange der Kategorie enthält das Mitglied "m-042" an Position 1
+    Und das Mitglied "m-042" ist nicht gesperrt
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-001" ausführt
+    Dann hat der Gegenstand "g-001" den Status "verfügbar"
+    Und der Nutzungszähler des Gegenstands "g-001" beträgt 0
+    Und es existiert eine Reservierung für Mitglied "m-042" auf Gegenstand "g-001"
+    Und das Ablaufdatum der Reservierung liegt genau 3 Tage in der Zukunft
+    Und das Mitglied "m-042" ist nicht mehr in der Vormerkungs-Warteschlange
+    Und die Ausgabe enthält "Reservierung für Mitglied m-042 erstellt"
+    Und der Exit-Code ist 0</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_3_abbruch_wegen_falschem_status">Szenario 3 – Abbruch wegen falschem Status</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin"># UC-MNT-01 | BR-MNT-04
+  Szenario: Wartung abschließen schlägt fehl – Gegenstand nicht wartungsfällig
+    Angenommen ein Gegenstand mit ID "g-002" hat den Status "verfügbar"
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-002" ausführt
+    Dann bleibt der Status des Gegenstands "g-002" unverändert "verfügbar"
+    Und die Fehlerausgabe enthält "nicht wartungsfällig"
+    Und die Fehlerausgabe enthält "aktueller Status: 'verfügbar'"
+    Und der Exit-Code ist 1
+    Und es wurde keine Reservierung erstellt</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_4_abbruch_wegen_unbekannter_gegenstand_id">Szenario 4 – Abbruch wegen unbekannter Gegenstand-ID</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin"># UC-MNT-01
+  Szenario: Wartung abschließen schlägt fehl – Gegenstand nicht gefunden
+    Angenommen kein Gegenstand mit ID "g-999" existiert im System
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-999" ausführt
+    Dann enthält die Fehlerausgabe "Gegenstand mit ID 'g-999' nicht gefunden"
+    Und der Exit-Code ist 1</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_5_warteschlange_enthält_nur_gesperrte_mitglieder">Szenario 5 – Warteschlange enthält nur gesperrte Mitglieder</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin"># UC-MNT-01 | BR-RSV-04 | BR-RSV-09
+  Szenario: Wartung abschließen – alle Mitglieder der Schlange gesperrt, keine Reservierung
+    Angenommen ein Gegenstand mit ID "g-003" hat den Status "wartungsfällig"
+    Und die Vormerkungs-Warteschlange enthält nur gesperrte Mitglieder
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-003" ausführt
+    Dann hat der Gegenstand "g-003" den Status "verfügbar"
+    Und der Nutzungszähler des Gegenstands "g-003" beträgt 0
+    Und alle gesperrten Mitglieder behalten ihre Schlangen-Position
+    Und es wurde keine Reservierung erstellt
+    Und der Exit-Code ist 0</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_6_gesperrtes_mitglied_wird_übersprungen_nächstes_erhält_reservierung">Szenario 6 – Gesperrtes Mitglied wird übersprungen, nächstes erhält Reservierung</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin"># UC-MNT-01 | BR-RSV-04 | BR-RSV-09
+  Szenario: Wartung abschließen – gesperrtes Mitglied wird übersprungen
+    Angenommen ein Gegenstand mit ID "g-004" hat den Status "wartungsfällig"
+    Und die Vormerkungs-Warteschlange enthält an Position 1 das gesperrte Mitglied "m-001"
+    Und die Vormerkungs-Warteschlange enthält an Position 2 das nicht-gesperrte Mitglied "m-002"
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-004" ausführt
+    Dann hat der Gegenstand "g-004" den Status "verfügbar"
+    Und das Mitglied "m-001" behält seine Schlangen-Position
+    Und es existiert eine Reservierung für Mitglied "m-002" auf Gegenstand "g-004"
+    Und das Mitglied "m-002" ist nicht mehr in der Vormerkungs-Warteschlange
+    Und der Exit-Code ist 0</code></pre>
+</div>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_ears_anforderungen">EARS-Anforderungen</h4>
+<table class="tableblock frame-all grid-rows stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 66.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">ID</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Anforderung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-MNT-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Event-driven</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wenn der Wart den Befehl <code>leihgut-cli wartung abschliessen</code> mit einer gültigen <code>--gegenstand-id</code> aufruft und der Gegenstand den Status <code>wartungsfällig</code> hat, <strong>soll</strong> das System den Status des Gegenstands auf <code>verfügbar</code> setzen und den Nutzungszähler auf 0 zurücksetzen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-MNT-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Conditional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Falls der angegebene Gegenstand nicht den Status <code>wartungsfällig</code> besitzt, <strong>soll</strong> das System die Verarbeitung abbrechen, keine Daten ändern und eine Fehlermeldung mit dem aktuellen Status auf stderr ausgeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-MNT-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Conditional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Falls kein Gegenstand mit der angegebenen ID im System existiert, <strong>soll</strong> das System die Verarbeitung abbrechen und eine Fehlermeldung mit der nicht gefundenen ID auf stderr ausgeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-MNT-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Event-driven</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wenn nach dem Setzen des Status auf <code>verfügbar</code> die Vormerkungs-Warteschlange der Kategorie des Gegenstands mindestens einen nicht-gesperrten Eintrag enthält, <strong>soll</strong> das System für das erste nicht-gesperrte Mitglied automatisch eine Reservierung mit einer Gültigkeit von 3 Tagen erstellen und das Mitglied aus der Schlange entfernen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-MNT-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">While</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Während das System die Vormerkungs-Warteschlange nach Abschluss der Wartung verarbeitet, <strong>soll</strong> es gesperrte Mitglieder überspringen und deren Schlangen-Position unverändert beibehalten.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-MNT-06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ubiquitous</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System <strong>soll</strong> alle Änderungen an Gegenstand, Nutzungszähler und Reservierung atomar (in einer Transaktion) ausführen, sodass kein Teilzustand persistiert wird, falls ein Schritt fehlschlägt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-MNT-07</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Event-driven</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wenn der Befehl <code>leihgut-cli wartung abschliessen</code> erfolgreich abgeschlossen wurde, <strong>soll</strong> das System den Exit-Code <code>0</code> zurückgeben und eine Bestätigungsmeldung auf stdout ausgeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-MNT-08</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Event-driven</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wenn das System beim Abschluss der Wartung abgelaufene Vormerkungseinträge in der Warteschlange feststellt, <strong>soll</strong> es diese lazily entfernen, bevor es die Reservierungsvergabe durchführt.</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="paragraph small">
+<p><em>Letzte Änderung: 2026-08-24 — Dokument-ID: UC-MNT-01</em></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+        </p>
+
+        <style>
+.feedback--answer {
+    display: inline-block;
+}
+
+.feedback--answer-no {
+    margin-left: 1em;
+}
+
+.feedback--response {
+    display: none;
+    margin-top: 1em;
+}
+
+.feedback--response__visible {
+    display: block;
+}
+</style>
+
+<div class="d-print-none">
+    <h2 class="feedback--title">Feedback</h2>
+    <p class="feedback--question">Was this page helpful?</p>
+    <button class="feedback--answer feedback--answer-yes">Yes</button>
+    <button class="feedback--answer feedback--answer-no">No</button>
+    <p class="feedback--response feedback--response-yes">
+        Glad to hear it! Please <a href="?title=Docs%3A+Feedback+for+%27UC-MNT-01%3A+Wartung+abschlie%C3%9Fen%27%20%F0%9F%91%8D&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-mnt-01.adoc">tell us
+    how we can improve</a>.
+    </p>
+    <p class="feedback--response feedback--response-no">
+        Sorry to hear that. Please <a href="?title=Docs%3A+Feedback+for+%27UC-MNT-01%3A+Wartung+abschlie%C3%9Fen%27%20%F0%9F%91%8E&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-mnt-01.adoc">tell
+    us how we can improve</a>.
+    </p>
+</div>
+<script>
+    const yesButton = document.querySelector('.feedback--answer-yes');
+    const noButton = document.querySelector('.feedback--answer-no');
+    const yesResponse = document.querySelector('.feedback--response-yes');
+    const noResponse = document.querySelector('.feedback--response-no');
+    const disableButtons = () => {
+        yesButton.disabled = true;
+        noButton.disabled = true;
+    };
+    const sendFeedback = (value) => {
+        if (typeof ga !== 'function') return;
+        const args = {
+            command: 'send',
+            hitType: 'event',
+            category: 'Helpful',
+            action: 'click',
+            label: window.location.pathname,
+            value: value
+        };
+        ga(args.command, args.hitType, args.category, args.action, args.label, args.value);
+    };
+    yesButton.addEventListener('click', () => {
+        yesResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(1);
+    });
+    noButton.addEventListener('click', () => {
+        noResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(0);
+    });
+</script>
+
+
+        <br>
+
+        <!--div class="text-muted mt-5 pt-3 border-top">Last modified July 3, 2019: <a
+                href="https://github.com/google/docsy-example/commit/d6aa89c8b24089d7e6741030864eff209465e896">Added
+            links to user guide repo (d6aa89c)</a>
+        </div-->
+    </div>
+
+
+			</main>
+
+		</div>
+	</div>
+
+
+	
+    <footer class="bg-dark py-5 row d-print-none">
+        <div class="container-fluid mx-sm-5">
+            <div class="row">
+                <div class="col-6 col-sm-4 text-xs-center order-sm-2">
+
+
+                    <ul class="list-inline mb-0">
+                        
+                        
+                        
+                    </ul>
+
+
+                </div>
+                <div class="col-6 col-sm-4 text-right text-xs-center order-sm-3">
+
+
+                    <ul class="list-inline mb-0">
+
+                        
+
+                        
+
+
+                    </ul>
+
+
+                </div>
+                <div class="col-12 col-sm-4 text-center py-2 order-sm-2">
+
+                        <small class="text-white">built with <a href="https://doctoolchain.org">docToolchain</a></small>
+
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../../js/popper.min.js"></script>
+    <script src="../../js/bootstrap.min.js"></script>
+
+
+    <script src="../../js/main.min.b5fc1b29d2465835844254bd4d804738eaf24c0cec53009b4c6899989be55a47.js"></script>
+    <script src="../../js/blocks.js" ></script>
+    <script src="../../js/prettify.js"></script>
+    <script src="../../js/copy-n-paste.js"></script>
+    <script src="../../js/submenucollapse.js"></script>
+
+    <!-- docToolchain v4 — colour-scheme toggle -->
+    <script>
+        function dtcToggleTheme() {
+            var root = document.documentElement;
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('dtc-theme', next); } catch (e) {}
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = next === 'dark' ? '☀️' : '🌙';
+            });
+        }
+        // sync icon with the theme applied in <head>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = dark ? '☀️' : '🌙';
+            });
+        });
+    </script>
+
+
+</body>
+</html>

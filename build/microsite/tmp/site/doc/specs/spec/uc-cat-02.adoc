@@ -1,0 +1,494 @@
+:jbake-status: draft
+:jbake-order: -1
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: UC-CAT-02: Gegenstand anlegen
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+:toc: left
+:toclevels: 3
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== UC-CAT-02: Gegenstand anlegen
+:doctype: article
+:toc: left
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+
+=== UC-CAT-02: Gegenstand anlegen
+
+Dieser Use Case beschreibt das Anlegen eines neuen Gegenstands im Katalog des Leihgut-Systems.
+
+---
+
+==== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Feld | Inhalt
+
+| Use-Case-ID
+| UC-CAT-02
+
+| Titel
+| Gegenstand anlegen
+
+| Primärer Akteur
+| Wart (`wart`)
+
+| Auslöser
+| Der Wart möchte einen neu beschafften oder bisher nicht erfassten Gegenstand in den Katalog aufnehmen.
+
+| Vorbedingungen
+a|
+* Der Akteur ist mit der Rolle `wart` angemeldet.
+* Die angegebene Kategorie (Kategorie-ID) existiert im System.
+
+| Nachbedingungen (Erfolg)
+a|
+* Ein neuer Gegenstand mit eindeutiger Inventarnummer ist persistent im Katalog gespeichert.
+* Der Gegenstand befindet sich im Zustand *verfügbar*.
+* Der Nutzungszähler ist auf 0 gesetzt.
+* Die berechnete Kaution wird dem Akteur angezeigt.
+
+| Nachbedingungen (Misserfolg)
+a|
+* Das System ist unverändert; kein neuer Gegenstand wurde angelegt.
+
+| Häufigkeit
+| Gelegentlich (bei Neubeschaffung oder Katalogpflege)
+
+| Offene Punkte
+| —
+|===
+
+===== Haupterfolgsszenario
+
+. Der Wart ruft den Befehl `leihgut-cli gegenstand anlegen` mit den Pflichtfeldern auf.
+. Das System prüft, dass die Inventarnummer einmalig und maximal 20 Zeichen lang ist.
+. Das System prüft, dass die angegebene Kategorie-ID einer bestehenden Kategorie entspricht.
+. Das System prüft, dass der Wiederbeschaffungswert (WBW) größer als 0 EUR ist.
+. Das System berechnet die Kaution: 20 % des WBW, kaufmännisch auf ganze EUR gerundet, mindestens 5 EUR, höchstens 100 EUR (BR-CAT-04).
+. Das System legt den Gegenstand mit dem Zustand *verfügbar* und dem Nutzungszähler 0 an.
+. Das System gibt eine Erfolgsmeldung mit der Inventarnummer und der berechneten Kaution aus.
+
+===== Erweiterungen
+
+[cols="1,3", options="header"]
+|===
+| Schritt | Erweiterung
+
+| 2a
+| Die Inventarnummer existiert bereits. +
+→ Das System gibt die Fehlermeldung `FEHLER: Inventarnummer bereits vergeben` aus und bricht ab.
+
+| 2b
+| Die Inventarnummer überschreitet 20 Zeichen. +
+→ Das System gibt die Fehlermeldung `FEHLER: Inventarnummer darf maximal 20 Zeichen haben` aus und bricht ab.
+
+| 2c
+| Die Inventarnummer fehlt. +
+→ Das System gibt die Fehlermeldung `FEHLER: --inventarnummer ist ein Pflichtfeld` aus und bricht ab.
+
+| 3a
+| Die Kategorie-ID existiert nicht. +
+→ Das System gibt die Fehlermeldung `FEHLER: Kategorie nicht gefunden` aus und bricht ab.
+
+| 3b
+| Das Feld `--kategorie-id` fehlt. +
+→ Das System gibt die Fehlermeldung `FEHLER: --kategorie-id ist ein Pflichtfeld` aus und bricht ab.
+
+| 4a
+| Der WBW ist 0 oder negativ. +
+→ Das System gibt die Fehlermeldung `FEHLER: Wiederbeschaffungswert muss größer als 0 EUR sein` aus und bricht ab.
+
+| 4b
+| Das Feld `--wiederbeschaffungswert` fehlt. +
+→ Das System gibt die Fehlermeldung `FEHLER: --wiederbeschaffungswert ist ein Pflichtfeld` aus und bricht ab.
+
+| 4c
+| Der WBW ist kein gültiger Dezimalwert. +
+→ Das System gibt die Fehlermeldung `FEHLER: Wiederbeschaffungswert muss eine Zahl sein` aus und bricht ab.
+|===
+
+===== Referenzierte Regeln
+
+* *BR-CAT-01*: Jeder Gegenstand hat eine eindeutige Inventarnummer und gehört genau einer Kategorie an.
+* *BR-CAT-03*: Jeder Gegenstand hat einen Wiederbeschaffungswert in EUR.
+* *BR-CAT-04*: Kaution = 20 % des WBW, kaufmännisch auf ganze EUR gerundet, min. 5 EUR, max. 100 EUR.
+
+---
+
+==== System-Use-Case: CLI `leihgut-cli gegenstand anlegen`
+
+===== Eingabe
+
+[cols="1,1,1,3", options="header"]
+|===
+| Parameter | Typ | Pflicht | Beschreibung
+
+| `--inventarnummer`
+| String
+| Ja
+| Eindeutige Kennung des Gegenstands; max. 20 Zeichen.
+
+| `--kategorie-id`
+| String
+| Ja
+| ID einer bestehenden Kategorie.
+
+| `--wiederbeschaffungswert`
+| Decimal (EUR)
+| Ja
+| Wiederbeschaffungswert in EUR; muss > 0 sein.
+|===
+
+Beispielaufruf:
+
+[source,shell]
+----
+leihgut-cli gegenstand anlegen \
+  --inventarnummer "BH-001" \
+  --kategorie-id "kat-42" \
+  --wiederbeschaffungswert 280.00
+----
+
+===== Validierung
+
+[cols="1,2,2", options="header"]
+|===
+| Regel | Bedingung | Fehlermeldung (Exit-Code 1)
+
+| V-01
+| `--inventarnummer` vorhanden
+| `FEHLER: --inventarnummer ist ein Pflichtfeld`
+
+| V-02
+| Länge der Inventarnummer ≤ 20 Zeichen
+| `FEHLER: Inventarnummer darf maximal 20 Zeichen haben`
+
+| V-03
+| Inventarnummer noch nicht vergeben
+| `FEHLER: Inventarnummer bereits vergeben`
+
+| V-04
+| `--kategorie-id` vorhanden
+| `FEHLER: --kategorie-id ist ein Pflichtfeld`
+
+| V-05
+| Kategorie mit angegebener ID existiert
+| `FEHLER: Kategorie nicht gefunden`
+
+| V-06
+| `--wiederbeschaffungswert` vorhanden
+| `FEHLER: --wiederbeschaffungswert ist ein Pflichtfeld`
+
+| V-07
+| WBW ist ein gültiger Dezimalwert
+| `FEHLER: Wiederbeschaffungswert muss eine Zahl sein`
+
+| V-08
+| WBW > 0
+| `FEHLER: Wiederbeschaffungswert muss größer als 0 EUR sein`
+|===
+
+Validierungen werden in der Reihenfolge V-01 bis V-08 ausgeführt; beim ersten Fehler bricht das System ab.
+
+===== Verarbeitung
+
+. Kaution berechnen: `kaution = round(wbw * 0.20)`, danach klemmen auf [5, 100].
++
+[source]
+----
+kaution_roh   = wbw × 0,20  (kaufmännisch auf ganze EUR gerundet)
+kaution_final = max(5, min(100, kaution_roh))
+----
+. Gegenstand-Datensatz erstellen:
+** `inventarnummer` = Eingabewert
+** `kategorie_id`   = Eingabewert
+** `wbw`            = Eingabewert
+** `kaution`        = berechneter Wert
+** `zustand`        = `verfügbar`
+** `nutzungszaehler` = `0`
+. Datensatz persistent speichern.
+
+===== Erfolgsausgabe (Exit-Code 0)
+
+[source]
+----
+Gegenstand "BH-001" erfolgreich angelegt.
+  Kategorie  : kat-42
+  WBW        : 280,00 EUR
+  Kaution    : 56,00 EUR
+  Zustand    : verfügbar
+----
+
+===== Fehlerausgaben
+
+Jede Fehlermeldung wird auf stderr ausgegeben; Exit-Code ist 1.
+
+[cols="1,2", options="header"]
+|===
+| Situation | Ausgabe (stderr)
+
+| Inventarnummer fehlt
+| `FEHLER: --inventarnummer ist ein Pflichtfeld`
+
+| Inventarnummer zu lang
+| `FEHLER: Inventarnummer darf maximal 20 Zeichen haben`
+
+| Inventarnummer vergeben
+| `FEHLER: Inventarnummer bereits vergeben`
+
+| Kategorie-ID fehlt
+| `FEHLER: --kategorie-id ist ein Pflichtfeld`
+
+| Kategorie nicht gefunden
+| `FEHLER: Kategorie nicht gefunden`
+
+| WBW fehlt
+| `FEHLER: --wiederbeschaffungswert ist ein Pflichtfeld`
+
+| WBW kein Zahlenwert
+| `FEHLER: Wiederbeschaffungswert muss eine Zahl sein`
+
+| WBW ≤ 0
+| `FEHLER: Wiederbeschaffungswert muss größer als 0 EUR sein`
+|===
+
+---
+
+==== Aktivitätsdiagramm
+
+[plantuml, uc-cat-02-activity, svg]
+----
+@startuml
+
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #FFFDE7
+skinparam ActivityArrowColor #555555
+skinparam ActivityStartColor #4CAF50
+skinparam ActivityEndColor #F44336
+
+title UC-CAT-02: Gegenstand anlegen – Aktivitätsdiagramm
+
+start
+
+:Wart ruft\n""leihgut-cli gegenstand anlegen""\nmit Parametern auf;
+
+if (--inventarnummer vorhanden?) then (nein)
+  :Fehler: Pflichtfeld fehlt\n[stderr, Exit 1];
+  stop
+endif
+
+if (Inventarnummer ≤ 20 Zeichen?) then (nein)
+  :Fehler: Inventarnummer\nzu lang\n[stderr, Exit 1];
+  stop
+endif
+
+if (Inventarnummer eindeutig?) then (nein)
+  :Fehler: Inventarnummer\nbereits vergeben\n[stderr, Exit 1];
+  stop
+endif
+
+if (--kategorie-id vorhanden?) then (nein)
+  :Fehler: Pflichtfeld fehlt\n[stderr, Exit 1];
+  stop
+endif
+
+if (Kategorie existiert?) then (nein)
+  :Fehler: Kategorie\nnicht gefunden\n[stderr, Exit 1];
+  stop
+endif
+
+if (--wiederbeschaffungswert\nvorhanden?) then (nein)
+  :Fehler: Pflichtfeld fehlt\n[stderr, Exit 1];
+  stop
+endif
+
+if (WBW ist gültiger\nDezimalwert?) then (nein)
+  :Fehler: Kein Zahlenwert\n[stderr, Exit 1];
+  stop
+endif
+
+if (WBW > 0?) then (nein)
+  :Fehler: WBW muss\ngrößer als 0 sein\n[stderr, Exit 1];
+  stop
+endif
+
+:Kaution berechnen:\nkaution_roh = round(WBW × 0,20)\nkaution = max(5, min(100, kaution_roh));
+
+:Gegenstand anlegen:\n- Inventarnummer\n- Kategorie-ID\n- WBW\n- Kaution (berechnet)\n- Zustand: verfügbar\n- Nutzungszähler: 0;
+
+:Datensatz persistent speichern;
+
+:Erfolgsmeldung ausgeben\nmit Inventarnummer und Kaution\n[stdout, Exit 0];
+
+stop
+
+@enduml
+----
+
+---
+
+==== Akzeptanzkriterien
+
+[source,gherkin]
+----
+# language: de
+
+Funktionalität: Gegenstand anlegen (UC-CAT-02)
+
+  Als Wart
+  möchte ich einen neuen Gegenstand im Katalog anlegen,
+  damit er für die Ausleihe verfügbar ist.
+
+  Grundlage:
+    Gegeben sei eine Kategorie mit der ID "kat-42" existiert im System
+
+  Szenario: Gegenstand erfolgreich anlegen
+    Gegeben sei kein Gegenstand mit Inventarnummer "BH-001" im System
+    Wenn der Wart den Befehl aufruft:
+      """
+      leihgut-cli gegenstand anlegen \
+        --inventarnummer "BH-001" \
+        --kategorie-id "kat-42" \
+        --wiederbeschaffungswert 280.00
+      """
+    Dann endet der Befehl mit Exit-Code 0
+    Und die Ausgabe enthält "Gegenstand \"BH-001\" erfolgreich angelegt."
+    Und die Ausgabe enthält "Kaution    : 56,00 EUR"
+    Und der Gegenstand "BH-001" ist im System gespeichert mit Zustand "verfügbar"
+    Und der Nutzungszähler von "BH-001" ist 0
+
+  Szenario: Kaution wird bei niedrigem WBW auf Mindestwert geklemmt
+    Gegeben sei kein Gegenstand mit Inventarnummer "BH-002" im System
+    Wenn der Wart den Befehl aufruft:
+      """
+      leihgut-cli gegenstand anlegen \
+        --inventarnummer "BH-002" \
+        --kategorie-id "kat-42" \
+        --wiederbeschaffungswert 10.00
+      """
+    Dann endet der Befehl mit Exit-Code 0
+    Und die Ausgabe enthält "Kaution    : 5,00 EUR"
+
+  Szenario: Kaution wird bei hohem WBW auf Höchstwert geklemmt
+    Gegeben sei kein Gegenstand mit Inventarnummer "BH-003" im System
+    Wenn der Wart den Befehl aufruft:
+      """
+      leihgut-cli gegenstand anlegen \
+        --inventarnummer "BH-003" \
+        --kategorie-id "kat-42" \
+        --wiederbeschaffungswert 800.00
+      """
+    Dann endet der Befehl mit Exit-Code 0
+    Und die Ausgabe enthält "Kaution    : 100,00 EUR"
+
+  Szenario: Doppelte Inventarnummer wird abgewiesen
+    Gegeben sei ein Gegenstand mit Inventarnummer "BH-001" bereits im System
+    Wenn der Wart den Befehl aufruft:
+      """
+      leihgut-cli gegenstand anlegen \
+        --inventarnummer "BH-001" \
+        --kategorie-id "kat-42" \
+        --wiederbeschaffungswert 150.00
+      """
+    Dann endet der Befehl mit Exit-Code 1
+    Und die Fehlerausgabe enthält "FEHLER: Inventarnummer bereits vergeben"
+    Und es wird kein neuer Datensatz angelegt
+
+  Szenario: Nicht existierende Kategorie wird abgewiesen
+    Gegeben sei keine Kategorie mit der ID "kat-99" im System
+    Wenn der Wart den Befehl aufruft:
+      """
+      leihgut-cli gegenstand anlegen \
+        --inventarnummer "BH-010" \
+        --kategorie-id "kat-99" \
+        --wiederbeschaffungswert 150.00
+      """
+    Dann endet der Befehl mit Exit-Code 1
+    Und die Fehlerausgabe enthält "FEHLER: Kategorie nicht gefunden"
+
+  Szenario: WBW gleich 0 wird abgewiesen
+    Wenn der Wart den Befehl aufruft:
+      """
+      leihgut-cli gegenstand anlegen \
+        --inventarnummer "BH-011" \
+        --kategorie-id "kat-42" \
+        --wiederbeschaffungswert 0
+      """
+    Dann endet der Befehl mit Exit-Code 1
+    Und die Fehlerausgabe enthält "FEHLER: Wiederbeschaffungswert muss größer als 0 EUR sein"
+
+  Szenario: Negativer WBW wird abgewiesen
+    Wenn der Wart den Befehl aufruft:
+      """
+      leihgut-cli gegenstand anlegen \
+        --inventarnummer "BH-012" \
+        --kategorie-id "kat-42" \
+        --wiederbeschaffungswert -50.00
+      """
+    Dann endet der Befehl mit Exit-Code 1
+    Und die Fehlerausgabe enthält "FEHLER: Wiederbeschaffungswert muss größer als 0 EUR sein"
+
+  Szenario: Inventarnummer länger als 20 Zeichen wird abgewiesen
+    Wenn der Wart den Befehl aufruft:
+      """
+      leihgut-cli gegenstand anlegen \
+        --inventarnummer "ABCDEFGHIJKLMNOPQRSTU" \
+        --kategorie-id "kat-42" \
+        --wiederbeschaffungswert 100.00
+      """
+    Dann endet der Befehl mit Exit-Code 1
+    Und die Fehlerausgabe enthält "FEHLER: Inventarnummer darf maximal 20 Zeichen haben"
+----
+
+---
+
+==== EARS-Anforderungen
+
+[cols="1,1,4", options="header"]
+|===
+| ID | EARS-Typ | Anforderung
+
+| EARS-CAT-02-01
+| When
+| *When* der Wart `leihgut-cli gegenstand anlegen` mit gültigen Pflichtparametern aufruft, *shall* das System den Gegenstand mit dem Zustand `verfügbar` und dem Nutzungszähler 0 persistent speichern.
+
+| EARS-CAT-02-02
+| When
+| *When* der Wart einen Gegenstand anlegt, *shall* das System die Kaution als 20 % des Wiederbeschaffungswerts berechnen, kaufmännisch auf ganze EUR runden und auf den Bereich [5, 100] EUR klemmen (BR-CAT-04).
+
+| EARS-CAT-02-03
+| If
+| *If* die angegebene Inventarnummer bereits einem bestehenden Gegenstand zugeordnet ist, *shall* das System den Anlagevorgang abbrechen und die Meldung `FEHLER: Inventarnummer bereits vergeben` auf stderr ausgeben (Exit-Code 1).
+
+| EARS-CAT-02-04
+| If
+| *If* die angegebene Kategorie-ID keiner existierenden Kategorie entspricht, *shall* das System den Anlagevorgang abbrechen und die Meldung `FEHLER: Kategorie nicht gefunden` auf stderr ausgeben (Exit-Code 1).
+
+| EARS-CAT-02-05
+| If
+| *If* der angegebene Wiederbeschaffungswert kleiner oder gleich 0 ist, *shall* das System den Anlagevorgang abbrechen und die Meldung `FEHLER: Wiederbeschaffungswert muss größer als 0 EUR sein` auf stderr ausgeben (Exit-Code 1).
+
+| EARS-CAT-02-06
+| If
+| *If* ein Pflichtparameter (`--inventarnummer`, `--kategorie-id` oder `--wiederbeschaffungswert`) fehlt, *shall* das System den Anlagevorgang abbrechen und eine spezifische Fehlermeldung auf stderr ausgeben (Exit-Code 1).
+
+| EARS-CAT-02-07
+| While
+| *While* das System einen Gegenstand anlegt, *shall* es die berechnete Kaution zusammen mit der Inventarnummer in der Erfolgsausgabe auf stdout ausgeben.
+
+| EARS-CAT-02-08
+| If
+| *If* die Inventarnummer länger als 20 Zeichen ist, *shall* das System den Anlagevorgang abbrechen und die Meldung `FEHLER: Inventarnummer darf maximal 20 Zeichen haben` auf stderr ausgeben (Exit-Code 1).
+|===

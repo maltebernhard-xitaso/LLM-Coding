@@ -1,0 +1,429 @@
+= Entity Model und Zustandsmaschinen
+:toc: left
+:toc-title: Inhalt
+:icons: font
+:source-highlighter: rouge
+
+Dieses Dokument beschreibt das Domänenmodell des Systems „Leihgut" (Bibliothek der Dinge).
+Es zeigt alle Entitäten mit ihren Attributen und Beziehungen sowie die Zustandsmaschinen für `Gegenstand`, `Ausleihe` und `Vormerkung`.
+
+== Entitätsmodell
+
+[plantuml, entity-model, svg]
+----
+@startuml
+skinparam classAttributeIconSize 0
+skinparam classFontSize 13
+skinparam classBorderColor #555555
+skinparam classBackgroundColor #FAFAFA
+skinparam arrowColor #333333
+skinparam linetype ortho
+
+class Kategorie {
+  +id : UUID
+  +name : String
+  +leihdauerTage : Int
+  +wartungsintervallAnzahl : Int
+  +einweisungspflichtig : Boolean
+  +kautionssatz : Decimal
+}
+
+class Gegenstand {
+  +id : UUID
+  +inventarnummer : String
+  +status : GegenstandStatus
+  +wiederbeschaffungswertEur : Decimal
+  +nutzungszaehler : Int
+  +kategorieId : UUID
+}
+
+class Mitglied {
+  +id : MitgliedId
+}
+
+note right of Mitglied
+  MitgliedId wird extern
+  vergeben und blind
+  vertraut (kein Lookup).
+end note
+
+class Einweisung {
+  +id : UUID
+  +mitgliedId : MitgliedId
+  +kategorieId : UUID
+  +dokumentiertAm : LocalDate
+}
+
+class Ausleihe {
+  +id : UUID
+  +gegenstandId : UUID
+  +mitgliedId : MitgliedId
+  +ausgabeDatum : LocalDate
+  +rueckgabefrist : LocalDate
+  +kautionBetragEur : Decimal
+  +verlaengert : Boolean
+  +status : AusleihStatus
+}
+
+class Pruefprotokoll {
+  +id : UUID
+  +ausleihId : UUID
+  +zustandsBeschreibung : String
+  +kautionsabzugEur : Decimal
+  +erstelltAm : LocalDateTime
+}
+
+class Kautionsbewegung {
+  +id : UUID
+  +ausleihId : UUID
+  +typ : KautionsbewegungTyp
+  +betragEur : Decimal
+  +zeitstempel : Instant
+  +ausloser : String
+}
+
+class Vormerkung {
+  +id : UUID
+  +mitgliedId : MitgliedId
+  +kategorieId : UUID
+  +eingangszeit : Instant
+}
+
+class Reservierung {
+  +id : UUID
+  +gegenstandId : UUID
+  +mitgliedId : MitgliedId
+  +erstelltAm : Instant
+  +verfaelltAm : Instant
+}
+
+enum GegenstandStatus {
+  verfuegbar
+  reserviert
+  in_ausleihe
+  in_pruefung
+  wartungsfaellig
+  ausgemustert
+}
+
+enum AusleihStatus {
+  aktiv
+  zurueckgegeben
+  abgeschlossen
+}
+
+enum KautionsbewegungTyp {
+  HINTERLEGUNG
+  ABZUG
+  FREIGABE
+}
+
+' Associations
+Gegenstand  "0..*" -right-> "1"    Kategorie        : kategorieId
+Einweisung  "0..*" -right-> "1"    Kategorie        : kategorieId
+Reservierung "0..*" --> "1"        Gegenstand       : gegenstandId
+Vormerkung  "0..*" -left->  "1"    Kategorie        : kategorieId
+
+Ausleihe    "0..*" -down->  "1"    Gegenstand       : gegenstandId
+Ausleihe    "0..1" -right-> "1"    Pruefprotokoll   : ausleihId
+Ausleihe    "1"    -left->  "0..*" Kautionsbewegung : ausleihId
+
+' Enum usage (dashed)
+Gegenstand  ..>  GegenstandStatus
+Ausleihe    ..>  AusleihStatus
+Kautionsbewegung ..> KautionsbewegungTyp
+
+class ZustandswechselLog {
+  +id : String
+  +entityTyp : EntityTyp
+  +entityId : String
+  +vonZustand : String
+  +nachZustand : String
+  +zeitstempel : Instant
+  +ausloser : String
+  +ausloesendeMitgliedId : String
+}
+
+enum EntityTyp {
+  GEGENSTAND
+  AUSLEIHE
+}
+
+' Soft-Referenz (polymorph, kein FK-Constraint)
+ZustandswechselLog ..> EntityTyp
+@enduml
+----
+
+=== Entitäten
+
+==== Kategorie
+
+[cols="2,1,4", options="header"]
+|===
+| Attribut | Typ | Bedeutung
+
+| id | UUID | Eindeutiger Bezeichner der Kategorie.
+| name | String | Menschenlesbarer Name, z. B. „Bohrmaschine".
+| leihdauerTage | Int | Standardmäßige Leihdauer in Kalendertagen (BR-CAT-01).
+| wartungsintervallAnzahl | Int | Anzahl abgeschlossener Ausleihen bis zur nächsten Wartung (BR-CAT-02).
+| einweisungspflichtig | Boolean | Gibt an, ob eine dokumentierte Einweisung vor der Ausleihe nötig ist (BR-CAT-03).
+| kautionssatz | Decimal | Berechnungsbasis für die Kaution: 20 % des Wiederbeschaffungswerts, mind. 5 €, max. 100 € (BR-CAT-04).
+|===
+
+==== Gegenstand
+
+[cols="2,1,4", options="header"]
+|===
+| Attribut | Typ | Bedeutung
+
+| id | UUID | Interner Primärschlüssel.
+| inventarnummer | String | Menschenlesbare, eindeutige Inventarnummer (z. B. „WZ-042").
+| status | GegenstandStatus | Aktueller Zustand im Lebenszyklus (s. Zustandsmaschine).
+| wiederbeschaffungswertEur | Decimal | Aktueller Wiederbeschaffungswert in Euro; Basis der Kautionsberechnung.
+| nutzungszaehler | Int | Anzahl abgeschlossener Ausleihen seit letzter Wartung (BR-MNT-01).
+| kategorieId | UUID | Fremdschlüssel zur zugehörigen Kategorie.
+|===
+
+==== Mitglied
+
+[cols="2,1,4", options="header"]
+|===
+| Attribut | Typ | Bedeutung
+
+| id | MitgliedId | Extern vergebene Kennung; wird blind vertraut — keine weiteren Mitgliedsdaten werden gespeichert.
+|===
+
+==== Einweisung
+
+[cols="2,1,4", options="header"]
+|===
+| Attribut | Typ | Bedeutung
+
+| id | UUID | Eindeutiger Bezeichner der Einweisung.
+| mitgliedId | MitgliedId | Referenz auf das eingewiesene Mitglied.
+| kategorieId | UUID | Kategorie, für die die Einweisung gilt.
+| dokumentiertAm | LocalDate | Datum, an dem die Einweisung stattgefunden hat.
+|===
+
+==== Ausleihe
+
+[cols="2,1,4", options="header"]
+|===
+| Attribut | Typ | Bedeutung
+
+| id | UUID | Eindeutiger Bezeichner des Ausleihvorgangs.
+| gegenstandId | UUID | Referenz auf den ausgeliehenen Gegenstand.
+| mitgliedId | MitgliedId | Referenz auf das ausleihende Mitglied.
+| ausgabeDatum | LocalDate | Datum der Übergabe an das Mitglied.
+| rueckgabefrist | LocalDate | Spätestes Rückgabedatum, berechnet aus `ausgabeDatum + leihdauerTage` (BR-LND-05).
+| kautionBetragEur | Decimal | Zum Zeitpunkt der Ausgabe hinterlegter Kautionsbetrag (BR-LND-05, BR-CAT-04).
+| verlaengert | Boolean | Kennzeichen, ob die Ausleihe einmalig verlängert wurde.
+| status | AusleihStatus | Aktueller Zustand des Ausleihvorgangs (s. Zustandsmaschine).
+|===
+
+==== Prüfprotokoll
+
+[cols="2,1,4", options="header"]
+|===
+| Attribut | Typ | Bedeutung
+
+| id | UUID | Eindeutiger Bezeichner des Protokolls.
+| ausleihId | UUID | Referenz auf die zugehörige Ausleihe (1:1-Beziehung).
+| zustandsBeschreibung | String | Freitextbeschreibung des Zustands bei Rückgabe (BR-INS-01).
+| kautionsabzugEur | Decimal | Ggf. einbehaltener Kautionsbetrag; 0 bei unbeschädigter Rückgabe (BR-INS-02).
+| erstelltAm | LocalDateTime | Zeitstempel der Protokollerstellung.
+|===
+
+==== Kautionsbewegung
+
+[cols="2,1,4", options="header"]
+|===
+| Attribut | Typ | Bedeutung
+
+| id | UUID | Eindeutiger Bezeichner der Bewegung.
+| ausleihId | UUID | Referenz auf die zugehörige Ausleihe.
+| typ | KautionsbewegungTyp | Art der Bewegung: `HINTERLEGUNG` (bei Ausgabe), `ABZUG` (Schadenseinbehalt), `FREIGABE` (Rückgabe an Mitglied).
+| betragEur | Decimal | Betrag in Euro; bei `ABZUG` positiv (einbehalten), bei `FREIGABE` negativ (zurückgegeben).
+| zeitstempel | Instant | Exakter Zeitpunkt der Bewegung (BR-DEP-05).
+| ausloser | String | Beschreibung des auslösenden Ereignisses, z. B. „Prüfprotokoll #42" (BR-DEP-05).
+|===
+
+==== Vormerkung
+
+[cols="2,1,4", options="header"]
+|===
+| Attribut | Typ | Bedeutung
+
+| id | UUID | Eindeutiger Bezeichner der Vormerkung.
+| mitgliedId | MitgliedId | Referenz auf das vormerkende Mitglied.
+| kategorieId | UUID | Kategorie, für die das Mitglied in der Warteschlange steht.
+| eingangszeit | Instant | Zeitpunkt der Einreihung; bestimmt die FIFO-Reihenfolge (BR-RSV-03).
+|===
+
+==== Reservierung
+
+[cols="2,1,4", options="header"]
+|===
+| Attribut | Typ | Bedeutung
+
+| id | UUID | Eindeutiger Bezeichner der Reservierung.
+| gegenstandId | UUID | Referenz auf den reservierten Gegenstand.
+| mitgliedId | MitgliedId | Referenz auf das reservierende Mitglied.
+| erstelltAm | Instant | Zeitpunkt der Reservierungserstellung.
+| verfaelltAm | Instant | Ablaufzeitpunkt: `erstelltAm + 3 Kalendertage` (BR-RSV-04); Ablauf wird lazy geprüft (BR-RSV-05).
+|===
+
+==== ZustandswechselLog
+
+[cols="2,1,4", options="header"]
+|===
+| Attribut | Typ | Bedeutung
+
+| id | String | Eindeutiger Bezeichner des Log-Eintrags.
+| entityTyp | EntityTyp | Art der betroffenen Entität: `GEGENSTAND` oder `AUSLEIHE`.
+| entityId | String | Bezeichner der betroffenen Entität; verweist polymorph auf `Gegenstand.id` oder `Ausleihe.id` — kein Fremdschlüssel-Constraint.
+| vonZustand | String | Zustand vor dem Wechsel (Klartext, entspricht dem Enum-Wert des jeweiligen Statusfeldes).
+| nachZustand | String | Zustand nach dem Wechsel.
+| zeitstempel | Instant | Exakter Zeitpunkt des Zustandswechsels.
+| ausloser | String | Freitextbeschreibung des auslösenden Ereignisses, z. B. „UC-LND-01" oder „UC-INS-02".
+| ausloesendeMitgliedId | String | Optionale Referenz auf das Mitglied, das den Wechsel ausgelöst hat (nullable).
+|===
+
+== Zustandsmaschine: Gegenstand
+
+[plantuml, state-gegenstand, svg]
+----
+@startuml
+skinparam stateFontSize 13
+skinparam stateBorderColor #555555
+skinparam stateBackgroundColor #FAFAFA
+skinparam arrowColor #333333
+skinparam ArrowFontSize 11
+
+[*] --> verfuegbar : Gegenstand angelegt
+
+state verfuegbar       : Gegenstand einsatzbereit,\nkann ausgeliehen oder\nreserviert werden.
+state reserviert       : Gegenstand für ein\nspezifisches Mitglied\nreserviert (max. 3 Tage).
+state in_ausleihe      : Gegenstand an\nMitglied ausgegeben.
+state in_pruefung      : Gegenstand zurückgegeben,\nPrüfprotokoll ausstehend.
+state wartungsfaellig  : Wartungsintervall erreicht.\nNicht ausleihbar /\nnicht reservierbar.
+state ausgemustert     : Dauerhaft außer Betrieb.\nTerminalzustand.
+
+verfuegbar     --> reserviert      : Reservierung erstellt\n(BR-RSV-03/04)
+reserviert     --> verfuegbar      : Reservierung abgelaufen\n(lazy expiry, BR-RSV-05)\noder storniert
+reserviert     --> in_ausleihe     : Ausleihe gestartet\n(Mitglied abholt)
+verfuegbar     --> in_ausleihe     : Ausleihe gestartet\n(ohne Reservierung)
+in_ausleihe    --> in_pruefung     : Gegenstand zurückgegeben\n(Rückgabe erfasst)
+in_pruefung    --> verfuegbar      : Prüfprotokoll abgeschlossen,\nnutzungszaehler < wartungsintervall\n(BR-INS-01/02, BR-MNT-01)
+in_pruefung    --> wartungsfaellig : Prüfprotokoll abgeschlossen,\nnutzungszaehler >= wartungsintervall\n(BR-MNT-01)
+wartungsfaellig --> verfuegbar     : Wartung durchgeführt,\nnutzungszaehler zurückgesetzt
+verfuegbar     --> ausgemustert    : Ausmusterung erfasst
+wartungsfaellig --> ausgemustert   : Ausmusterung erfasst
+in_pruefung    --> ausgemustert    : Totalschaden festgestellt\nim Prüfprotokoll
+@enduml
+----
+
+.Zustände im Überblick
+[cols="2,4", options="header"]
+|===
+| Zustand | Bedeutung
+
+| `verfuegbar` | Gegenstand ist einsatzbereit und kann ausgeliehen oder reserviert werden.
+| `reserviert` | Gegenstand ist für ein bestimmtes Mitglied reserviert. Ablauf nach 3 Kalendertagen (lazy expiry).
+| `in_ausleihe` | Gegenstand befindet sich beim Mitglied. Aktive Ausleihe läuft.
+| `in_pruefung` | Gegenstand wurde zurückgegeben. Rückgabe-Prüfprotokoll ist noch nicht abgeschlossen.
+| `wartungsfaellig` | Wartungsintervall erreicht. Kein Verleihen und kein Reservieren möglich, bis Wartung abgeschlossen ist.
+| `ausgemustert` | Gegenstand dauerhaft außer Betrieb genommen. Terminalzustand — kein Übergang mehr möglich.
+|===
+
+== Zustandsmaschine: Ausleihe
+
+[plantuml, state-ausleihe, svg]
+----
+@startuml
+skinparam stateFontSize 13
+skinparam stateBorderColor #555555
+skinparam stateBackgroundColor #FAFAFA
+skinparam arrowColor #333333
+skinparam ArrowFontSize 11
+
+[*] --> aktiv : Ausleihe gestartet\n(Ausgabedatum, Rückgabefrist\nund Kautionsbetrag festgelegt,\nBR-LND-05)
+
+state aktiv : Gegenstand an Mitglied\nausgegeben. Rückgabefrist\nläuft.
+state zurueckgegeben : Gegenstand physisch\nzurückgegeben.\nPrüfprotokoll ausstehend.
+state abgeschlossen : Prüfprotokoll erfasst.\nKaution abgerechnet.\nNutzungszähler erhöht.
+
+aktiv          --> zurueckgegeben : Rückgabe erfasst\n(Gegenstand wechselt\nzu in_pruefung)
+zurueckgegeben --> abgeschlossen  : Prüfprotokoll erstellt\n(Zustandsbeschreibung +\nKautionsabzug gespeichert,\nBR-INS-01/02;\nKautionsbewegungen erzeugt,\nBR-DEP-05;\nnutzungszaehler +1,\nBR-MNT-01)
+
+abgeschlossen --> [*]
+@enduml
+----
+
+.Zustände im Überblick
+[cols="2,4", options="header"]
+|===
+| Zustand | Bedeutung
+
+| `aktiv` | Gegenstand wurde ausgegeben. Rückgabefrist läuft. Kaution ist hinterlegt.
+| `zurueckgegeben` | Gegenstand wurde physisch zurückgegeben. Das Prüfprotokoll ist noch nicht erstellt.
+| `abgeschlossen` | Prüfprotokoll liegt vor. Kautionsabrechnung ist erfolgt. Nutzungszähler wurde inkrementiert. Terminalzustand.
+|===
+
+== Zustandsmaschine: Vormerkung
+
+[plantuml, state-vormerkung, svg]
+----
+@startuml
+skinparam stateFontSize 13
+skinparam stateBorderColor #555555
+skinparam stateBackgroundColor #FAFAFA
+skinparam arrowColor #333333
+skinparam ArrowFontSize 11
+
+[*] --> wartend : Vormerkung erstellt\n(Mitglied reiht sich\nin die Warteschlange ein)
+
+state wartend          : Vormerkung aktiv.\nMitglied wartet auf\nein verfügbares Exemplar.
+state reserviert_vergeben : Ein Exemplar wurde\nreserviert. Mitglied\nerwartet Abholung\n(Reservierung aktiv,\nmax. 3 Tage).
+state konsumiert       : Mitglied hat abgeholt.\nAusleihe wurde erstellt.\nTerminalzustand.
+state verfallen        : Reservierung ist abgelaufen\n(3-Tage-TTL). Mitglied\nhat nicht abgeholt.\nTerminalzustand.
+state storniert        : Vormerkung wurde\nexplizit storniert.\nTerminalzustand.
+
+wartend              --> reserviert_vergeben : Exemplar verfügbar,\nReservierung erstellt\n(UC-INS-01 / UC-MNT-01,\nBR-RSV-03/04)
+reserviert_vergeben  --> konsumiert          : Mitglied hat abgeholt,\nAusleihe gestartet\n(UC-LND-01)
+reserviert_vergeben  --> wartend             : Mitglied ist gesperrt\n(BR-RSV-09);\nReservierung gelöscht,\nWarteschlangenposition\nbleibt erhalten
+reserviert_vergeben  --> verfallen           : 3-Tage-TTL abgelaufen,\nnächster Versuch (lazy,\nBR-RSV-05)
+wartend              --> storniert           : Stornierung durch\nMitglied (zukünftiger UC)
+reserviert_vergeben  --> storniert           : Stornierung durch\nMitglied (zukünftiger UC)
+
+konsumiert  --> [*]
+verfallen   --> [*]
+storniert   --> [*]
+@enduml
+----
+
+.Zustände im Überblick
+[cols="2,3,2", options="header"]
+|===
+| Zustand | Bedeutung | Steuernde Regel(n)
+
+| `wartend`
+| Vormerkung ist aktiv. Das Mitglied steht in der FIFO-Warteschlange für eine Kategorie und wartet auf ein verfügbares Exemplar.
+| BR-RSV-03
+
+| `reserviert_vergeben`
+| Ein konkretes Exemplar wurde für dieses Mitglied reserviert. Die Reservierung läuft maximal 3 Tage. Das Mitglied muss das Exemplar innerhalb dieser Frist abholen.
+| BR-RSV-04, BR-RSV-05
+
+| `konsumiert`
+| Das Mitglied hat das Exemplar abgeholt und eine Ausleihe wurde erstellt. Terminalzustand — die Vormerkung hat ihren Zweck erfüllt.
+| UC-LND-01
+
+| `verfallen`
+| Die 3-Tage-Abholungsfrist ist abgelaufen und das Mitglied hat nicht abgeholt. Der Ablauf wird lazy geprüft beim nächsten Zuteilungsversuch. Terminalzustand.
+| BR-RSV-05
+
+| `storniert`
+| Das Mitglied hat die Vormerkung explizit zurückgezogen. Gilt aus jedem nicht-terminalen Zustand heraus. (Stornierung ist noch kein ausgearbeiteter UC — Zustand wird vorsorglich modelliert.) Terminalzustand.
+| —
+|===

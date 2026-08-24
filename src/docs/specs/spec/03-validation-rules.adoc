@@ -1,0 +1,372 @@
+[[validierungsregeln]]
+= Validierungsregeln (Querschnitt)
+:doctype: article
+:toc: left
+:toc-title: Inhalt
+:toclevels: 3
+:sectnums:
+:icons: font
+:source-highlighter: rouge
+
+== Zweck dieses Dokuments
+
+Dieses Dokument konsolidiert alle feldebenen Validierungsregeln des *Leihgut*-Systems an einem zentralen Ort.
+Jede Regel trägt eine stabile ID der Form `VR-<BEREICH>-<NN>`.
+
+Use Cases und Schnittstellenspezifikationen (REST-API, CLI) referenzieren diese IDs, anstatt Regeln zu wiederholen.
+Beispiel: „Das Feld `name` muss VR-CAT-01 erfüllen."
+
+Die Regeln gelten schichtenübergreifend — die Applikationsschicht erzwingt sie, unabhängig davon, ob der Aufruf über die REST-API oder die CLI erfolgt.
+
+=== Aufbau der Regel-IDs
+
+[cols="1,3", options="header"]
+|===
+| Präfix | Domäne
+| `VR-CAT` | Kategorie
+| `VR-GGS` | Gegenstand
+| `VR-DEP` | Kaution (_Deposit_)
+| `VR-LND` | Ausleihe (_Lending_)
+| `VR-INS` | Prüfprotokoll (_Inspection_)
+| `VR-TRN` | Einweisung (_Training_)
+| `VR-RSV` | Vormerkung (_Reservation_)
+| `VR-RES` | Reservierung (intern)
+| `VR-FRI` | Fristen
+| `VR-GEN` | Allgemein
+|===
+
+=== Fehlerformat
+
+Verstöße werden als strukturierter Fehler zurückgegeben.
+Das Feld `ruleId` enthält die zugehörige Regel-ID, damit Clients präzise Fehlermeldungen anzeigen können.
+
+[source,json]
+----
+{
+  "status": 422,
+  "error":  "Unprocessable Entity",
+  "violations": [
+    {
+      "field":   "name",
+      "ruleId":  "VR-CAT-01",
+      "message": "Name darf maximal 100 Zeichen haben."
+    }
+  ]
+}
+----
+
+---
+
+[[sec-kategorie]]
+== Kategorie
+
+[cols="1,2,5,4", options="header"]
+|===
+| ID | Feld | Regel | Fehlermeldung (Beispiel)
+
+| [[VR-CAT-01]]VR-CAT-01
+| `name`
+| Pflichtfeld. +
+  Maximale Länge: 100 Zeichen (nach Trimmen). +
+  Führender und abschließender Whitespace wird automatisch entfernt. +
+  Eindeutig im System; Groß-/Kleinschreibung wird beim Vergleich ignoriert (case-insensitive unique constraint).
+| „Name ist ein Pflichtfeld." / „Name darf maximal 100 Zeichen haben." / „Eine Kategorie mit diesem Namen existiert bereits."
+
+| [[VR-CAT-02]]VR-CAT-02
+| `leihdauerTage`
+| Pflichtfeld. +
+  Ganzzahlig. +
+  Wertebereich: 1 – 365 (inklusive).
+| „Leihdauer ist ein Pflichtfeld." / „Leihdauer muss zwischen 1 und 365 Tagen liegen."
+
+| [[VR-CAT-03]]VR-CAT-03
+| `wartungsintervallAnzahl`
+| Pflichtfeld. +
+  Ganzzahlig. +
+  Wertebereich: 1 – 9999 (inklusive).
+| „Wartungsintervall ist ein Pflichtfeld." / „Wartungsintervall muss zwischen 1 und 9999 liegen."
+
+| [[VR-CAT-04]]VR-CAT-04
+| `einweisungspflichtig`
+| Optionales Boolean-Flag. +
+  Standardwert: `false`, wenn nicht angegeben. +
+  Erlaubte Werte: `true`, `false`.
+| „Einweisungspflichtig muss ein boolescher Wert sein."
+|===
+
+---
+
+[[sec-gegenstand]]
+== Gegenstand
+
+[cols="1,2,5,4", options="header"]
+|===
+| ID | Feld | Regel | Fehlermeldung (Beispiel)
+
+| [[VR-GGS-01]]VR-GGS-01
+| `inventarnummer`
+| Pflichtfeld. +
+  Maximale Länge: 20 Zeichen. +
+  Erlaubte Zeichen: alphanumerisch (`A–Z`, `a–z`, `0–9`) und Bindestrich (`-`). Keine Leerzeichen, keine Sonderzeichen. +
+  Eindeutig im System; Groß-/Kleinschreibung wird beim Vergleich ignoriert.
+| „Inventarnummer ist ein Pflichtfeld." / „Inventarnummer darf nur alphanumerische Zeichen und Bindestriche enthalten." / „Inventarnummer darf maximal 20 Zeichen haben." / „Diese Inventarnummer ist bereits vergeben."
+
+| [[VR-GGS-02]]VR-GGS-02
+| `kategorieId`
+| Pflichtfeld. +
+  Muss eine existierende Kategorie referenzieren.
+| „KategorieId ist ein Pflichtfeld." / „Kategorie mit ID ‹id› nicht gefunden."
+
+| [[VR-GGS-03]]VR-GGS-03
+| `wiederbeschaffungswertEur`
+| Pflichtfeld. +
+  Dezimalzahl. +
+  Größer als 0. +
+  Maximal 2 Nachkommastellen. +
+  Maximalwert: 99 999,99 EUR.
+| „Wiederbeschaffungswert ist ein Pflichtfeld." / „Wiederbeschaffungswert muss größer als 0 sein." / „Wiederbeschaffungswert darf maximal 99 999,99 EUR betragen." / „Wiederbeschaffungswert darf maximal 2 Nachkommastellen haben."
+|===
+
+---
+
+[[sec-kaution]]
+== Kaution
+
+[cols="1,2,5,4", options="header"]
+|===
+| ID | Feld / Regel | Regel | Fehlermeldung (Beispiel)
+
+| [[VR-DEP-01]]VR-DEP-01
+| Kautionsformel
+| Die Kaution wird vom System berechnet — keine Benutzereingabe. +
+  Formel: `kaution = max(5, min(100, round(wbw × 0,20)))` +
+  `wbw` = `wiederbeschaffungswertEur` des Gegenstands. +
+  Rundung: kaufmännisch (½ wird aufgerundet). +
+  Ergebnis: ganzzahlig in EUR.
+| (kein Benutzerfehler — systemintern)
+
+| [[VR-DEP-02]]VR-DEP-02
+| `kautionsabzugEur`
+| Pflichtfeld im Prüfprotokoll. +
+  Dezimalzahl ≥ 0. +
+  Maximal 2 Nachkommastellen. +
+  Darf die hinterlegte Kaution der Ausleihe nicht überschreiten.
+| „Kautionsabzug ist ein Pflichtfeld." / „Kautionsabzug darf nicht negativ sein." / „Kautionsabzug darf die hinterlegte Kaution von ‹betrag› EUR nicht überschreiten."
+|===
+
+[[kaution-beispiele]]
+=== Berechnungsbeispiele (VR-DEP-01)
+
+[NOTE]
+====
+Formel: `kaution = max(5, min(100, round(wbw × 0,20)))`
+
+[cols="1,2,2,3", options="header"]
+|===
+| WBW (EUR) | 20 % von WBW | Nach Klammer | Ergebnis (EUR)
+
+| 10,00
+| 2,00
+| max(5, min(100, 2)) = max(5, 2) = **5**
+| 5 EUR _(Minimum greift)_
+
+| 100,00
+| 20,00
+| max(5, min(100, 20)) = max(5, 20) = **20**
+| 20 EUR
+
+| 280,00
+| 56,00
+| max(5, min(100, 56)) = max(5, 56) = **56**
+| 56 EUR
+
+| 600,00
+| 120,00
+| max(5, min(100, 120)) = max(5, 100) = **100**
+| 100 EUR _(Maximum greift)_
+|===
+
+Zwischenwerte mit Nachkommastellen werden kaufmännisch gerundet, bevor Minimum und Maximum angewendet werden.
+Beispiel: WBW = 12,50 EUR → 12,50 × 0,20 = 2,50 → round(2,50) = 3 → max(5, 3) = **5 EUR**.
+====
+
+---
+
+[[sec-ausleihe]]
+== Ausleihe
+
+[cols="1,2,5,4", options="header"]
+|===
+| ID | Feld | Regel | Fehlermeldung (Beispiel)
+
+| [[VR-LND-01]]VR-LND-01
+| `gegenstandId`
+| Pflichtfeld. +
+  Muss einen existierenden Gegenstand referenzieren.
+| „GegenstandId ist ein Pflichtfeld." / „Gegenstand mit ID ‹id› nicht gefunden."
+
+| [[VR-LND-02]]VR-LND-02
+| `mitgliedId`
+| Pflichtfeld. +
+  Darf nicht leer sein. +
+  Das System vertraut dem übergebenen Wert (keine externe Existenzprüfung).
+| „MitgliedId ist ein Pflichtfeld."
+
+| [[VR-LND-03]]VR-LND-03
+| Gleichzeitige aktive Ausleihen
+| Ein Mitglied darf maximal **3** aktive Ausleihen gleichzeitig haben. +
+  Eine Ausleihe gilt als aktiv, solange sie nicht zurückgegeben wurde.
+| „Mitglied hat bereits 3 aktive Ausleihen und kann keine weitere Ausleihe tätigen."
+|===
+
+---
+
+[[sec-pruefprotokoll]]
+== Prüfprotokoll
+
+[cols="1,2,5,4", options="header"]
+|===
+| ID | Feld | Regel | Fehlermeldung (Beispiel)
+
+| [[VR-INS-01]]VR-INS-01
+| `zustandsBeschreibung`
+| Pflichtfeld. +
+  Länge: 1 – 2000 Zeichen.
+| „Zustandsbeschreibung ist ein Pflichtfeld." / „Zustandsbeschreibung darf maximal 2 000 Zeichen haben."
+
+| [[VR-INS-02]]VR-INS-02
+| `kautionsabzugEur`
+| Identisch mit <<VR-DEP-02>>.
+| Siehe VR-DEP-02.
+
+| [[VR-INS-03]]VR-INS-03
+| `neuerZustand`
+| Pflichtfeld. +
+  Erlaubte Werte (Enum): `verfuegbar`, `wartungsfaellig`, `ausgemustert`.
+| „NeuerZustand ist ein Pflichtfeld." / „‹wert› ist kein gültiger Zustand. Erlaubt: verfuegbar, wartungsfaellig, ausgemustert."
+|===
+
+---
+
+[[sec-einweisung]]
+== Einweisung
+
+[cols="1,2,5,4", options="header"]
+|===
+| ID | Feld | Regel | Fehlermeldung (Beispiel)
+
+| [[VR-TRN-01]]VR-TRN-01
+| `mitgliedId`
+| Pflichtfeld. +
+  Darf nicht leer sein.
+| „MitgliedId ist ein Pflichtfeld."
+
+| [[VR-TRN-02]]VR-TRN-02
+| `kategorieId`
+| Pflichtfeld. +
+  Muss eine existierende Kategorie referenzieren. +
+  Die referenzierte Kategorie muss `einweisungspflichtig = true` haben.
+| „KategorieId ist ein Pflichtfeld." / „Kategorie mit ID ‹id› nicht gefunden." / „Kategorie ‹name› ist nicht einweisungspflichtig."
+
+| [[VR-TRN-03]]VR-TRN-03
+| `datum`
+| Pflichtfeld. +
+  Format: ISO 8601, `YYYY-MM-DD` (siehe <<VR-GEN-01>>). +
+  Darf nicht in der Zukunft liegen (≤ heutiges Datum).
+| „Datum ist ein Pflichtfeld." / „Datum muss im Format YYYY-MM-DD angegeben werden." / „Datum darf nicht in der Zukunft liegen."
+|===
+
+---
+
+[[sec-vormerkung]]
+== Vormerkung
+
+[cols="1,2,5,4", options="header"]
+|===
+| ID | Feld | Regel | Fehlermeldung (Beispiel)
+
+| [[VR-RSV-01]]VR-RSV-01
+| `mitgliedId`
+| Pflichtfeld. +
+  Darf nicht leer sein.
+| „MitgliedId ist ein Pflichtfeld."
+
+| [[VR-RSV-02]]VR-RSV-02
+| `kategorieId`
+| Pflichtfeld. +
+  Muss eine existierende Kategorie referenzieren.
+| „KategorieId ist ein Pflichtfeld." / „Kategorie mit ID ‹id› nicht gefunden."
+|===
+
+---
+
+[[sec-reservierung]]
+== Reservierung (intern, keine Benutzereingabe)
+
+[cols="1,2,5,4", options="header"]
+|===
+| ID | Feld | Regel | Fehlermeldung (Beispiel)
+
+| [[VR-RES-01]]VR-RES-01
+| `verfaelltAm`
+| Wird vom System gesetzt — keine Benutzereingabe. +
+  Formel: `verfaelltAm = erstelltAm + 3 Kalendertage`. +
+  Eine Reservierung, die bis `verfaelltAm` (23:59:59 UTC) nicht in eine Ausleihe umgewandelt wurde, gilt als verfallen.
+| (kein Benutzerfehler — systemintern)
+|===
+
+---
+
+[[sec-fristen]]
+== Fristen
+
+[cols="1,2,5,4", options="header"]
+|===
+| ID | Regel | Beschreibung | Hinweis
+
+| [[VR-FRI-01]]VR-FRI-01
+| Rückgabefrist
+| `rueckgabefrist = ausgabeDatum + Kategorie.leihdauerTage` (Kalendertage). +
+  Wird beim Anlegen der Ausleihe berechnet und gespeichert.
+| Änderungen an `leihdauerTage` der Kategorie wirken sich nicht rückwirkend auf bestehende Ausleihen aus.
+
+| [[VR-FRI-02]]VR-FRI-02
+| Überfälligkeit
+| Eine Ausleihe gilt als überfällig, wenn: +
+  `rueckgabefrist < heutiges Datum` AND Gegenstand noch nicht zurückgegeben.
+| Prüfung erfolgt tagesgenau (Datum, nicht Uhrzeit).
+
+| [[VR-FRI-03]]VR-FRI-03
+| Verlängerung
+| `neue Rückgabefrist = alte Rückgabefrist + Kategorie.leihdauerTage`. +
+  Verlängerung ist nur erlaubt, wenn die Ausleihe zum Zeitpunkt der Anfrage **nicht** überfällig ist.
+| Überfällige Ausleihen müssen zuerst zurückgegeben werden; eine Verlängerung ist nicht möglich.
+|===
+
+---
+
+[[sec-allgemein]]
+== Allgemein
+
+[cols="1,2,5,4", options="header"]
+|===
+| ID | Typ | Regel | Fehlermeldung (Beispiel)
+
+| [[VR-GEN-01]]VR-GEN-01
+| Datumsfelder
+| Alle Datumsfelder: ISO 8601, Format `YYYY-MM-DD`. +
+  Ungültige Kalendertage (z. B. `2024-02-30`) werden abgelehnt.
+| „‹feld› muss im Format YYYY-MM-DD angegeben werden."
+
+| [[VR-GEN-02]]VR-GEN-02
+| Zeitstempelfelder
+| Alle Zeitstempel: ISO 8601 UTC, Format `YYYY-MM-DDTHH:MM:SSZ`. +
+  Zeitzone muss explizit `Z` (UTC) sein; lokale Offset-Angaben werden abgelehnt.
+| „‹feld› muss im Format YYYY-MM-DDTHH:MM:SSZ (UTC) angegeben werden."
+
+| [[VR-GEN-03]]VR-GEN-03
+| EUR-Beträge
+| Alle Geldbeträge in EUR: Dezimalzahl mit maximal 2 Nachkommastellen. +
+  Dreistellige Trennzeichen und Währungssymbole sind in der API nicht erlaubt (reine Zahl).
+| „‹feld› darf maximal 2 Nachkommastellen haben."
+|===

@@ -1,0 +1,557 @@
+= Audit-Log
+:toc: left
+:toc-title: Inhalt
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+
+Dieses Dokument spezifiziert das Audit-Log des Systems „Leihgut".
+Es legt fest, welche Ereignisse protokolliert werden, wie die Einträge strukturiert sind und über welche Endpunkte das Audit-Log abgefragt werden kann.
+
+== Überblick
+
+Das Audit-Log besteht aus zwei unabhängigen, aber zusammen auswertbaren Protokollströmen:
+
+`ZustandswechselLog`::
+Zeichnet jeden Statusübergang eines `Gegenstand`- oder `Ausleihe`-Datensatzes auf.
+Der Eintrag entsteht transaktional mit dem Zustandswechsel — kein Zustandswechsel ohne Protokolleintrag.
+
+`Kautionsbewegung`::
+Zeichnet jede Geldbewegung auf einem Kautionskonto auf (Hinterlegung, Freigabe, Abzug, Einbehalt).
+Die Struktur ist im Entitätsmodell (01-entity-model.adoc) definiert;
+die Erzeugungs­regel ist in BR-DEP-05 festgelegt.
+
+=== Bezug zum Qualitätsziel Nachvollziehbarkeit
+
+Das PRD nennt Nachvollziehbarkeit als erstklassiges Qualitätsziel.
+Konkret bedeutet das:
+
+* Der Wart schließt eine Prüfung mit Kautionsabzug ab.
+  Das System erzeugt einen `Kautionsbewegung`-Eintrag, der Zeitstempel, Betrag, auslösende Rolle und Referenz auf das `Prüfprotokoll` enthält.
+  Der Eintrag muss innerhalb von 500 ms nach dem Abschluss persistiert sein.
+* Für ein Mitglied mit 50 abgeschlossenen Ausleihen muss der Kautionssaldo, der sich ausschließlich aus den `Kautionsbewegungen` errechnet, auf den Cent mit dem tatsächlichen Saldo übereinstimmen (0 Cent Abweichung).
+
+== Zustandswechsel-Ereignisse
+
+Jeder der folgenden Übergänge erzeugt genau einen `ZustandswechselLog`-Eintrag.
+Die Spalte _ausloesendeMitgliedId_ enthält die `MitgliedId` des Akteurs, der den Übergang kausal ausgelöst hat;
+`null` steht für systemausgelöste Übergänge ohne direkten menschlichen Akteur auf Mitglieds­seite.
+
+=== Datenstruktur ZustandswechselLog
+
+[cols="1,2,4", options="header"]
+|===
+| Attribut | Typ | Beschreibung
+
+| `id`
+| UUID
+| Eindeutiger Primärschlüssel des Eintrags.
+
+| `entityTyp`
+| Enum (`GEGENSTAND`, `AUSLEIHE`)
+| Art der protokollierten Entität.
+
+| `entityId`
+| UUID
+| Fremdschlüssel auf den betroffenen `Gegenstand` oder die betroffene `Ausleihe`.
+
+| `vonZustand`
+| String
+| Zustand vor dem Übergang; `null` beim Anlegen (Initialzustand).
+
+| `nachZustand`
+| String
+| Zustand nach dem Übergang.
+
+| `ausloesenderUC`
+| String
+| Use-Case-ID des auslösenden Anwendungsfalls, z. B. `UC-LND-01`.
+
+| `ausloesendeMitgliedId`
+| MitgliedId | nullable
+| Mitglied, das den Übergang kausal verursacht hat; `null` für systeminterne Auslöser.
+
+| `zeitstempel`
+| Instant (UTC)
+| Zeitpunkt der Persistierung, gesetzt vom System, nicht vom Client.
+
+| `anmerkung`
+| String | nullable
+| Freitext­ergänzung, z. B. Referenz auf `Prüfprotokoll`-ID oder Verloren-Vermerk.
+|===
+
+=== Ereigniskatalog: Gegenstand
+
+[cols="^1,2,2,2,3", options="header"]
+|===
+| # | Von-Zustand | Nach-Zustand | Auslöser-UC | ausloesendeMitgliedId
+
+| G-01
+| _(Anlegen)_ `null`
+| `verfügbar`
+| UC-CAT-02
+| `null` (systemseitig beim Anlegen)
+
+| G-02
+| `verfügbar`
+| `in_ausleihe`
+| UC-LND-01
+| ausleihende `MitgliedId`
+
+| G-03
+| `verfügbar`
+| `reserviert`
+| UC-INS-01 oder UC-MNT-01 (Warteschlangen­verarbeitung)
+| reservierendes Mitglied (nächstes in der Warteschlange)
+
+| G-04
+| `reserviert`
+| `in_ausleihe`
+| UC-LND-01
+| ausleihende `MitgliedId`
+
+| G-05
+| `reserviert`
+| `verfügbar`
+| UC-LND-01 (Reservierung abgelaufen, keine weitere Vormerkung)
+| `null` (Lazy-Expiry-Mechanismus)
+
+| G-06
+| `reserviert`
+| `reserviert`
+| UC-LND-01 (abgelaufene Reservierung → nächstes Mitglied in der Warteschlange)
+| neu reservierendes Mitglied
+
+| G-07
+| `in_ausleihe`
+| `in_pruefung`
+| UC-RET-01
+| zurückgebendes Mitglied
+
+| G-08
+| `in_pruefung`
+| `verfügbar`
+| UC-INS-01
+| prüfender Wart
+
+| G-09
+| `in_pruefung`
+| `wartungsfällig`
+| UC-INS-01
+| prüfender Wart
+
+| G-10
+| `in_pruefung`
+| `ausgemustert`
+| UC-INS-01
+| prüfender Wart
+
+| G-11
+| `in_ausleihe`
+| `ausgemustert`
+| UC-LOS-01 (Gegenstand als verloren erklärt)
+| erklärende Rolle (Wart oder Thekendienst)
+
+| G-12
+| `in_pruefung`
+| `ausgemustert`
+| UC-LOS-01 (Gegenstand während Prüfung als verloren erklärt)
+| erklärende Rolle (Wart oder Thekendienst)
+
+| G-13
+| `wartungsfällig`
+| `verfügbar`
+| UC-MNT-01
+| durchführender Wart
+|===
+
+=== Ereigniskatalog: Ausleihe
+
+[cols="^1,2,2,2,3", options="header"]
+|===
+| # | Von-Zustand | Nach-Zustand | Auslöser-UC | Anmerkung
+
+| A-01
+| _(Anlegen)_ `null`
+| `aktiv`
+| UC-LND-01
+| Gleichzeitig mit G-02 oder G-04 in derselben Transaktion.
+
+| A-02
+| `aktiv`
+| `zurückgegeben`
+| UC-RET-01
+| Gleichzeitig mit G-07 in derselben Transaktion.
+
+| A-03
+| `zurückgegeben`
+| `abgeschlossen`
+| UC-INS-01
+| Gleichzeitig mit G-08, G-09 oder G-10. `anmerkung` enthält `prüfprotokollId`.
+
+| A-04
+| `aktiv`
+| `abgeschlossen`
+| UC-LOS-01 (Gegenstand verloren)
+| Gleichzeitig mit G-11 in derselben Transaktion.
+|===
+
+NOTE: Die Übergänge G-02/A-01, G-07/A-02, G-08–G-10/A-03 und G-11/A-04 werden stets paarweise in *einer* Datenbank­transaktion geschrieben.
+Tritt bei einem der beiden Writes ein Fehler auf, wird die gesamte Transaktion zurückgerollt.
+
+== Kautionsbewegungen
+
+BR-DEP-05 schreibt vor: Jede Kautionsbewegung erzeugt einen Eintrag mit Zeitstempel, Betrag und Auslöser.
+
+=== Datenstruktur Kautionsbewegung
+
+Die vollständige Attributliste ist im Entitätsmodell (01-entity-model.adoc) definiert.
+Für diesen Abschnitt relevant sind:
+
+[cols="1,2,4", options="header"]
+|===
+| Attribut | Typ | Beschreibung
+
+| `id`
+| UUID
+| Eindeutiger Primärschlüssel.
+
+| `ausleiheId`
+| UUID
+| Zugehörige Ausleihe.
+
+| `typ`
+| Enum (`HINTERLEGUNG`, `FREIGABE`, `ABZUG`, `EINBEHALT`)
+| Art der Bewegung.
+
+| `betragEur`
+| Decimal (≥ 0)
+| Betrag in Euro; bei `HINTERLEGUNG` positiv, bei `ABZUG`/`EINBEHALT` positiv (Belastung).
+
+| `zeitstempel`
+| Instant (UTC)
+| Zeitpunkt der Persistierung.
+
+| `ausloesenderUC`
+| String
+| Use-Case-ID des Auslösers.
+
+| `prüfprotokollId`
+| UUID | nullable
+| Referenz auf das Prüfprotokoll bei `ABZUG` (BR-INS-01).
+|===
+
+=== Auslösende Ereignisse
+
+[cols="3,2,3,2", options="header"]
+|===
+| Ereignis | Typ | Betrag | Auslöser-UC
+
+| Gegenstand wird ausgegeben (Ausleihe startet)
+| `HINTERLEGUNG`
+| berechneter Kautionsbetrag (BR-CAT-04)
+| UC-LND-01
+
+| Prüfung abgeschlossen, kein Schaden
+| `FREIGABE`
+| hinterlegter Kautionsbetrag (volle Rückgabe)
+| UC-INS-01
+
+| Prüfung abgeschlossen, Schaden festgestellt
+| `ABZUG`
+| Höhe des Abzugs (0 < Abzug ≤ Kaution, BR-DEP-02)
+| UC-INS-01
+
+| Prüfung abgeschlossen, Schaden festgestellt (Restbetrag)
+| `FREIGABE`
+| hinterlegter Betrag minus Abzug
+| UC-INS-01
+
+| Gegenstand als verloren erklärt
+| `EINBEHALT`
+| vollständiger Kautionsbetrag (BR-DEP-03)
+| UC-LOS-01
+|===
+
+NOTE: Bei Schadensprüfung entstehen stets *zwei* Bewegungen in derselben Transaktion: ein `ABZUG`-Eintrag über den Schadensanteil und ein `FREIGABE`-Eintrag über den Restbetrag.
+Dadurch ist der Saldo jederzeit aus den Bewegungen rekonstruierbar (Qualitätsziel Nachvollziehbarkeit).
+
+== Abfrageendpunkte
+
+=== SysUC-AUD-01: Audit-Log eines Gegenstands oder einer Ausleihe abrufen
+
+==== Eingabe und Autorisierung
+
+[cols="1,3", options="header"]
+|===
+| Parameter | Beschreibung
+
+| HTTP-Methode
+| `GET`
+
+| Pfad
+| `/audit`
+
+| Query-Parameter `entityTyp`
+| Pflichtfeld. Erlaubte Werte: `GEGENSTAND`, `AUSLEIHE`.
+
+| Query-Parameter `entityId`
+| Pflichtfeld. UUID der betroffenen Entität.
+
+| Header `X-Role`
+| Pflichtfeld. Erlaubte Rollen: `wart`, `thekendienst`.
+|===
+
+==== Verarbeitung
+
+. Das System prüft, ob `entityTyp` einen gültigen Enum-Wert enthält.
+  Ungültiger Wert → `400 Bad Request`, `errorCode: INVALID_ENTITY_TYP`.
+. Das System prüft, ob `entityId` eine valide UUID ist.
+  Ungültig → `400 Bad Request`, `errorCode: INVALID_UUID`.
+. Das System lädt alle `ZustandswechselLog`-Einträge für `(entityTyp, entityId)`.
+. Wenn `entityTyp = AUSLEIHE`, lädt das System zusätzlich alle `Kautionsbewegungen` mit `ausleiheId = entityId`.
+. Das System mischt beide Listen nach `zeitstempel` aufsteigend und gibt sie als homogene Liste zurück.
+  Einträge unterschiedlichen Typs werden durch das Feld `logTyp` unterschieden.
+
+==== Antwortformat
+
+[source,json]
+----
+[
+  {
+    "logTyp": "ZUSTANDSWECHSEL",
+    "id": "<UUID>",
+    "entityTyp": "AUSLEIHE",
+    "entityId": "<UUID>",
+    "vonZustand": null,
+    "nachZustand": "aktiv",
+    "ausloesenderUC": "UC-LND-01",
+    "ausloesendeMitgliedId": "<MitgliedId>",
+    "zeitstempel": "2024-03-15T09:12:00Z",
+    "anmerkung": null
+  },
+  {
+    "logTyp": "KAUTIONSBEWEGUNG",
+    "id": "<UUID>",
+    "ausleiheId": "<UUID>",
+    "typ": "HINTERLEGUNG",
+    "betragEur": 20.00,
+    "zeitstempel": "2024-03-15T09:12:00Z",
+    "ausloesenderUC": "UC-LND-01",
+    "prüfprotokollId": null
+  }
+]
+----
+
+HTTP-Status `200` bei erfolgreicher Abfrage.
+Leere Liste `[]` wenn keine Einträge vorhanden (kein `404`).
+
+==== Fehlerfälle
+
+[cols="2,2,3", options="header"]
+|===
+| Bedingung | HTTP-Status | errorCode
+
+| `entityTyp` fehlt oder ungültig
+| `400`
+| `INVALID_ENTITY_TYP`
+
+| `entityId` keine valide UUID
+| `400`
+| `INVALID_UUID`
+
+| `X-Role` fehlt oder nicht berechtigt
+| `403`
+| `FORBIDDEN`
+|===
+
+---
+
+=== SysUC-AUD-02: Kautionsbewegungen einer Ausleihe abrufen
+
+==== Eingabe und Autorisierung
+
+[cols="1,3", options="header"]
+|===
+| Parameter | Beschreibung
+
+| HTTP-Methode
+| `GET`
+
+| Pfad
+| `/kaution/{ausleiheId}/bewegungen`
+
+| Pfad-Parameter `ausleiheId`
+| UUID der betroffenen Ausleihe.
+
+| Header `X-Role`
+| Pflichtfeld. Erlaubte Rollen: `wart`, `thekendienst`.
+|===
+
+==== Verarbeitung
+
+. Das System prüft, ob `ausleiheId` eine valide UUID ist.
+  Ungültig → `400 Bad Request`, `errorCode: INVALID_UUID`.
+. Das System prüft, ob eine `Ausleihe` mit dieser ID existiert.
+  Nicht gefunden → `404 Not Found`, `errorCode: AUSLEIHE_NOT_FOUND`.
+. Das System lädt alle `Kautionsbewegungen` mit `ausleiheId = ausleiheId`, sortiert nach `zeitstempel` aufsteigend.
+
+==== Antwortformat
+
+[source,json]
+----
+[
+  {
+    "id": "<UUID>",
+    "ausleiheId": "<UUID>",
+    "typ": "HINTERLEGUNG",
+    "betragEur": 20.00,
+    "zeitstempel": "2024-03-15T09:12:00Z",
+    "ausloesenderUC": "UC-LND-01",
+    "prüfprotokollId": null
+  },
+  {
+    "id": "<UUID>",
+    "ausleiheId": "<UUID>",
+    "typ": "ABZUG",
+    "betragEur": 5.00,
+    "zeitstempel": "2024-03-18T14:30:00Z",
+    "ausloesenderUC": "UC-INS-01",
+    "prüfprotokollId": "<UUID>"
+  },
+  {
+    "id": "<UUID>",
+    "ausleiheId": "<UUID>",
+    "typ": "FREIGABE",
+    "betragEur": 15.00,
+    "zeitstempel": "2024-03-18T14:30:00Z",
+    "ausloesenderUC": "UC-INS-01",
+    "prüfprotokollId": "<UUID>"
+  }
+]
+----
+
+HTTP-Status `200` bei erfolgreicher Abfrage.
+Leere Liste `[]` wenn keine Bewegungen vorhanden.
+
+==== Fehlerfälle
+
+[cols="2,2,3", options="header"]
+|===
+| Bedingung | HTTP-Status | errorCode
+
+| `ausleiheId` keine valide UUID
+| `400`
+| `INVALID_UUID`
+
+| Ausleihe nicht gefunden
+| `404`
+| `AUSLEIHE_NOT_FOUND`
+
+| `X-Role` fehlt oder nicht berechtigt
+| `403`
+| `FORBIDDEN`
+|===
+
+== Akzeptanzkriterien
+
+=== Szenario 1: Kautionssaldo nach drei Ausleihen stimmt auf den Cent
+
+[source,gherkin]
+----
+Feature: Kautionssaldo-Nachvollziehbarkeit
+
+  Scenario: Kautionssaldo nach drei abgeschlossenen Ausleihen ist korrekt rekonstruierbar
+    Given ein Mitglied mit MitgliedId "M-42" hat drei abgeschlossene Ausleihen
+    And Ausleihe 1: Hinterlegung 20 EUR, Freigabe 20 EUR (kein Schaden)
+    And Ausleihe 2: Hinterlegung 15 EUR, Abzug 5 EUR, Freigabe 10 EUR
+    And Ausleihe 3: Hinterlegung 30 EUR, Einbehalt 30 EUR (verloren)
+    When GET /audit?entityTyp=AUSLEIHE&entityId=<ausleihe1Id> mit X-Role: wart aufgerufen wird
+    And analog für Ausleihe 2 und Ausleihe 3
+    Then liefert jede Abfrage alle Kautionsbewegungen für die jeweilige Ausleihe
+    And die Summe aller HINTERLEGUNG-Beträge minus Summe aller FREIGABE- und EINBEHALT-Beträge
+        ergibt 0 EUR Netto-Saldo für das Mitglied (kein offener Betrag)
+    And die Abweichung vom buchhalterisch ermittelten Saldo beträgt genau 0 Cent
+----
+
+=== Szenario 2: Audit-Log zeigt alle Zustandswechsel eines Gegenstands
+
+[source,gherkin]
+----
+Feature: Vollständigkeit des Zustandswechsel-Protokolls
+
+  Scenario: Lebenszyklus eines Gegenstands ist lückenlos nachvollziehbar
+    Given Gegenstand "G-007" wurde angelegt (Zustand: verfügbar)
+    And wurde an Mitglied "M-01" ausgeliehen (Zustand: in_ausleihe)
+    And wurde zurückgegeben (Zustand: in_pruefung)
+    And wurde nach Prüfung auf wartungsfällig gesetzt (Zustand: wartungsfällig)
+    And wurde nach Wartung auf verfügbar gesetzt (Zustand: verfügbar)
+    When GET /audit?entityTyp=GEGENSTAND&entityId=<gegenstandId> mit X-Role: thekendienst aufgerufen wird
+    Then enthält die Antwort genau 5 ZustandswechselLog-Einträge vom Typ ZUSTANDSWECHSEL
+    And die Einträge sind aufsteigend nach zeitstempel sortiert
+    And die Zustandsfolge lautet:
+      null → verfügbar (UC-CAT-02),
+      verfügbar → in_ausleihe (UC-LND-01),
+      in_ausleihe → in_pruefung (UC-RET-01),
+      in_pruefung → wartungsfällig (UC-INS-01),
+      wartungsfällig → verfügbar (UC-MNT-01)
+    And jeder Eintrag enthält einen nicht-null zeitstempel und ausloesenderUC
+----
+
+=== Szenario 3: Prüfungsabschluss mit Abzug erzeugt vollständigen Audit-Eintrag
+
+[source,gherkin]
+----
+Feature: Vollständigkeit des Kautionsbewegungseintrags bei Schadensabzug
+
+  Scenario: Wart schließt Prüfung mit Kautionsabzug ab
+    Given Gegenstand "G-099" befindet sich im Zustand in_pruefung
+    And die zugehörige Ausleihe "A-555" hat eine hinterlegte Kaution von 20 EUR
+    When der Wart UC-INS-01 mit Abzug 8 EUR und prüfprotokollId "PP-123" ausführt
+    Then enthält GET /kaution/A-555/bewegungen genau 3 Einträge:
+      einen HINTERLEGUNG-Eintrag über 20 EUR (UC-LND-01),
+      einen ABZUG-Eintrag über 8 EUR mit prüfprotokollId "PP-123" (UC-INS-01),
+      einen FREIGABE-Eintrag über 12 EUR mit prüfprotokollId "PP-123" (UC-INS-01)
+    And ABZUG- und FREIGABE-Eintrag tragen denselben zeitstempel (atomar in einer Transaktion)
+    And GET /audit?entityTyp=AUSLEIHE&entityId=A-555 enthält beide Kautionsbewegungen
+        sowie den ZustandswechselLog-Eintrag zurückgegeben → abgeschlossen
+    And alle drei Einträge sind innerhalb von 500 ms nach dem Abschluss-Request persistiert
+----
+
+== EARS-Anforderungen
+
+[cols="1,4", options="header"]
+|===
+| ID | Anforderung (EARS-Syntax)
+
+| AUD-REQ-01
+| *When* ein Zustandsübergang eines `Gegenstand`- oder `Ausleihe`-Datensatzes persistiert wird,
+  *shall* das System gleichzeitig in derselben Datenbanktransaktion einen `ZustandswechselLog`-Eintrag anlegen,
+  der `entityTyp`, `entityId`, `vonZustand`, `nachZustand`, `ausloesenderUC` und `zeitstempel` enthält.
+
+| AUD-REQ-02
+| *When* eine Kautionsbewegung des Typs `ABZUG` ausgelöst wird,
+  *shall* das System in derselben Transaktion einen weiteren Eintrag des Typs `FREIGABE`
+  über den verbleibenden Restbetrag anlegen,
+  so dass die Summe beider Beträge dem ursprünglich hinterlegten Kautionsbetrag entspricht.
+
+| AUD-REQ-03
+| *While* eine Anfrage an `GET /audit` oder `GET /kaution/{ausleiheId}/bewegungen` verarbeitet wird,
+  *shall* das System ausschließlich Rollen `wart` und `thekendienst` Zugriff gewähren
+  und bei fehlender oder unzureichender Rolle mit HTTP `403` antworten.
+
+| AUD-REQ-04
+| *If* die Prüfung mit einem Kautionsabzug größer null abgeschlossen wird,
+  *shall* der `ABZUG`-Eintrag der `Kautionsbewegung` eine nicht-null `prüfprotokollId` enthalten,
+  die auf das auslösende `Prüfprotokoll` verweist.
+
+| AUD-REQ-05
+| *When* `GET /audit` mit `entityTyp=AUSLEIHE` aufgerufen wird,
+  *shall* das System `ZustandswechselLog`-Einträge und `Kautionsbewegungen` zu einer
+  nach `zeitstempel` aufsteigend sortierten Liste zusammenführen und als einheitliche JSON-Antwort zurückgeben.
+
+| AUD-REQ-06
+| *When* ein Gegenstand als verloren erklärt wird (UC-LOS-01),
+  *shall* das System in derselben Transaktion einen `EINBEHALT`-Eintrag über den vollständigen Kautionsbetrag anlegen
+  sowie `ZustandswechselLog`-Einträge für den Gegenstand- und den Ausleihe-Zustandswechsel.
+|===

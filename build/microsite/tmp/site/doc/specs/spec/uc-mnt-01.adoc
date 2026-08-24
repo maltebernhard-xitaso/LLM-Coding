@@ -1,0 +1,575 @@
+:jbake-status: draft
+:jbake-order: -1
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: UC-MNT-01: Wartung abschließen
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+:toc: left
+:toc-title: Inhalt
+:toclevels: 3
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== UC-MNT-01: Wartung abschließen
+:doctype: article
+:toc: left
+:toc-title: Inhalt
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+:lang: de
+
+=== UC-MNT-01: Wartung abschließen
+
+[.lead]
+Ein Wart schließt die Wartung eines Gegenstands ab, setzt ihn auf _verfügbar_ und löst bei vorhandener Vormerkungs-Warteschlange automatisch eine Reservierung aus.
+
+---
+
+==== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header", frame="all", grid="all"]
+|===
+| Merkmal | Beschreibung
+
+| *Use-Case-ID*
+| UC-MNT-01
+
+| *Name*
+| Wartung abschließen
+
+| *Primärer Akteur*
+| Wart (Wartungswart)
+
+| *Weitere Akteure*
+| System (Leihgut-CLI, Datenhaltung)
+
+| *Ebene*
+| Benutzerziel (_User Goal_)
+
+| *Auslöser (Trigger)*
+| Der Wart hat die physische Wartung eines Gegenstands abgeschlossen und möchte diesen wieder im System freigeben.
+
+| *Vorbedingungen*
+a|
+* Der Gegenstand mit der angegebenen `gegenstand-id` existiert im System.
+* Der Gegenstand befindet sich im Zustand `wartungsfällig`.
+* Der Ausführende besitzt die Rolle `wart` (über `--role wart` angegeben).
+
+| *Nachbedingungen – Erfolg*
+a|
+* `Gegenstand.status` ist `verfügbar`.
+* `Gegenstand.nutzungszaehler` ist `0`.
+* Falls die Vormerkungs-Warteschlange der Kategorie nicht leer war, wurde für das erste nicht-gesperrte Mitglied eine `Reservierung` (Gültigkeit 3 Tage) erstellt.
+* Die CLI gibt eine Bestätigungsmeldung aus.
+
+| *Nachbedingungen – Misserfolg*
+a|
+* Der Zustand des Gegenstands bleibt unverändert.
+* Die CLI gibt eine beschreibende Fehlermeldung aus; kein Datensatz wurde verändert.
+
+| *Häufigkeit*
+| Mehrmals täglich, abhängig vom Werkzeugbestand.
+
+| *Priorität*
+| Hoch (Must-have)
+|===
+
+===== Haupterfolgsszenario
+
+[cols="^1,4", options="header", frame="all", grid="rows"]
+|===
+| Schritt | Beschreibung
+
+| 1
+| Der Wart ruft `leihgut-cli wartung abschliessen --gegenstand-id "<id>"` auf.
+
+| 2
+| Das System prüft, ob ein Gegenstand mit der angegebenen ID existiert.
+
+| 3
+| Das System prüft, ob `Gegenstand.status == 'wartungsfällig'`.
+
+| 4
+| Das System setzt `Gegenstand.status = 'verfügbar'` (BR-MNT-03).
+
+| 5
+| Das System setzt `Gegenstand.nutzungszaehler = 0` (BR-MNT-03).
+
+| 6
+| Das System prüft die Vormerkungs-Warteschlange der Kategorie des Gegenstands.
+
+| 7
+| Die Warteschlange ist leer. Das System gibt eine Erfolgsmeldung aus: +
+  `Wartung abgeschlossen. Gegenstand <id> ist jetzt verfügbar.`
+
+| 8
+| Use Case endet erfolgreich.
+|===
+
+===== Erweiterungen
+
+====== E1 – Gegenstand nicht im Zustand `wartungsfällig` (Schritt 3)
+
+[cols="^1,4", options="header", frame="all", grid="rows"]
+|===
+| Schritt | Beschreibung
+
+| 3a
+| Das System stellt fest: `Gegenstand.status ≠ 'wartungsfällig'`.
+
+| 3b
+| Das System bricht die Verarbeitung ab, ohne Daten zu ändern.
+
+| 3c
+| Die CLI gibt aus: +
+  `Fehler: Gegenstand <id> ist nicht wartungsfällig (aktueller Status: <status>).`
+
+| 3d
+| Use Case endet mit Fehler.
+|===
+
+====== E2 – Gegenstand nicht gefunden (Schritt 2)
+
+[cols="^1,4", options="header", frame="all", grid="rows"]
+|===
+| Schritt | Beschreibung
+
+| 2a
+| Das System findet keinen Gegenstand mit der angegebenen ID.
+
+| 2b
+| Das System bricht die Verarbeitung ab.
+
+| 2c
+| Die CLI gibt aus: +
+  `Fehler: Gegenstand mit ID '<id>' nicht gefunden.`
+
+| 2d
+| Use Case endet mit Fehler.
+|===
+
+====== E3 – Vormerkungs-Warteschlange nicht leer (Schritt 6)
+
+[cols="^1,4", options="header", frame="all", grid="rows"]
+|===
+| Schritt | Beschreibung
+
+| 6a
+| Das System stellt fest, dass die Vormerkungs-Warteschlange der Kategorie mindestens einen Eintrag enthält (BR-RSV-04).
+
+| 6b
+| Das System prüft abgelaufene Vormerkungen und entfernt diese aus der Schlange (Lazy Expiry, BR-RSV-04).
+
+| 6c
+| Das System prüft das erste Mitglied in der Schlange auf Kontosperre.
+
+| 6d
+| Falls das Mitglied gesperrt ist: Schlange-Position bleibt erhalten (BR-RSV-09); das System springt zum nächsten Mitglied. Dieser Schritt wiederholt sich, bis ein nicht-gesperrtes Mitglied gefunden wird oder die Schlange erschöpft ist.
+
+| 6e
+| Für das erste nicht-gesperrte Mitglied erstellt das System eine `Reservierung` mit Ablaufdatum = heute + 3 Tage (BR-RSV-04).
+
+| 6f
+| Das Mitglied wird aus der Vormerkungs-Warteschlange entfernt.
+
+| 6g
+| Die CLI gibt aus: +
+  `Wartung abgeschlossen. Gegenstand <id> ist jetzt verfügbar. Reservierung für Mitglied <mitglied-id> erstellt (gültig bis <datum>).`
+
+| 6h
+| Use Case endet erfolgreich.
+|===
+
+NOTE: Falls die gesamte Schlange aus gesperrten Mitgliedern besteht, wird keine Reservierung erstellt; alle gesperrten Mitglieder behalten ihre Schlangen-Position (BR-RSV-09).
+
+===== Referenzierte Geschäftsregeln
+
+[cols="1,3", options="header", frame="all", grid="rows"]
+|===
+| Regel-ID | Beschreibung
+
+| BR-MNT-03
+| Ein Wart setzt einen `wartungsfällig`-Gegenstand auf `verfügbar` und setzt den Nutzungszähler auf 0 zurück.
+
+| BR-MNT-04
+| Ein `wartungsfällig`-Gegenstand kann weder ausgeliehen noch reserviert werden.
+
+| BR-RSV-04
+| Wird ein Gegenstand `verfügbar`, wird für das erste nicht-gesperrte Mitglied der Vormerkungs-Warteschlange der Kategorie automatisch eine Reservierung (3 Tage Gültigkeit) erstellt; abgelaufene Einträge werden dabei lazily entfernt.
+
+| BR-RSV-09
+| Ein gesperrtes Mitglied wird bei der Reservierungsvergabe übersprungen; seine Schlangen-Position bleibt erhalten.
+|===
+
+---
+
+==== System-Use-Case: CLI `leihgut-cli wartung abschliessen`
+
+===== Eingabe
+
+[source,shell]
+----
+leihgut-cli wartung abschliessen \
+  --gegenstand-id "g-001" \
+  [--role wart]
+----
+
+[cols="1,1,1,2", options="header", frame="all", grid="rows"]
+|===
+| Parameter | Typ | Pflicht | Beschreibung
+
+| `--gegenstand-id`
+| String
+| Ja
+| Eindeutige Kennung des Gegenstands.
+
+| `--role`
+| Enum: `wart`, `nutzer`, …
+| Nein
+| Rollenangabe; wird _nicht_ systemseitig erzwungen, steuert aber das erlaubte Kommandoset.
+|===
+
+===== Validierung
+
+[cols="^1,2,2", options="header", frame="all", grid="rows"]
+|===
+| Prüf-Nr. | Bedingung | Fehlermeldung (Exit-Code 1)
+
+| V-01
+| `--gegenstand-id` ist angegeben und nicht leer.
+| `Fehler: --gegenstand-id ist erforderlich.`
+
+| V-02
+| Gegenstand mit `gegenstand-id` existiert in der Datenhaltung.
+| `Fehler: Gegenstand mit ID '<id>' nicht gefunden.`
+
+| V-03
+| `Gegenstand.status == 'wartungsfällig'`.
+| `Fehler: Gegenstand '<id>' ist nicht wartungsfällig (aktueller Status: '<status>').`
+|===
+
+===== Verarbeitung
+
+Alle Schritte laufen atomar (Transaktion). Bei Fehler in einem Schritt wird vollständig zurückgerollt.
+
+[cols="^1,3,2", options="header", frame="all", grid="rows"]
+|===
+| Schritt | Aktion | Referenz
+
+| P-01
+| `Gegenstand.status ← 'verfügbar'`
+| BR-MNT-03
+
+| P-02
+| `Gegenstand.nutzungszaehler ← 0`
+| BR-MNT-03
+
+| P-03
+| Vormerkungs-Warteschlange der `Gegenstand.kategorie` abfragen.
+| BR-RSV-04
+
+| P-04
+| Abgelaufene Vormerkungen aus der Schlange entfernen (Lazy Expiry).
+| BR-RSV-04
+
+| P-05
+| Erstes nicht-gesperrtes Mitglied ermitteln; gesperrte Mitglieder überspringen (Position erhalten).
+| BR-RSV-09
+
+| P-06
+| Falls nicht-gesperrtes Mitglied gefunden: `Reservierung` erstellen mit `ablaufdatum = heute + 3 Tage`; Mitglied aus Schlange entfernen.
+| BR-RSV-04
+|===
+
+===== Erfolgsausgabe
+
+*Ohne Vormerkung:*
+[source]
+----
+Wartung abgeschlossen. Gegenstand g-001 ist jetzt verfügbar.
+----
+
+*Mit erstellter Reservierung:*
+[source]
+----
+Wartung abgeschlossen. Gegenstand g-001 ist jetzt verfügbar.
+Reservierung für Mitglied m-042 erstellt (gültig bis 2025-09-05).
+----
+
+Exit-Code: `0`
+
+===== Fehlerausgaben
+
+[cols="1,2,^1", options="header", frame="all", grid="rows"]
+|===
+| Szenario | Ausgabe (stderr) | Exit-Code
+
+| `--gegenstand-id` fehlt
+| `Fehler: --gegenstand-id ist erforderlich.`
+| 1
+
+| Gegenstand nicht gefunden
+| `Fehler: Gegenstand mit ID 'g-999' nicht gefunden.`
+| 1
+
+| Status nicht `wartungsfällig`
+| `Fehler: Gegenstand 'g-001' ist nicht wartungsfällig (aktueller Status: 'verfügbar').`
+| 1
+
+| Systemfehler (Datenhaltung)
+| `Fehler: Interner Systemfehler. Bitte erneut versuchen.`
+| 2
+|===
+
+---
+
+==== Aktivitätsdiagramm
+
+[plantuml, uc-mnt-01-activity, svg]
+----
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam ActivityBackgroundColor #F8F8F8
+skinparam ActivityBorderColor #555555
+skinparam ArrowColor #333333
+skinparam NoteBackgroundColor #FFFACD
+skinparam NoteBorderColor #AAAAAA
+
+title UC-MNT-01: Wartung abschließen
+
+start
+
+:Wart ruft\n`leihgut-cli wartung abschliessen\n--gegenstand-id <id>` auf;
+
+if (--gegenstand-id angegeben?) then (nein)
+  :Ausgabe: Fehler –\n--gegenstand-id fehlt;
+  stop
+endif
+
+:Gegenstand in\nDatenspeicher suchen;
+
+if (Gegenstand gefunden?) then (nein)
+  :Ausgabe: Fehler –\nGegenstand nicht gefunden;
+  stop
+endif
+
+if (status == 'wartungsfällig'?) then (nein)
+  :Ausgabe: Fehler –\nGegenstand nicht wartungsfällig\n(aktueller Status anzeigen);
+  stop
+endif
+
+note right
+  Transaktion beginnt
+end note
+
+:Gegenstand.status ← 'verfügbar'\n(BR-MNT-03);
+
+:Gegenstand.nutzungszaehler ← 0\n(BR-MNT-03);
+
+:Vormerkungs-Warteschlange\nder Kategorie abfragen\n(BR-RSV-04);
+
+:Abgelaufene Vormerkungen\nlazily entfernen\n(BR-RSV-04);
+
+if (Warteschlange leer?) then (ja)
+  :Ausgabe: Wartung abgeschlossen.\nGegenstand <id> ist jetzt verfügbar.;
+  note right
+    Transaktion abschließen
+  end note
+  stop
+endif
+
+:Nächstes Mitglied\naus Schlange nehmen;
+
+if (Mitglied gesperrt?) then (ja)
+  :Schlangen-Position\nerhalten (BR-RSV-09);
+  if (Nächstes nicht-gesperrtes\nMitglied vorhanden?) then (nein)
+    :Keine Reservierung erstellt;\n\nAusgabe: Wartung abgeschlossen.\nGegenstand <id> ist jetzt verfügbar.\n(alle Mitglieder in Schlange gesperrt);
+    note right
+      Transaktion abschließen
+    end note
+    stop
+  else (ja)
+    :Nächstes nicht-gesperrtes\nMitglied ermitteln;
+  endif
+endif
+
+:Reservierung erstellen:\nMitglied + Gegenstand,\nAblauf = heute + 3 Tage\n(BR-RSV-04);
+
+:Mitglied aus\nVormerkungsschlange entfernen;
+
+:Ausgabe:\nWartung abgeschlossen. Gegenstand <id> ist jetzt verfügbar.\nReservierung für Mitglied <mid> erstellt (gültig bis <datum>).;
+
+note right
+  Transaktion abschließen
+end note
+
+stop
+
+@enduml
+----
+
+---
+
+==== Akzeptanzkriterien
+
+Die folgenden Szenarien sind in Gherkin formuliert und referenzieren Use-Case und Geschäftsregeln.
+
+// Tag-Format: @<uc-id> @<br-id>
+
+===== Szenario 1 – Erfolgreicher Abschluss ohne Vormerkungs-Warteschlange
+
+[source,gherkin]
+----
+# UC-MNT-01 | BR-MNT-03
+Feature: Wartung abschließen
+
+  Szenario: Wartung abschließen – Gegenstand wird verfügbar, Warteschlange leer
+    Angenommen ein Gegenstand mit ID "g-001" existiert im System
+    Und der Gegenstand hat den Status "wartungsfällig"
+    Und der Nutzungszähler des Gegenstands beträgt 5
+    Und die Vormerkungs-Warteschlange der Kategorie des Gegenstands ist leer
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-001" ausführt
+    Dann hat der Gegenstand "g-001" den Status "verfügbar"
+    Und der Nutzungszähler des Gegenstands "g-001" beträgt 0
+    Und die Ausgabe enthält "Wartung abgeschlossen. Gegenstand g-001 ist jetzt verfügbar."
+    Und der Exit-Code ist 0
+    Und es wurde keine Reservierung erstellt
+----
+
+===== Szenario 2 – Erfolgreicher Abschluss mit Vormerkungs-Warteschlange (nicht-gesperrtes Mitglied)
+
+[source,gherkin]
+----
+# UC-MNT-01 | BR-MNT-03 | BR-RSV-04
+  Szenario: Wartung abschließen – Reservierung für erstes Mitglied der Schlange wird erstellt
+    Angenommen ein Gegenstand mit ID "g-001" hat den Status "wartungsfällig"
+    Und die Vormerkungs-Warteschlange der Kategorie enthält das Mitglied "m-042" an Position 1
+    Und das Mitglied "m-042" ist nicht gesperrt
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-001" ausführt
+    Dann hat der Gegenstand "g-001" den Status "verfügbar"
+    Und der Nutzungszähler des Gegenstands "g-001" beträgt 0
+    Und es existiert eine Reservierung für Mitglied "m-042" auf Gegenstand "g-001"
+    Und das Ablaufdatum der Reservierung liegt genau 3 Tage in der Zukunft
+    Und das Mitglied "m-042" ist nicht mehr in der Vormerkungs-Warteschlange
+    Und die Ausgabe enthält "Reservierung für Mitglied m-042 erstellt"
+    Und der Exit-Code ist 0
+----
+
+===== Szenario 3 – Abbruch wegen falschem Status
+
+[source,gherkin]
+----
+# UC-MNT-01 | BR-MNT-04
+  Szenario: Wartung abschließen schlägt fehl – Gegenstand nicht wartungsfällig
+    Angenommen ein Gegenstand mit ID "g-002" hat den Status "verfügbar"
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-002" ausführt
+    Dann bleibt der Status des Gegenstands "g-002" unverändert "verfügbar"
+    Und die Fehlerausgabe enthält "nicht wartungsfällig"
+    Und die Fehlerausgabe enthält "aktueller Status: 'verfügbar'"
+    Und der Exit-Code ist 1
+    Und es wurde keine Reservierung erstellt
+----
+
+===== Szenario 4 – Abbruch wegen unbekannter Gegenstand-ID
+
+[source,gherkin]
+----
+# UC-MNT-01
+  Szenario: Wartung abschließen schlägt fehl – Gegenstand nicht gefunden
+    Angenommen kein Gegenstand mit ID "g-999" existiert im System
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-999" ausführt
+    Dann enthält die Fehlerausgabe "Gegenstand mit ID 'g-999' nicht gefunden"
+    Und der Exit-Code ist 1
+----
+
+===== Szenario 5 – Warteschlange enthält nur gesperrte Mitglieder
+
+[source,gherkin]
+----
+# UC-MNT-01 | BR-RSV-04 | BR-RSV-09
+  Szenario: Wartung abschließen – alle Mitglieder der Schlange gesperrt, keine Reservierung
+    Angenommen ein Gegenstand mit ID "g-003" hat den Status "wartungsfällig"
+    Und die Vormerkungs-Warteschlange enthält nur gesperrte Mitglieder
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-003" ausführt
+    Dann hat der Gegenstand "g-003" den Status "verfügbar"
+    Und der Nutzungszähler des Gegenstands "g-003" beträgt 0
+    Und alle gesperrten Mitglieder behalten ihre Schlangen-Position
+    Und es wurde keine Reservierung erstellt
+    Und der Exit-Code ist 0
+----
+
+===== Szenario 6 – Gesperrtes Mitglied wird übersprungen, nächstes erhält Reservierung
+
+[source,gherkin]
+----
+# UC-MNT-01 | BR-RSV-04 | BR-RSV-09
+  Szenario: Wartung abschließen – gesperrtes Mitglied wird übersprungen
+    Angenommen ein Gegenstand mit ID "g-004" hat den Status "wartungsfällig"
+    Und die Vormerkungs-Warteschlange enthält an Position 1 das gesperrte Mitglied "m-001"
+    Und die Vormerkungs-Warteschlange enthält an Position 2 das nicht-gesperrte Mitglied "m-002"
+    Wenn der Wart "leihgut-cli wartung abschliessen --gegenstand-id g-004" ausführt
+    Dann hat der Gegenstand "g-004" den Status "verfügbar"
+    Und das Mitglied "m-001" behält seine Schlangen-Position
+    Und es existiert eine Reservierung für Mitglied "m-002" auf Gegenstand "g-004"
+    Und das Mitglied "m-002" ist nicht mehr in der Vormerkungs-Warteschlange
+    Und der Exit-Code ist 0
+----
+
+---
+
+==== EARS-Anforderungen
+
+// EARS-Syntax: When <Trigger>, <System> shall <Verhalten>.
+//              While <Zustand>, <System> shall <Verhalten>.
+//              If <Bedingung>, then <System> shall <Verhalten>.
+//              <System> shall <Verhalten>.  (Ubiquitous)
+
+[cols="1,1,4", options="header", frame="all", grid="rows"]
+|===
+| ID | Typ | Anforderung
+
+| EARS-MNT-01
+| Event-driven
+| Wenn der Wart den Befehl `leihgut-cli wartung abschliessen` mit einer gültigen `--gegenstand-id` aufruft und der Gegenstand den Status `wartungsfällig` hat, *soll* das System den Status des Gegenstands auf `verfügbar` setzen und den Nutzungszähler auf 0 zurücksetzen.
+
+| EARS-MNT-02
+| Conditional
+| Falls der angegebene Gegenstand nicht den Status `wartungsfällig` besitzt, *soll* das System die Verarbeitung abbrechen, keine Daten ändern und eine Fehlermeldung mit dem aktuellen Status auf stderr ausgeben.
+
+| EARS-MNT-03
+| Conditional
+| Falls kein Gegenstand mit der angegebenen ID im System existiert, *soll* das System die Verarbeitung abbrechen und eine Fehlermeldung mit der nicht gefundenen ID auf stderr ausgeben.
+
+| EARS-MNT-04
+| Event-driven
+| Wenn nach dem Setzen des Status auf `verfügbar` die Vormerkungs-Warteschlange der Kategorie des Gegenstands mindestens einen nicht-gesperrten Eintrag enthält, *soll* das System für das erste nicht-gesperrte Mitglied automatisch eine Reservierung mit einer Gültigkeit von 3 Tagen erstellen und das Mitglied aus der Schlange entfernen.
+
+| EARS-MNT-05
+| While
+| Während das System die Vormerkungs-Warteschlange nach Abschluss der Wartung verarbeitet, *soll* es gesperrte Mitglieder überspringen und deren Schlangen-Position unverändert beibehalten.
+
+| EARS-MNT-06
+| Ubiquitous
+| Das System *soll* alle Änderungen an Gegenstand, Nutzungszähler und Reservierung atomar (in einer Transaktion) ausführen, sodass kein Teilzustand persistiert wird, falls ein Schritt fehlschlägt.
+
+| EARS-MNT-07
+| Event-driven
+| Wenn der Befehl `leihgut-cli wartung abschliessen` erfolgreich abgeschlossen wurde, *soll* das System den Exit-Code `0` zurückgeben und eine Bestätigungsmeldung auf stdout ausgeben.
+
+| EARS-MNT-08
+| Event-driven
+| Wenn das System beim Abschluss der Wartung abgelaufene Vormerkungseinträge in der Warteschlange feststellt, *soll* es diese lazily entfernen, bevor es die Reservierungsvergabe durchführt.
+|===
+
+---
+
+[.small]
+_Letzte Änderung: {docdate} — Dokument-ID: UC-MNT-01_

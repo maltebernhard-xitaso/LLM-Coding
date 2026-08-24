@@ -1,0 +1,369 @@
+= UC-LND-02: Ausleihe verlängern
+:doctype: article
+:toc: left
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+
+== UC-LND-02: Ausleihe verlängern
+
+=== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Feld | Inhalt
+
+| *Use-Case-ID*
+| UC-LND-02
+
+| *Name*
+| Ausleihe verlängern
+
+| *Primärer Akteur*
+| Mitglied oder Thekendienst
+
+| *Ziel*
+| Der Akteur verlängert die Rückgabefrist einer aktiven Ausleihe um die volle Leihdauer der zugehörigen Kategorie.
+
+| *Auslöser*
+| Das Mitglied oder der Thekendienst sendet eine Verlängerungsanfrage für eine bestehende Ausleihe.
+
+| *Vorbedingungen*
+| Die Ausleihe existiert und befindet sich im Zustand _aktiv_. +
+Die Ausleihe wurde noch nicht verlängert (`verlaengert = false`). +
+Es existiert keine offene Vormerkung für die Kategorie des Ausleihguts. +
+Die Ausleihe ist nicht überfällig (Rückgabefrist ≥ heute).
+
+| *Nachbedingungen (Erfolg)*
+| Die Rückgabefrist der Ausleihe ist um die Leihdauer der Kategorie verlängert. +
+Das Kennzeichen `verlaengert` ist auf `true` gesetzt. +
+Die aktualisierte Ausleihe mit der neuen Rückgabefrist wird zurückgegeben.
+
+| *Nachbedingungen (Misserfolg)*
+| Die Ausleihe bleibt unverändert. Es wird ein geeigneter Fehlercode zurückgegeben.
+|===
+
+==== Haupterfolgsszenario
+
+. Das Mitglied oder der Thekendienst sendet `POST /ausleihen/{ausleihId}/verlaengerung` mit dem Header `X-Role: mitglied` bzw. `X-Role: thekendienst`.
+. Das System prüft, ob die Ausleihe mit der angegebenen `ausleihId` existiert.
+. Das System prüft, ob sich die Ausleihe im Zustand _aktiv_ befindet.
+. Das System prüft, ob die Ausleihe noch nicht verlängert wurde (`verlaengert = false`).
+. Das System prüft, ob keine offene Vormerkung für die Kategorie des Ausleihguts vorliegt.
+. Das System prüft, ob die Ausleihe nicht überfällig ist (Rückgabefrist ≥ heutiges Datum).
+. Das System berechnet die neue Rückgabefrist: `neueRückgabefrist = alteRückgabefrist + Kategorie.Leihdauer`.
+. Das System setzt `verlaengert = true` und speichert die aktualisierte Ausleihe.
+. Das System antwortet mit HTTP 200 und gibt `ausleihId` sowie `neueRueckgabefrist` zurück.
+
+==== Erweiterungen (Ausnahmen und Alternativszenarien)
+
+[cols="1,2,2", options="header"]
+|===
+| ID | Bedingung | Systemreaktion
+
+| *E1 – Bereits verlängert*
+| `verlaengert = true` (BR-LND-06)
+| HTTP 409 mit Fehlercode `ALREADY_EXTENDED`. Die Ausleihe bleibt unverändert.
+
+| *E2 – Offene Vormerkung*
+| Es existiert mindestens eine offene Vormerkung für die Kategorie der Ausleihe (BR-LND-08a)
+| HTTP 409 mit Fehlercode `OPEN_RESERVATION_FOR_CATEGORY`. Die Ausleihe bleibt unverändert.
+
+| *E3 – Überfällig*
+| Die Rückgabefrist liegt vor dem heutigen Datum und die Ausleihe wurde noch nicht zurückgegeben (BR-LND-08b)
+| HTTP 409 mit Fehlercode `LOAN_OVERDUE`. Die Ausleihe bleibt unverändert.
+
+| *E4 – Ausleihe nicht aktiv*
+| Zustand der Ausleihe ist _zurückgegeben_ oder _abgeschlossen_
+| HTTP 409 mit Fehlercode `LOAN_NOT_ACTIVE`. Die Ausleihe bleibt unverändert.
+
+| *E5 – Ausleihe nicht gefunden*
+| Keine Ausleihe mit der angegebenen `ausleihId` vorhanden
+| HTTP 404 mit Fehlercode `LOAN_NOT_FOUND`.
+|===
+
+==== Referenzierte Geschäftsregeln
+
+[cols="1,3", options="header"]
+|===
+| Regel-ID | Beschreibung
+
+| BR-LND-06
+| Eine Ausleihe darf genau einmal verlängert werden. Die Verlängerung beträgt die volle Leihdauer der Kategorie. Das Kennzeichen `verlaengert` verhindert eine zweite Verlängerung.
+
+| BR-LND-07
+| Die Verlängerung kann sowohl vom Mitglied selbst als auch vom Thekendienst ausgelöst werden.
+
+| BR-LND-08
+| Eine Verlängerung ist gesperrt, wenn (a) eine offene Vormerkung für die Kategorie des Ausleihguts vorliegt oder (b) die Ausleihe überfällig ist.
+|===
+
+---
+
+=== System-Use-Case: REST POST /ausleihen/{ausleihId}/verlaengerung
+
+==== Eingabe
+
+[cols="1,1,1,3", options="header"]
+|===
+| Parameter | Typ | Quelle | Beschreibung
+
+| `ausleihId`
+| String
+| Pfadvariable
+| Eindeutige Kennung der Ausleihe (z. B. `a-99`)
+
+| `X-Role`
+| String
+| HTTP-Header
+| Rolle des Aufrufers: `thekendienst` oder `mitglied`. Wird entgegengenommen, aber nicht serverseitig erzwungen.
+
+| Request Body
+| JSON
+| HTTP-Body
+| Leeres JSON-Objekt `{}`. Kein inhaltlicher Payload erforderlich.
+|===
+
+==== Validierung
+
+. `ausleihId` muss in der Datenbank vorhanden sein → sonst HTTP 404.
+. Ausleihe muss im Zustand `aktiv` sein → sonst HTTP 409 `LOAN_NOT_ACTIVE`.
+. `verlaengert` muss `false` sein → sonst HTTP 409 `ALREADY_EXTENDED`.
+. Für die Kategorie der Ausleihe darf keine offene Vormerkung existieren → sonst HTTP 409 `OPEN_RESERVATION_FOR_CATEGORY`.
+. Die Rückgabefrist muss ≥ heutiges Datum sein → sonst HTTP 409 `LOAN_OVERDUE`.
+
+Die Prüfungen werden in der oben angegebenen Reihenfolge ausgeführt. Schlägt eine Prüfung fehl, werden die folgenden nicht mehr ausgeführt.
+
+==== Verarbeitung
+
+. Ausleihe aus der Datenbank laden.
+. Alle Validierungsregeln (siehe oben) sequenziell prüfen.
+. Neue Rückgabefrist berechnen:
++
+----
+neueRückgabefrist = ausleihe.rückgabefrist + kategorie.leihdauer
+----
++
+Die Berechnung basiert auf der bisherigen Rückgabefrist, nicht auf dem heutigen Datum.
+. `ausleihe.rückgabefrist` auf `neueRückgabefrist` setzen.
+. `ausleihe.verlaengert` auf `true` setzen.
+. Ausleihe persistieren.
+
+==== Erfolgsantwort
+
+*HTTP 200 OK*
+
+[source,json]
+----
+{
+  "ausleihId": "a-99",
+  "neueRueckgabefrist": "2026-09-07"
+}
+----
+
+[cols="1,1,3", options="header"]
+|===
+| Feld | Typ | Beschreibung
+
+| `ausleihId`
+| String
+| Kennung der verlängerten Ausleihe
+
+| `neueRueckgabefrist`
+| String (ISO 8601, `YYYY-MM-DD`)
+| Die neue Rückgabefrist nach der Verlängerung
+|===
+
+==== Fehlerantworten
+
+[cols="1,2,3", options="header"]
+|===
+| HTTP-Status | Fehlercode | Ursache
+
+| 404 Not Found
+| `LOAN_NOT_FOUND`
+| Es existiert keine Ausleihe mit der angegebenen `ausleihId`.
+
+| 409 Conflict
+| `ALREADY_EXTENDED`
+| Die Ausleihe wurde bereits einmal verlängert (`verlaengert = true`). BR-LND-06.
+
+| 409 Conflict
+| `OPEN_RESERVATION_FOR_CATEGORY`
+| Für die Kategorie des Ausleihguts liegt mindestens eine offene Vormerkung vor. BR-LND-08a.
+
+| 409 Conflict
+| `LOAN_OVERDUE`
+| Die Rückgabefrist liegt vor dem heutigen Datum und die Ausleihe ist noch aktiv (überfällig). BR-LND-08b.
+
+| 409 Conflict
+| `LOAN_NOT_ACTIVE`
+| Die Ausleihe befindet sich nicht im Zustand _aktiv_ (bereits _zurückgegeben_ oder _abgeschlossen_).
+|===
+
+---
+
+=== Aktivitätsdiagramm
+
+[plantuml, uc-lnd-02-activity, svg]
+----
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam ActivityBackgroundColor #F9F9F9
+skinparam ActivityBorderColor #555555
+skinparam ArrowColor #333333
+skinparam ActivityDiamondBackgroundColor #FFF5CC
+skinparam ActivityDiamondBorderColor #999900
+
+title UC-LND-02: Ausleihe verlängern
+
+start
+
+:Akteur sendet\nPOST /ausleihen/{ausleihId}/verlaengerung;
+
+:Ausleihe anhand ausleihId laden;
+
+if (Ausleihe gefunden?) then (nein)
+  :HTTP 404\nLOAN_NOT_FOUND;
+  stop
+else (ja)
+endif
+
+if (Zustand == aktiv?) then (nein)
+  :HTTP 409\nLOAN_NOT_ACTIVE;
+  stop
+else (ja)
+endif
+
+if (verlaengert == false?) then (nein)
+  :HTTP 409\nALREADY_EXTENDED;
+  stop
+else (ja)
+endif
+
+if (Offene Vormerkung\nfür Kategorie?) then (ja)
+  :HTTP 409\nOPEN_RESERVATION_FOR_CATEGORY;
+  stop
+else (nein)
+endif
+
+if (Rückgabefrist >= heute?) then (nein)
+  :HTTP 409\nLOAN_OVERDUE;
+  stop
+else (ja)
+endif
+
+:Neue Rückgabefrist berechnen:\nneueRückgabefrist =\nalteRückgabefrist + Kategorie.Leihdauer;
+
+:ausleihe.rückgabefrist = neueRückgabefrist\nausleihe.verlaengert = true;
+
+:Ausleihe persistieren;
+
+:HTTP 200 OK\n{ ausleihId, neueRueckgabefrist };
+
+stop
+@enduml
+----
+
+---
+
+=== Akzeptanzkriterien
+
+[source,gherkin]
+----
+# language: de
+Funktionalität: Ausleihe verlängern (UC-LND-02)
+
+  Grundlage:
+    Gegeben sei eine Kategorie "Bohrmaschine" mit einer Leihdauer von 14 Tagen
+    Und ein Mitglied mit der ID "m-01"
+
+  Szenario: Erfolgreiche Verlängerung durch ein Mitglied
+    Gegeben sei eine aktive Ausleihe "a-99" für Mitglied "m-01" der Kategorie "Bohrmaschine"
+    Und die Rückgabefrist der Ausleihe "a-99" ist "2026-08-24"
+    Und die Ausleihe "a-99" wurde noch nicht verlängert
+    Und es existiert keine Vormerkung für die Kategorie "Bohrmaschine"
+    Wenn das Mitglied "m-01" POST /ausleihen/a-99/verlaengerung mit X-Role: mitglied sendet
+    Dann antwortet das System mit HTTP 200
+    Und die Antwort enthält "ausleihId": "a-99"
+    Und die Antwort enthält "neueRueckgabefrist": "2026-09-07"
+    Und die Ausleihe "a-99" hat das Kennzeichen verlaengert = true
+
+  Szenario: Erfolgreiche Verlängerung durch den Thekendienst
+    Gegeben sei eine aktive Ausleihe "a-55" für Mitglied "m-02" der Kategorie "Bohrmaschine"
+    Und die Rückgabefrist der Ausleihe "a-55" ist "2026-08-10"
+    Und die Ausleihe "a-55" wurde noch nicht verlängert
+    Und es existiert keine Vormerkung für die Kategorie "Bohrmaschine"
+    Wenn der Thekendienst POST /ausleihen/a-55/verlaengerung mit X-Role: thekendienst sendet
+    Dann antwortet das System mit HTTP 200
+    Und die Antwort enthält "neueRueckgabefrist": "2026-08-24"
+
+  Szenario: Verlängerung abgelehnt – Ausleihe bereits verlängert (BR-LND-06)
+    Gegeben sei eine aktive Ausleihe "a-77" mit verlaengert = true
+    Wenn das Mitglied POST /ausleihen/a-77/verlaengerung sendet
+    Dann antwortet das System mit HTTP 409
+    Und der Fehlercode lautet "ALREADY_EXTENDED"
+    Und die Rückgabefrist der Ausleihe "a-77" bleibt unverändert
+
+  Szenario: Verlängerung abgelehnt – offene Vormerkung vorhanden (BR-LND-08a)
+    Gegeben sei eine aktive Ausleihe "a-88" der Kategorie "Bohrmaschine"
+    Und die Ausleihe "a-88" wurde noch nicht verlängert
+    Und es existiert eine offene Vormerkung für die Kategorie "Bohrmaschine"
+    Wenn das Mitglied POST /ausleihen/a-88/verlaengerung sendet
+    Dann antwortet das System mit HTTP 409
+    Und der Fehlercode lautet "OPEN_RESERVATION_FOR_CATEGORY"
+
+  Szenario: Verlängerung abgelehnt – Ausleihe überfällig (BR-LND-08b)
+    Gegeben sei eine aktive Ausleihe "a-11" mit Rückgabefrist "2024-01-01"
+    Und das heutige Datum liegt nach "2024-01-01"
+    Und die Ausleihe "a-11" wurde noch nicht verlängert
+    Und es existiert keine Vormerkung für die zugehörige Kategorie
+    Wenn das Mitglied POST /ausleihen/a-11/verlaengerung sendet
+    Dann antwortet das System mit HTTP 409
+    Und der Fehlercode lautet "LOAN_OVERDUE"
+
+  Szenario: Verlängerung abgelehnt – Ausleihe nicht gefunden
+    Wenn ein Akteur POST /ausleihen/a-00/verlaengerung sendet
+    Und keine Ausleihe mit der ID "a-00" existiert
+    Dann antwortet das System mit HTTP 404
+    Und der Fehlercode lautet "LOAN_NOT_FOUND"
+
+  Szenario: Verlängerung abgelehnt – Ausleihe bereits zurückgegeben
+    Gegeben sei eine Ausleihe "a-22" im Zustand "zurückgegeben"
+    Wenn das Mitglied POST /ausleihen/a-22/verlaengerung sendet
+    Dann antwortet das System mit HTTP 409
+    Und der Fehlercode lautet "LOAN_NOT_ACTIVE"
+----
+
+---
+
+=== EARS-Anforderungen
+
+[cols="1,1,4", options="header"]
+|===
+| Anforderungs-ID | EARS-Typ | Anforderungstext
+
+| EARS-LND-02-01
+| When
+| *Wenn* ein Mitglied oder der Thekendienst `POST /ausleihen/{ausleihId}/verlaengerung` aufruft und alle Vorbedingungen erfüllt sind, *soll* das System die Rückgabefrist der Ausleihe um die Leihdauer der zugehörigen Kategorie verlängern und HTTP 200 mit der neuen Rückgabefrist zurückgeben.
+
+| EARS-LND-02-02
+| When
+| *Wenn* eine Verlängerungsanfrage für eine Ausleihe eingeht, für die `verlaengert = true` gilt, *soll* das System die Anfrage mit HTTP 409 und dem Fehlercode `ALREADY_EXTENDED` ablehnen und die Ausleihe unverändert lassen. (BR-LND-06)
+
+| EARS-LND-02-03
+| When
+| *Wenn* eine Verlängerungsanfrage für eine Ausleihe eingeht und für die Kategorie des Ausleihguts mindestens eine offene Vormerkung existiert, *soll* das System die Anfrage mit HTTP 409 und dem Fehlercode `OPEN_RESERVATION_FOR_CATEGORY` ablehnen. (BR-LND-08a)
+
+| EARS-LND-02-04
+| While
+| *Solange* die Rückgabefrist einer Ausleihe vor dem heutigen Datum liegt und die Ausleihe sich im Zustand _aktiv_ befindet (überfällig), *soll* das System jede Verlängerungsanfrage für diese Ausleihe mit HTTP 409 und dem Fehlercode `LOAN_OVERDUE` ablehnen. (BR-LND-08b)
+
+| EARS-LND-02-05
+| If
+| *Wenn* eine Verlängerungsanfrage für eine nicht vorhandene `ausleihId` eingeht, *soll* das System mit HTTP 404 und dem Fehlercode `LOAN_NOT_FOUND` antworten.
+
+| EARS-LND-02-06
+| When
+| *Wenn* das System eine Verlängerung erfolgreich durchführt, *soll* die neue Rückgabefrist als Summe aus der bisherigen Rückgabefrist und der Leihdauer der Kategorie berechnet werden – nicht als Summe aus dem heutigen Datum und der Leihdauer. (BR-LND-06)
+|===

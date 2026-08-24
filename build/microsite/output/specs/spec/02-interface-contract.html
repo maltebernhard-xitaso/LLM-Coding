@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="de">
+<head>
+    
+    <!-- sourceuri: specs/spec/02-interface-contract.html -->
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+    <meta content="jbake" name="generator">
+    <meta content="INDEX, FOLLOW" name="ROBOTS">
+
+    <title>Schnittstellenvertrag: Systemweite API-Konventionen</title>
+    <meta content="docToolchain" property="og:title">
+    <meta content="build your dev docs the easy way..." property="og:description">
+    <meta content="website" property="og:type">
+    <meta content="docToolchain" property="og:site_name">
+    <meta content="docToolchain" itemprop="name">
+    <meta content="build your dev docs the easy way..." itemprop="description">
+    <meta content="summary" name="twitter:card">
+    <meta content="docToolchain" name="twitter:title">
+    <meta content="build your dev docs the easy way..." name="twitter:description">
+
+    <link as="style"
+        href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        rel="preload">
+    <link href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        integrity=""
+        rel="stylesheet">
+    <link href="../../css/asciidoctor.css" rel="stylesheet">
+    <link href="../../css/prettify.css" rel="stylesheet">
+    <link href="../../css/theme-v4.css" rel="stylesheet">
+
+    <!-- favicon generated with https://www.favicon-generator.org/ -->
+    <link rel="shortcut icon" href="../../favicon.ico">
+    <link rel="apple-touch-icon" sizes="57x57" href="../../apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="../../apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="../../apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="../../apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="../../apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="../../apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="../../apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="../../apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="../../ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <script src="../../js/jquery-3.5.1.min.js"></script>
+    <style>
+    div.bg-light {
+        background-color: rgba(127, 180, 224, 0.3) !important;
+    }
+
+    /* for blog posts */
+    span.blogtag {
+        border-radius: 10px;
+        background-color: #30638E;
+        color: white;
+        padding: 5px 10px;
+    }
+
+    span.blogblogtag a {
+        color: white;
+        padding: 0
+    }
+
+    span.blogtag span {
+        margin-left: 10px;
+        border-radius: 10px;
+        background-color: white;
+        color: #30638E;
+    }
+
+    div.td-toc {
+        height: calc(100vh - 5rem) !important;
+    }
+
+    div#toctitle {
+        display: none
+    }
+
+    #td-section-nav {
+        max-height: calc(100vh - 4rem);
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    .td-page-meta {
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    #td-section-nav ul.td-sidebar-nav__section {
+        padding-left: 0;
+    }
+
+    span.navbar-logo {
+        padding-right: 1.5em;
+    }
+
+    .match {
+        font-size: smaller;
+    }
+
+    .admonitionblock td.icon .fa:before {
+        font-size: xxx-large;
+    }
+    </style>
+
+    <style>
+    div.openblock.primary div.content, div.openblock.secondary div.content {
+        border: 1px solid #7a2518;
+        padding: 5px;
+    }
+
+    div.openblock.primary div.content div.content, div.openblock.secondary div.content div.content {
+        border: 0 solid #7a2518;
+        padding: 0;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .switch {
+        border-width: 1px 1px 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+        display: inline-block;
+    }
+
+    .switch--item {
+        padding: 2px 10px;
+        background-color: #ffffff;
+        color: #7a2518;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .switch--item:not(:first-child) {
+        border-width: 0 0 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+    }
+
+    .switch--item.selected {
+        background-color: #7a2519;
+        color: #ffffff;
+    }
+    </style>
+
+    <!-- copy-n-paste.js -->
+    <style>
+        div.listingblock {
+            position: relative;
+        }
+        div.listingblock > span.icon {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            visibility: hidden;
+            z-index: 2;
+            cursor: pointer;
+        }
+        div.listingblock:hover > span.icon {
+            visibility: visible;
+        }
+        div.listingblock div.content pre {
+            margin: 0;
+        }
+    </style>
+    <style>
+        .td-sidebar-nav__section {
+            padding-left: 9px;
+        }
+        details {
+            margin-left: 10px;
+        }
+        summary {
+            cursor: pointer;
+            padding-left: 10px; /* Erhöhter linker Padding für den Pfeil */
+            list-style: none;
+            position: relative; /* Für absolute Positionierung des Pfeils */
+        }
+        summary::before {
+            content: '>';
+            position: absolute;
+            left: 10px; /* Position des Pfeils */
+            top: 50%;
+            transform: translateY(-50%) translateX(-120%);
+            transition: transform 0.3s;
+        }
+        details[open] > summary::before {
+            transform: translateY(-50%) translateX(-120%) rotate(90deg);
+        }
+    </style>
+
+    <!-- docToolchain v4 theme overlay — self-hosted fonts (no Google CDN) -->
+    <link href="../../css/fonts.css" rel="stylesheet">
+    <link href="../../css/doctoolchain-v4.css" rel="stylesheet">
+
+    <!-- brand customization from docToolchainConfig.groovy (microsite.color* / microsite.font*) -->
+    <!-- dtc:theme-config:start -->
+    
+    
+    <!-- dtc:theme-config:end -->
+    <script>
+        // apply persisted colour scheme before first paint (no flash)
+        (function () {
+            try {
+                var t = localStorage.getItem('dtc-theme');
+                if (!t) {
+                    t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+</head>
+
+<body onload="prettyPrint()" class="td-section">
+<header>
+	
+<nav class="js-navbar-scroll navbar navbar-expand navbar-dark flex-column flex-md-row td-navbar">
+    <a class="navbar-brand" href="../../index.html">
+        <span class="navbar-logo"><img src="../../images/doctoolchain-logo-blue.png" alt="Leihgut" width="32px" /></span><span
+            class="font-weight-bold">Leihgut</span>
+    </a>
+    <div class="td-navbar-nav-scroll ml-md-auto" id="main_navbar">
+        <ul class="navbar-nav mt-2 mt-lg-0">
+    <li class="nav-item mr-4 mb-2 mb-lg-0"><!--img src="../../images/status.png" alt="status" width="16" height="16" onerror="this.style.display='none'"--></li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/prd.html"><span>Leihgut</span></a>
+            </li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/spec/00-business-rules.html"><span>specs</span></a>
+            </li>
+
+        </ul>
+    </div>
+    <div class="navbar-nav d-none d-lg-block" >
+    
+        <form action="../../search.html">
+        <input aria-label="Search this site…" autocomplete="off" class="form-control td-search-input"
+               placeholder=" Search this site…" type="search" name="q">
+        </form>
+    
+    </div>
+    <button type="button" class="dtc-theme-toggle" aria-label="Toggle colour scheme" onclick="dtcToggleTheme()">🌙</button>
+</nav>
+
+</header>
+<div class="container-fluid td-outer">
+	<div class="td-main">
+		<div class="row flex-xl-nowrap">
+			<div class="col-12 col-md-3 col-xl-2 td-sidebar d-print-none">
+				<div class="td-sidebar__inner" id="td-sidebar-menu" >
+					
+     
+        <form class="td-sidebar__search d-flex align-items-center d-lg-none" action="../../search.html">
+
+            <input aria-label="Search this site…" name="q" autocomplete="off" class="form-control td-search-input"
+                   placeholder=" Search this site…" type="search">
+
+
+            <button aria-controls="td-docs-nav" aria-expanded="false"
+                    aria-label="Toggle section navigation" class="btn btn-link td-sidebar__toggle d-md-none p-0 ml-3 fas fa-bars" data-target="#td-section-nav"
+                    data-toggle="collapse" type="button">
+            </button>
+        </form>
+    
+
+
+        <nav aria-label="Submenu" class="collapse td-sidebar-nav" id="td-section-nav" >
+
+            <ul class="td-sidebar-nav__section">
+                <li class="td-sidebar-nav__section-title">
+                    <span class="align-left pl-0 pr-2 pt-2 active td-sidebar-link td-sidebar-link__section">specs</span>
+                </li>
+                <li>
+                  <ul>
+                      <li class="collapse show" id="docs">
+                          
+                        <ul class="td-sidebar-nav__section ul-0">
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/00-business-rules.html" title="Business Rules"><span class="arc42-num">01</span> Business Rules</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/01-entity-model.html" title="Entity Model und Zustandsmaschinen"><span class="arc42-num">02</span> Entity Model und Zustandsmaschinen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section active"
+                                   href="../../specs/spec/02-interface-contract.html" title="Schnittstellenvertrag: Systemweite API-Konventionen"><span class="arc42-num">03</span> Schnittstellenvertrag: Systemweite API-Konventionen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/03-validation-rules.html" title="Validierungsregeln (Querschnitt)"><span class="arc42-num">04</span> Validierungsregeln (Querschnitt)</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/04-audit-log.html" title="Audit-Log"><span class="arc42-num">05</span> Audit-Log</a>
+                                
+                            </li>
+                        </ul>
+                      </li>
+                  </ul>
+                <li>
+        </nav>
+
+				</div>
+			</div>
+			<div class="d-none d-xl-block col-xl-2 td-toc d-print-none">
+				<div class="td-page-meta ml-2 pb-1 pt-2 mb-0">
+					
+
+
+        
+
+        <hr />
+
+        <div id="toc" class="toc">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_schnittstellenvertrag_systemweite_api_konventionen">Schnittstellenvertrag: Systemweite API-Konventionen</a>
+<ul class="sectlevel2">
+<li><a href="#_zweck_dieses_dokuments">.1. Zweck dieses Dokuments</a></li>
+<li><a href="#_rest_konventionen">.2. REST-Konventionen</a>
+<ul class="sectlevel3">
+<li><a href="#_medientyp_und_zeichenkodierung">.2.1. Medientyp und Zeichenkodierung</a></li>
+<li><a href="#_rollenkennzeichnung">.2.2. Rollenkennzeichnung</a></li>
+<li><a href="#_versionierung">.2.3. Versionierung</a></li>
+<li><a href="#_paginierung">.2.4. Paginierung</a></li>
+</ul>
+</li>
+<li><a href="#_fehlerantwortformat">.3. Fehlerantwortformat</a>
+<ul class="sectlevel3">
+<li><a href="#_standardformat">.3.1. Standardformat</a></li>
+<li><a href="#_http_statuscodes">.3.2. HTTP-Statuscodes</a></li>
+</ul>
+</li>
+<li><a href="#_fehlercodes">.4. Fehlercodes</a>
+<ul class="sectlevel3">
+<li><a href="#_400_bad_request">.4.1. 400 Bad Request</a></li>
+<li><a href="#_404_not_found">.4.2. 404 Not Found</a></li>
+<li><a href="#_409_conflict">.4.3. 409 Conflict</a></li>
+</ul>
+</li>
+<li><a href="#_datum_und_zeitformat">.5. Datum- und Zeitformat</a></li>
+<li><a href="#_geldbeträge">.6. Geldbeträge</a>
+<ul class="sectlevel3">
+<li><a href="#_genauigkeit_und_währung">.6.1. Genauigkeit und Währung</a></li>
+<li><a href="#_kautionsformel">.6.2. Kautionsformel</a></li>
+</ul>
+</li>
+<li><a href="#_cli_konventionen">.7. CLI-Konventionen</a>
+<ul class="sectlevel3">
+<li><a href="#_rollenkennzeichnung_2">.7.1. Rollenkennzeichnung</a></li>
+<li><a href="#_ausgabe">.7.2. Ausgabe</a></li>
+<li><a href="#_exit_codes">.7.3. Exit-Codes</a></li>
+</ul>
+</li>
+<li><a href="#_id_format">.8. ID-Format</a>
+<ul class="sectlevel3">
+<li><a href="#_generierte_ids_server_seitig">.8.1. Generierte IDs (server-seitig)</a></li>
+<li><a href="#_mitgliedid_client_seitig">.8.2. MitgliedId (client-seitig)</a></li>
+<li><a href="#_darstellung_in_antworten">.8.3. Darstellung in Antworten</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+
+
+
+
+
+				</div>
+			</div>
+			<main class="col-12 col-md-9 col-xl-8 pl-md-5" role="main">
+				    <nav aria-label="breadcrumb" class="d-none d-md-block d-print-none">
+        <ol class="breadcrumb spb-1">
+            <!--li aria-current="page" class="breadcrumb-item active">
+                <a href="https://example.docsy.dev/docs/">Documentation</a>
+            </li-->
+
+        </ol>
+    </nav>
+
+
+    <div class="td-content">
+        <p>
+            
+<div class="sect1">
+<h2 id="_schnittstellenvertrag_systemweite_api_konventionen">Schnittstellenvertrag: Systemweite API-Konventionen</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_zweck_dieses_dokuments">.1. Zweck dieses Dokuments</h3>
+<div class="paragraph">
+<p>Dieser Schnittstellenvertrag legt alle systemweiten Konventionen für die REST-API und die CLI <code>leihgut-cli</code> verbindlich fest.
+Alle Anwendungsfälle (UC-Dokumente) verweisen auf dieses Dokument als einzige Quelle der Wahrheit.
+Abweichende Fehlerantwortformate in einzelnen UC-Dateien sind ungültig — hier definierte Formate haben Vorrang.</p>
+</div>
+<div class="paragraph">
+<p>Das System stellt zwei technische Schnittstellen bereit:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>REST-API</strong> — für die Rollen Thekendienst und Mitglied</p>
+</li>
+<li>
+<p><strong>CLI <code>leihgut-cli</code></strong> — für die Rollen Wart und Katalogverwaltung</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_rest_konventionen">.2. REST-Konventionen</h3>
+<div class="sect3">
+<h4 id="_medientyp_und_zeichenkodierung">.2.1. Medientyp und Zeichenkodierung</h4>
+<div class="paragraph">
+<p>Alle Anfragen und Antworten verwenden JSON mit UTF-8-Kodierung.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">HTTP-Header</th>
+<th class="tableblock halign-left valign-top">Wert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Content-Type</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>application/json; charset=UTF-8</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Accept</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>application/json</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_rollenkennzeichnung">.2.2. Rollenkennzeichnung</h4>
+<div class="paragraph">
+<p>Die Rolle wird über den HTTP-Request-Header <code>X-Role</code> übermittelt.
+Der Wert wird vom System entgegengenommen, aber <strong>nicht durchgesetzt</strong> (keine Zugriffskontrolle in Release 1).</p>
+</div>
+<div class="paragraph">
+<p>Gültige Werte: <code>thekendienst</code>, <code>mitglied</code>, <code>wart</code>, <code>katalog</code></p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_versionierung">.2.3. Versionierung</h4>
+<div class="paragraph">
+<p>In Release 1 ist keine Pfad-Versionierung vorgesehen.
+Ein Pfadpräfix <code>/api/v1/</code> wird <strong>nicht</strong> verwendet.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_paginierung">.2.4. Paginierung</h4>
+<div class="paragraph">
+<p>In Release 1 ist keine Paginierung erforderlich (maximal ~400 Gegenstände, ~800 Mitglieder).
+Alle Listenendpunkte liefern vollständige Ergebnisse zurück.
+Listenанtworten enthalten stets ein Feld <code>total</code> mit der Gesamtanzahl der Einträge.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_fehlerantwortformat">.3. Fehlerantwortformat</h3>
+<div class="sect3">
+<h4 id="_standardformat">.3.1. Standardformat</h4>
+<div class="paragraph">
+<p>Alle REST-Fehlerantworten verwenden ausnahmslos folgendes JSON-Format:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "fehlercode": "ITEM_NOT_FOUND",
+  "nachricht": "Gegenstand g-001 nicht gefunden."
+}</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Feld</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fehlercode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maschinenlesbarer Bezeichner aus dem Fehlercodeкatalog (Abschnitt <a href="#_fehlercodes">Fehlercodes</a>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nachricht</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Deutschsprachige Fehlermeldung für den Anwender; enthält ggf. betroffene IDs</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_http_statuscodes">.3.2. HTTP-Statuscodes</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">HTTP-Status</th>
+<th class="tableblock halign-left valign-top">Bedeutung</th>
+<th class="tableblock halign-left valign-top">Auslöser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>200 OK</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Erfolg</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Anfrage erfolgreich verarbeitet</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>201 Created</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Erstellt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ressource erfolgreich angelegt</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>400 Bad Request</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validierungsfehler</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pflichtfeld fehlt, Feldwert ungültig, unbekannte Rolle</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>404 Not Found</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Entität nicht gefunden</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Angefordertes Objekt existiert nicht</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>409 Conflict</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Geschäftsregelverstoß</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand nicht verfügbar, Mitglied gesperrt u. ä.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>500 Internal Server Error</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unerwarteter Fehler</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Technischer Fehler ohne fachliche Ursache</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_fehlercodes">.4. Fehlercodes</h3>
+<div class="paragraph">
+<p>Nachfolgend der vollständige Fehlercodeкatalog, gruppiert nach HTTP-Statuscodes.</p>
+</div>
+<div class="sect3">
+<h4 id="_400_bad_request">.4.1. 400 Bad Request</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Fehlercode</th>
+<th class="tableblock halign-left valign-top">Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PFLICHTFELD_FEHLT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ein für die Operation erforderliches Feld fehlt im Request-Body oder in den Query-Parametern.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UNGUELTIGE_EINGABE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ein Feldwert hat den falschen Typ, liegt außerhalb des erlaubten Wertebereichs oder verletzt ein Formatkonstraint.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UNBEKANNTE_ROLLE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Wert des <code>X-Role</code>-Headers ist keiner bekannten Rolle zugeordnet.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_404_not_found">.4.2. 404 Not Found</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Fehlercode</th>
+<th class="tableblock halign-left valign-top">Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GEGENSTAND_NICHT_GEFUNDEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der angegebene Gegenstand existiert nicht im System.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KATEGORIE_NICHT_GEFUNDEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die angegebene Kategorie existiert nicht im System.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AUSLEIHE_NICHT_GEFUNDEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die angegebene Ausleihe existiert nicht im System.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>VORMERKUNG_NICHT_GEFUNDEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die angegebene Vormerkung existiert nicht im System.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EINWEISUNG_NICHT_GEFUNDEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die angegebene Einweisungsdokumentation existiert nicht im System.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_409_conflict">.4.3. 409 Conflict</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Fehlercode</th>
+<th class="tableblock halign-left valign-top">Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GEGENSTAND_NICHT_VERFUEGBAR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Gegenstand befindet sich nicht im Zustand <code>verfügbar</code> oder ist nicht für dieses Mitglied vorgemerkt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GEGENSTAND_FUER_ANDERES_MITGLIED_RESERVIERT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Gegenstand ist für ein anderes Mitglied vorgemerkt und kann nicht ausgeliehen werden.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GEGENSTAND_WARTUNGSFAELLIG</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Gegenstand befindet sich im Zustand <code>wartungsfällig</code> und kann nicht ausgeliehen werden.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GEGENSTAND_AUSGEMUSTERT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Gegenstand wurde ausgemustert und steht nicht mehr zur Verfügung.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MITGLIED_GESPERRT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das Mitglied ist gesperrt und darf keine Gegenstände ausleihen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AUSLEIHLIMIT_ERREICHT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das Mitglied hat bereits 3 aktive Ausleihen; weitere Ausleihen sind nicht möglich.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EINWEISUNG_FEHLT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Für den Gegenstand dieser Kategorie ist eine Einweisung erforderlich, die für das Mitglied nicht dokumentiert ist.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BEREITS_VERLAENGERT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die Ausleihe wurde bereits einmal verlängert; eine weitere Verlängerung ist nicht möglich.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>OFFENE_VORMERKUNG</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Es besteht mindestens eine offene Vormerkung für diesen Gegenstand; eine Verlängerung ist daher nicht möglich.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AUSLEIHE_UEBERFAELLIG</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die Ausleihe ist überfällig; die angeforderte Operation ist in diesem Zustand nicht erlaubt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AUSLEIHE_NICHT_AKTIV</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die Ausleihe befindet sich nicht im Zustand <code>aktiv</code>; die Operation setzt diesen Zustand voraus.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AUSLEIHE_NICHT_ZURUECKGEGEBEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die Ausleihe befindet sich nicht im Zustand <code>zurückgegeben</code>; die Operation setzt diesen Zustand voraus.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ABZUG_UEBERSCHREITET_KAUTION</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der angegebene Schadensabzug übersteigt die hinterlegte Kaution des Gegenstands.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GEGENSTAND_KEINE_AKTIVE_AUSLEIHE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Gegenstand kann nicht als verloren gemeldet werden, da keine aktive Ausleihe vorliegt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INVENTARNUMMER_BEREITS_VERGEBEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die angegebene Inventarnummer ist bereits einem anderen Gegenstand zugeordnet.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KATEGORIENAME_BEREITS_VERGEBEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der angegebene Kategoriename ist bereits vergeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WARTUNGSINTERVALL_NICHT_ERREICHT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Gegenstand befindet sich nicht im Zustand <code>wartungsfällig</code>; eine Wartungsquittierung ist nicht möglich.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_datum_und_zeitformat">.5. Datum- und Zeitformat</h3>
+<div class="paragraph">
+<p>Alle Datums- und Zeitangaben folgen ISO 8601.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Art</th>
+<th class="tableblock halign-left valign-top">Format</th>
+<th class="tableblock halign-left valign-top">Beispiel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Datum (ohne Uhrzeit)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>YYYY-MM-DD</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>2026-08-24</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Zeitstempel</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>YYYY-MM-DDTHH:MM:SSZ</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>2026-08-24T10:15:00Z</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="ulist">
+<ul>
+<li>
+<p>Alle Zeitstempel werden in <strong>UTC</strong> gespeichert und übertragen.</p>
+</li>
+<li>
+<p>Datumsfelder ohne Uhrzeit repräsentieren den Tag in der Ortszeit des Verleihers (Europa/Berlin); die Umrechnung erfolgt serverseitig.</p>
+</li>
+<li>
+<p>Clients senden und empfangen ausschließlich die oben definierten Formate; andere Darstellungen sind unzulässig.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_geldbeträge">.6. Geldbeträge</h3>
+<div class="sect3">
+<h4 id="_genauigkeit_und_währung">.6.1. Genauigkeit und Währung</h4>
+<div class="paragraph">
+<p>Alle Geldbeträge werden in Euro angegeben, mit genau zwei Dezimalstellen.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{ "kaution": "28.00" }</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Beträge werden als Dezimalzahl (nicht als Integer-Cent-Wert) übertragen.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_kautionsformel">.6.2. Kautionsformel</h4>
+<div class="paragraph">
+<p>Die Kaution eines Gegenstands ergibt sich aus dem Wiederbeschaffungswert (WBW) gemäß folgender Formel:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code>kaution = max(5, min(100, round(wbw × 0.20)))</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Rundungsregel:</strong> kaufmännisch (½ rundet auf)</p>
+</li>
+<li>
+<p><strong>Untergrenze:</strong> 5,00 EUR</p>
+</li>
+<li>
+<p><strong>Obergrenze:</strong> 100,00 EUR</p>
+</li>
+</ul>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Beispiele</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">WBW</th>
+<th class="tableblock halign-left valign-top">Kaution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">25,00 EUR</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5,00 EUR (Untergrenze greift)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">140,00 EUR</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">28,00 EUR</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">600,00 EUR</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">100,00 EUR (Obergrenze greift)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_cli_konventionen">.7. CLI-Konventionen</h3>
+<div class="sect3">
+<h4 id="_rollenkennzeichnung_2">.7.1. Rollenkennzeichnung</h4>
+<div class="paragraph">
+<p>Die Rolle wird über das Flag <code>--role</code> übergeben.
+Der Wert wird entgegengenommen, aber <strong>nicht durchgesetzt</strong> (keine Zugriffskontrolle in Release 1).</p>
+</div>
+<div class="paragraph">
+<p>Gültige Werte: <code>thekendienst</code>, <code>mitglied</code>, <code>wart</code>, <code>katalog</code></p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_ausgabe">.7.2. Ausgabe</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Kanal</th>
+<th class="tableblock halign-left valign-top">Inhalt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stdout</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Deutschsprachige Erfolgsmeldung; enthält stets die betroffene ID zur späteren Referenz.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stderr</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Deutschsprachige Fehlermeldung; immer begleitet von einem Exit-Code ≠ 0.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_exit_codes">.7.3. Exit-Codes</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Exit-Code</th>
+<th class="tableblock halign-left valign-top">Kategorie</th>
+<th class="tableblock halign-left valign-top">Entsprechung REST</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Erfolg</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">— (kein Fehler)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Geschäftsregelverstoß</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 409 Conflict</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>2</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Validierungsfehler</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 400 Bad Request</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>3</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Entität nicht gefunden</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 404 Not Found</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>4</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unerwarteter Fehler</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 500 Internal Server Error</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Die Fehlercodes aus Abschnitt <a href="#_fehlercodes">Fehlercodes</a> gelten semantisch auch für die CLI; sie werden als Teil der Fehlermeldung auf <code>stderr</code> ausgegeben.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_id_format">.8. ID-Format</h3>
+<div class="sect3">
+<h4 id="_generierte_ids_server_seitig">.8.1. Generierte IDs (server-seitig)</h4>
+<div class="paragraph">
+<p>Alle vom System erzeugten IDs sind opake Zeichenketten.
+Clients dürfen kein bestimmtes Format voraussetzen.
+IDs sind stabil und ändern sich nach der Erstellung nicht.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_mitgliedid_client_seitig">.8.2. MitgliedId (client-seitig)</h4>
+<div class="paragraph">
+<p>Die <code>MitgliedId</code> ist eine opake Zeichenkette, die vom Client bereitgestellt wird.
+Das System prüft die <code>MitgliedId</code> <strong>nicht</strong> gegen ein externes Mitgliederverzeichnis — sie wird blind vertraut.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_darstellung_in_antworten">.8.3. Darstellung in Antworten</h4>
+<div class="paragraph">
+<p>Jede erfolgreiche Erstellungsantwort (HTTP 201 / CLI Exit 0) enthält die zugewiesene ID, damit Clients darauf Folgeoperationen aufbauen können.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+        </p>
+
+        <style>
+.feedback--answer {
+    display: inline-block;
+}
+
+.feedback--answer-no {
+    margin-left: 1em;
+}
+
+.feedback--response {
+    display: none;
+    margin-top: 1em;
+}
+
+.feedback--response__visible {
+    display: block;
+}
+</style>
+
+<div class="d-print-none">
+    <h2 class="feedback--title">Feedback</h2>
+    <p class="feedback--question">Was this page helpful?</p>
+    <button class="feedback--answer feedback--answer-yes">Yes</button>
+    <button class="feedback--answer feedback--answer-no">No</button>
+    <p class="feedback--response feedback--response-yes">
+        Glad to hear it! Please <a href="?title=Docs%3A+Feedback+for+%27Schnittstellenvertrag%3A+Systemweite+API-Konventionen%27%20%F0%9F%91%8D&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/02-interface-contract.adoc">tell us
+    how we can improve</a>.
+    </p>
+    <p class="feedback--response feedback--response-no">
+        Sorry to hear that. Please <a href="?title=Docs%3A+Feedback+for+%27Schnittstellenvertrag%3A+Systemweite+API-Konventionen%27%20%F0%9F%91%8E&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/02-interface-contract.adoc">tell
+    us how we can improve</a>.
+    </p>
+</div>
+<script>
+    const yesButton = document.querySelector('.feedback--answer-yes');
+    const noButton = document.querySelector('.feedback--answer-no');
+    const yesResponse = document.querySelector('.feedback--response-yes');
+    const noResponse = document.querySelector('.feedback--response-no');
+    const disableButtons = () => {
+        yesButton.disabled = true;
+        noButton.disabled = true;
+    };
+    const sendFeedback = (value) => {
+        if (typeof ga !== 'function') return;
+        const args = {
+            command: 'send',
+            hitType: 'event',
+            category: 'Helpful',
+            action: 'click',
+            label: window.location.pathname,
+            value: value
+        };
+        ga(args.command, args.hitType, args.category, args.action, args.label, args.value);
+    };
+    yesButton.addEventListener('click', () => {
+        yesResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(1);
+    });
+    noButton.addEventListener('click', () => {
+        noResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(0);
+    });
+</script>
+
+
+        <br>
+
+        <!--div class="text-muted mt-5 pt-3 border-top">Last modified July 3, 2019: <a
+                href="https://github.com/google/docsy-example/commit/d6aa89c8b24089d7e6741030864eff209465e896">Added
+            links to user guide repo (d6aa89c)</a>
+        </div-->
+    </div>
+
+
+			</main>
+
+		</div>
+	</div>
+
+
+	
+    <footer class="bg-dark py-5 row d-print-none">
+        <div class="container-fluid mx-sm-5">
+            <div class="row">
+                <div class="col-6 col-sm-4 text-xs-center order-sm-2">
+
+
+                    <ul class="list-inline mb-0">
+                        
+                        
+                        
+                    </ul>
+
+
+                </div>
+                <div class="col-6 col-sm-4 text-right text-xs-center order-sm-3">
+
+
+                    <ul class="list-inline mb-0">
+
+                        
+
+                        
+
+
+                    </ul>
+
+
+                </div>
+                <div class="col-12 col-sm-4 text-center py-2 order-sm-2">
+
+                        <small class="text-white">built with <a href="https://doctoolchain.org">docToolchain</a></small>
+
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../../js/popper.min.js"></script>
+    <script src="../../js/bootstrap.min.js"></script>
+
+
+    <script src="../../js/main.min.b5fc1b29d2465835844254bd4d804738eaf24c0cec53009b4c6899989be55a47.js"></script>
+    <script src="../../js/blocks.js" ></script>
+    <script src="../../js/prettify.js"></script>
+    <script src="../../js/copy-n-paste.js"></script>
+    <script src="../../js/submenucollapse.js"></script>
+
+    <!-- docToolchain v4 — colour-scheme toggle -->
+    <script>
+        function dtcToggleTheme() {
+            var root = document.documentElement;
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('dtc-theme', next); } catch (e) {}
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = next === 'dark' ? '☀️' : '🌙';
+            });
+        }
+        // sync icon with the theme applied in <head>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = dark ? '☀️' : '🌙';
+            });
+        });
+    </script>
+
+
+</body>
+</html>

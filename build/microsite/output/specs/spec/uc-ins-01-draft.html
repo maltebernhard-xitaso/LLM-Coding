@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="de">
+<head>
+    
+    <!-- sourceuri: specs/spec/uc-ins-01.html -->
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+    <meta content="jbake" name="generator">
+    <meta content="INDEX, FOLLOW" name="ROBOTS">
+
+    <title>UC-INS-01: Prüfung abschließen</title>
+    <meta content="docToolchain" property="og:title">
+    <meta content="build your dev docs the easy way..." property="og:description">
+    <meta content="website" property="og:type">
+    <meta content="docToolchain" property="og:site_name">
+    <meta content="docToolchain" itemprop="name">
+    <meta content="build your dev docs the easy way..." itemprop="description">
+    <meta content="summary" name="twitter:card">
+    <meta content="docToolchain" name="twitter:title">
+    <meta content="build your dev docs the easy way..." name="twitter:description">
+
+    <link as="style"
+        href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        rel="preload">
+    <link href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        integrity=""
+        rel="stylesheet">
+    <link href="../../css/asciidoctor.css" rel="stylesheet">
+    <link href="../../css/prettify.css" rel="stylesheet">
+    <link href="../../css/theme-v4.css" rel="stylesheet">
+
+    <!-- favicon generated with https://www.favicon-generator.org/ -->
+    <link rel="shortcut icon" href="../../favicon.ico">
+    <link rel="apple-touch-icon" sizes="57x57" href="../../apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="../../apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="../../apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="../../apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="../../apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="../../apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="../../apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="../../apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="../../ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <script src="../../js/jquery-3.5.1.min.js"></script>
+    <style>
+    div.bg-light {
+        background-color: rgba(127, 180, 224, 0.3) !important;
+    }
+
+    /* for blog posts */
+    span.blogtag {
+        border-radius: 10px;
+        background-color: #30638E;
+        color: white;
+        padding: 5px 10px;
+    }
+
+    span.blogblogtag a {
+        color: white;
+        padding: 0
+    }
+
+    span.blogtag span {
+        margin-left: 10px;
+        border-radius: 10px;
+        background-color: white;
+        color: #30638E;
+    }
+
+    div.td-toc {
+        height: calc(100vh - 5rem) !important;
+    }
+
+    div#toctitle {
+        display: none
+    }
+
+    #td-section-nav {
+        max-height: calc(100vh - 4rem);
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    .td-page-meta {
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    #td-section-nav ul.td-sidebar-nav__section {
+        padding-left: 0;
+    }
+
+    span.navbar-logo {
+        padding-right: 1.5em;
+    }
+
+    .match {
+        font-size: smaller;
+    }
+
+    .admonitionblock td.icon .fa:before {
+        font-size: xxx-large;
+    }
+    </style>
+
+    <style>
+    div.openblock.primary div.content, div.openblock.secondary div.content {
+        border: 1px solid #7a2518;
+        padding: 5px;
+    }
+
+    div.openblock.primary div.content div.content, div.openblock.secondary div.content div.content {
+        border: 0 solid #7a2518;
+        padding: 0;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .switch {
+        border-width: 1px 1px 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+        display: inline-block;
+    }
+
+    .switch--item {
+        padding: 2px 10px;
+        background-color: #ffffff;
+        color: #7a2518;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .switch--item:not(:first-child) {
+        border-width: 0 0 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+    }
+
+    .switch--item.selected {
+        background-color: #7a2519;
+        color: #ffffff;
+    }
+    </style>
+
+    <!-- copy-n-paste.js -->
+    <style>
+        div.listingblock {
+            position: relative;
+        }
+        div.listingblock > span.icon {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            visibility: hidden;
+            z-index: 2;
+            cursor: pointer;
+        }
+        div.listingblock:hover > span.icon {
+            visibility: visible;
+        }
+        div.listingblock div.content pre {
+            margin: 0;
+        }
+    </style>
+    <style>
+        .td-sidebar-nav__section {
+            padding-left: 9px;
+        }
+        details {
+            margin-left: 10px;
+        }
+        summary {
+            cursor: pointer;
+            padding-left: 10px; /* Erhöhter linker Padding für den Pfeil */
+            list-style: none;
+            position: relative; /* Für absolute Positionierung des Pfeils */
+        }
+        summary::before {
+            content: '>';
+            position: absolute;
+            left: 10px; /* Position des Pfeils */
+            top: 50%;
+            transform: translateY(-50%) translateX(-120%);
+            transition: transform 0.3s;
+        }
+        details[open] > summary::before {
+            transform: translateY(-50%) translateX(-120%) rotate(90deg);
+        }
+    </style>
+
+    <!-- docToolchain v4 theme overlay — self-hosted fonts (no Google CDN) -->
+    <link href="../../css/fonts.css" rel="stylesheet">
+    <link href="../../css/doctoolchain-v4.css" rel="stylesheet">
+
+    <!-- brand customization from docToolchainConfig.groovy (microsite.color* / microsite.font*) -->
+    <!-- dtc:theme-config:start -->
+    
+    
+    <!-- dtc:theme-config:end -->
+    <script>
+        // apply persisted colour scheme before first paint (no flash)
+        (function () {
+            try {
+                var t = localStorage.getItem('dtc-theme');
+                if (!t) {
+                    t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+</head>
+
+<body onload="prettyPrint()" class="td-section">
+<header>
+	
+<nav class="js-navbar-scroll navbar navbar-expand navbar-dark flex-column flex-md-row td-navbar">
+    <a class="navbar-brand" href="../../index.html">
+        <span class="navbar-logo"><img src="../../images/doctoolchain-logo-blue.png" alt="Leihgut" width="32px" /></span><span
+            class="font-weight-bold">Leihgut</span>
+    </a>
+    <div class="td-navbar-nav-scroll ml-md-auto" id="main_navbar">
+        <ul class="navbar-nav mt-2 mt-lg-0">
+    <li class="nav-item mr-4 mb-2 mb-lg-0"><!--img src="../../images/status.png" alt="status" width="16" height="16" onerror="this.style.display='none'"--></li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/prd.html"><span>Leihgut</span></a>
+            </li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/spec/00-business-rules.html"><span>specs</span></a>
+            </li>
+
+        </ul>
+    </div>
+    <div class="navbar-nav d-none d-lg-block" >
+    
+        <form action="../../search.html">
+        <input aria-label="Search this site…" autocomplete="off" class="form-control td-search-input"
+               placeholder=" Search this site…" type="search" name="q">
+        </form>
+    
+    </div>
+    <button type="button" class="dtc-theme-toggle" aria-label="Toggle colour scheme" onclick="dtcToggleTheme()">🌙</button>
+</nav>
+
+</header>
+<div class="container-fluid td-outer">
+	<div class="td-main">
+		<div class="row flex-xl-nowrap">
+			<div class="col-12 col-md-3 col-xl-2 td-sidebar d-print-none">
+				<div class="td-sidebar__inner" id="td-sidebar-menu" >
+					
+     
+        <form class="td-sidebar__search d-flex align-items-center d-lg-none" action="../../search.html">
+
+            <input aria-label="Search this site…" name="q" autocomplete="off" class="form-control td-search-input"
+                   placeholder=" Search this site…" type="search">
+
+
+            <button aria-controls="td-docs-nav" aria-expanded="false"
+                    aria-label="Toggle section navigation" class="btn btn-link td-sidebar__toggle d-md-none p-0 ml-3 fas fa-bars" data-target="#td-section-nav"
+                    data-toggle="collapse" type="button">
+            </button>
+        </form>
+    
+
+
+        <nav aria-label="Submenu" class="collapse td-sidebar-nav" id="td-section-nav" >
+
+            <ul class="td-sidebar-nav__section">
+                <li class="td-sidebar-nav__section-title">
+                    <span class="align-left pl-0 pr-2 pt-2 active td-sidebar-link td-sidebar-link__section">specs</span>
+                </li>
+                <li>
+                  <ul>
+                      <li class="collapse show" id="docs">
+                          
+                        <ul class="td-sidebar-nav__section ul-0">
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/00-business-rules.html" title="Business Rules"><span class="arc42-num">01</span> Business Rules</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/01-entity-model.html" title="Entity Model und Zustandsmaschinen"><span class="arc42-num">02</span> Entity Model und Zustandsmaschinen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/02-interface-contract.html" title="Schnittstellenvertrag: Systemweite API-Konventionen"><span class="arc42-num">03</span> Schnittstellenvertrag: Systemweite API-Konventionen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/03-validation-rules.html" title="Validierungsregeln (Querschnitt)"><span class="arc42-num">04</span> Validierungsregeln (Querschnitt)</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/04-audit-log.html" title="Audit-Log"><span class="arc42-num">05</span> Audit-Log</a>
+                                
+                            </li>
+                        </ul>
+                      </li>
+                  </ul>
+                <li>
+        </nav>
+
+				</div>
+			</div>
+			<div class="d-none d-xl-block col-xl-2 td-toc d-print-none">
+				<div class="td-page-meta ml-2 pb-1 pt-2 mb-0">
+					
+
+
+        
+
+        <hr />
+
+        <div id="toc" class="toc">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_uc_ins_01_prüfung_abschließen">UC-INS-01: Prüfung abschließen</a>
+<ul class="sectlevel2">
+<li><a href="#_uc_ins_01_prüfung_abschließen_2">UC-INS-01: Prüfung abschließen</a>
+<ul class="sectlevel3">
+<li><a href="#_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</a></li>
+<li><a href="#_system_use_case_cli_leihgut_cli_pruefung_abschliessen">System-Use-Case: CLI <code>leihgut-cli pruefung abschliessen</code></a></li>
+<li><a href="#_aktivitätsdiagramm">Aktivitätsdiagramm</a></li>
+<li><a href="#_akzeptanzkriterien">Akzeptanzkriterien</a></li>
+<li><a href="#_ears_anforderungen">EARS-Anforderungen</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+
+
+
+
+
+				</div>
+			</div>
+			<main class="col-12 col-md-9 col-xl-8 pl-md-5" role="main">
+				    <nav aria-label="breadcrumb" class="d-none d-md-block d-print-none">
+        <ol class="breadcrumb spb-1">
+            <!--li aria-current="page" class="breadcrumb-item active">
+                <a href="https://example.docsy.dev/docs/">Documentation</a>
+            </li-->
+
+        </ol>
+    </nav>
+
+
+    <div class="td-content">
+        <p>
+            
+<div class="sect1">
+<h2 id="_uc_ins_01_prüfung_abschließen">UC-INS-01: Prüfung abschließen</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_uc_ins_01_prüfung_abschließen_2">UC-INS-01: Prüfung abschließen</h3>
+<div class="sect3">
+<h4 id="_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Attribut</th>
+<th class="tableblock halign-left valign-top">Inhalt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Use-Case-ID</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-INS-01</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Name</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prüfung abschließen</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Primärer Akteur</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wart</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Stakeholder &amp; Interessen</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wart – möchte den Zustand eines zurückgegebenen Gegenstands dokumentieren und die Ausleihe sauber abschließen.<br>
+Mitglied (Entleiher) – möchte wissen, wie viel Kaution einbehalten wird.<br>
+Mitglied (Vormerker) – möchte benachrichtigt werden, sobald ein Gegenstand wieder verfügbar ist.<br>
+System – muss Datenkonsistenz (Kautionsbewegungen, Nutzungszähler, Vormerkungswarteschlange) wahren.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Auslöser</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ein Gegenstand wurde zurückgegeben (Ausleihe im Zustand <code>zurückgegeben</code>). Der Wart führt die Prüfung am Gegenstand durch und schließt das Prüfprotokoll in der CLI ab.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Vorbedingungen</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">* Die Ausleihe existiert und befindet sich im Zustand <code>zurückgegeben</code>.<br>
+* Für die Ausleihe wurde eine Kaution hinterlegt.<br>
+* Der Aufrufer trägt die Rolle <code>wart</code> (per <code>--role wart</code>; die Rolle wird nicht systemseitig erzwungen).<br>
+* Der <code>kautionsabzug</code> ist ≥ 0 und ≤ hinterlegte Kaution.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Nachbedingungen (Erfolg)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">* Ein Prüfprotokoll ist persistiert (Zustandsbeschreibung + Kautionsabzug).<br>
+* Die Ausleihe hat den Status <code>abgeschlossen</code>.<br>
+* Der Nutzungszähler des Gegenstands wurde um 1 erhöht.<br>
+* Der Gegenstand hat genau einen der Zustände: <code>verfügbar</code>, <code>wartungsfällig</code> oder <code>ausgemustert</code>.<br>
+* Eine <code>FREIGABE</code>-Kautionsbewegung ist mit Zeitstempel, Betrag und Verweis auf das Prüfprotokoll persistiert.<br>
+* Falls neuer Zustand <code>verfügbar</code> und Vormerkungswarteschlange nicht leer: Eine Reservierung für das erste nicht-gesperrte Mitglied wurde erstellt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Nachbedingungen (Misserfolg)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keine Änderungen werden persistiert; der Zustand des Systems entspricht dem vor dem Aufruf.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Minimale Garantien</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jeder Fehler wird als strukturierte Fehlermeldung mit Fehlercode auf <code>stderr</code> ausgegeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Häufigkeit</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mehrmals täglich, abhängig vom Rückgabevolumen der Bibliothek.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Kanal</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CLI <code>leihgut-cli</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect4">
+<h5 id="_haupterfolgsszenario">Haupterfolgsszenario</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Wart führt <code>leihgut-cli pruefung abschliessen</code> mit den Pflichtfeldern <code>--ausleihe-id</code>, <code>--zustand</code>, <code>--kautionsabzug</code> und <code>--neuer-zustand</code> aus.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System validiert alle Eingaben: Ausleihe-ID existiert, Ausleihe ist im Zustand <code>zurückgegeben</code>, <code>kautionsabzug</code> ≥ 0 und ≤ hinterlegte Kaution, <code>neuer-zustand</code> ist ein gültiger Wert. (BR-INS-01, BR-DEP-02)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System erstellt das Prüfprotokoll mit Zustandsbeschreibung, Kautionsabzug, Zeitstempel und Verweis auf die Ausleihe. (BR-INS-01)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System setzt <code>Ausleihe.status = abgeschlossen</code>. (BR-INS-02)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System erhöht <code>Gegenstand.Nutzungszähler</code> um 1. (BR-MNT-01)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System ermittelt den tatsächlichen Folgezustand: Falls <code>Nutzungszähler</code> nach dem Inkrement dem <code>Wartungsintervall</code> entspricht und der eingegebene Wert nicht <code>ausgemustert</code> ist, wird der Zustand zu <code>wartungsfällig</code> gezwungen, unabhängig von der Eingabe. Andernfalls gilt der eingegebene Wert. (BR-MNT-02, BR-INS-04)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System setzt <code>Gegenstand.status</code> auf den ermittelten Folgezustand. (BR-INS-04)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System erstellt eine <code>FREIGABE</code>-Kautionsbewegung: freigegebener Betrag = hinterlegte Kaution − Kautionsabzug, Zeitstempel = jetzt, Auslöser = Prüfprotokoll-ID. (BR-DEP-01, BR-DEP-05)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">9</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Falls der neue Zustand <code>verfügbar</code> ist und die Vormerkungswarteschlange nicht leer ist: Das System verarbeitet die Warteschlange laufend (lazy) – gesperrte Mitglieder werden übersprungen (behalten ihre Position), das erste nicht-gesperrte Mitglied erhält eine Reservierung (3 Tage gültig). (BR-RSV-04, BR-RSV-09)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt eine strukturierte Erfolgsmeldung mit Prüfprotokoll-ID, neuem Gegenstandszustand und freigegebenem Kautionsbetrag auf <code>stdout</code> aus.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_erweiterungen">Erweiterungen</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 66.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">ID</th>
+<th class="tableblock halign-left valign-top">Auslöser</th>
+<th class="tableblock halign-left valign-top">Reaktion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">E1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kautionsabzug &gt; hinterlegte Kaution</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System bricht die Verarbeitung nach Schritt 2 ab. Fehlercode <code>DEP_ABZUG_EXCEEDS_KAUTION</code>. Keine Änderungen werden persistiert. (BR-DEP-02)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">E2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ausleihe nicht im Zustand <code>zurückgegeben</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System bricht die Verarbeitung nach Schritt 2 ab. Fehlercode <code>INS_AUSLEIHE_WRONG_STATE</code>. Keine Änderungen werden persistiert.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">E3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wartungsintervall erreicht (<code>Nutzungszähler</code> nach Inkrement = <code>Wartungsintervall</code>), eingegebener Zustand ist <code>verfügbar</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System erzwingt in Schritt 6 den Zustand <code>wartungsfällig</code>. Die Vormerkungswarteschlange bleibt erhalten; es wird keine Reservierung erstellt. (BR-MNT-02, BR-RSV-07) Die Ausgabe enthält einen Hinweis auf die Zustandskorrektur.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">E4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eingegebener Zustand ist <code>ausgemustert</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System setzt den Zustand auf <code>ausgemustert</code> (Schritt 7), auch wenn das Wartungsintervall erreicht ist. Keine Reservierung wird erstellt; die Vormerkungswarteschlange bleibt unverändert.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">E5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Neuer Zustand ist <code>verfügbar</code>, alle Mitglieder in der Warteschlange sind gesperrt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System durchläuft in Schritt 9 die gesamte Warteschlange und findet kein nicht-gesperrtes Mitglied. Es wird keine Reservierung erstellt. Die Warteschlange bleibt unverändert. (BR-RSV-09)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_referenzierte_geschäftsregeln">Referenzierte Geschäftsregeln</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Regel-ID</th>
+<th class="tableblock halign-left valign-top">Kurzbeschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-INS-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prüfprotokoll besteht aus Zustandsbeschreibung (Freitext) und Kautionsabzug in EUR.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-INS-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das Prüfprotokoll schließt die Ausleihe ab.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-INS-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Schäden werden der laufenden Ausleihe zugerechnet, außer sie sind bereits in einem früheren Prüfprotokoll vermerkt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-INS-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nach der Prüfung trägt der Gegenstand genau einen der Zustände: <code>verfügbar</code>, <code>wartungsfällig</code>, <code>ausgemustert</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-DEP-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kaution wird automatisch freigegeben: hinterlegter Betrag − Abzug. Erzeugt Kautionsbewegung vom Typ <code>FREIGABE</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-DEP-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kautionsabzug darf die hinterlegte Kaution nicht überschreiten.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-DEP-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jede Kautionsbewegung enthält: Zeitstempel, Betrag, Auslöser (Verweis auf Prüfprotokoll-ID).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jede abgeschlossene Ausleihe erhöht den Nutzungszähler um 1.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Erreicht der Nutzungszähler nach dem Inkrement das Wartungsintervall, wird der Zustand <code>wartungsfällig</code> (nicht <code>verfügbar</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-RSV-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wird der Gegenstand <code>verfügbar</code> und die Vormerkungswarteschlange ist nicht leer, wird eine Reservierung (3 Tage) für das erste Mitglied erstellt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-RSV-07</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wird der Gegenstand <code>wartungsfällig</code>, bleibt die Warteschlange erhalten; es wird keine Reservierung erstellt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-RSV-09</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ist das erste Warteschlangenmitglied gesperrt, wird es übersprungen (behält seine Position); das nächste nicht-gesperrte Mitglied erhält die Reservierung.</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_system_use_case_cli_leihgut_cli_pruefung_abschliessen">System-Use-Case: CLI <code>leihgut-cli pruefung abschliessen</code></h4>
+<div class="sect4">
+<h5 id="_befehlssignatur">Befehlssignatur</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="shell">leihgut-cli pruefung abschliessen \
+  --ausleihe-id    &lt;STRING&gt;   \   # Pflicht
+  --zustand        &lt;TEXT&gt;     \   # Pflicht, Freitext
+  --kautionsabzug  &lt;DECIMAL&gt;  \   # Pflicht, ≥ 0.00
+  --neuer-zustand  &lt;ENUM&gt;     \   # Pflicht: verfuegbar | wartungsfaellig | ausgemustert
+  [--role          wart]          # Optional; wird nicht systemseitig erzwungen</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_eingabe">Eingabe</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Pflicht</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--ausleihe-id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eindeutige ID der Ausleihe, z. B. <code>a-99</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--zustand</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Freitext</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Beschreibung des Zustands des Gegenstands nach der Prüfung. Leerstring ist nicht erlaubt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--kautionsabzug</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dezimalzahl (EUR)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Einzubehaltender Betrag der Kaution. Muss ≥ 0,00 und ≤ hinterlegte Kaution sein. Zwei Dezimalstellen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--neuer-zustand</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gewünschter Folgezustand des Gegenstands. Erlaubte Werte: <code>verfuegbar</code>, <code>wartungsfaellig</code>, <code>ausgemustert</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--role</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nein</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Rollenangabe für Logging-Zwecke. Empfohlener Wert: <code>wart</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_validierung">Validierung</h5>
+<div class="paragraph">
+<p>Die Validierung erfolgt vollständig vor jeder Datenbankoperation. Bei erstem Fehler wird die Verarbeitung abgebrochen.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 50%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Reihenfolge</th>
+<th class="tableblock halign-left valign-top">Bedingung</th>
+<th class="tableblock halign-left valign-top">Fehlercode (Exit 1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">V-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--ausleihe-id</code> ist angegeben und nicht leer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MISSING_PARAMETER</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">V-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--zustand</code> ist angegeben und nicht leer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MISSING_PARAMETER</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">V-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--kautionsabzug</code> ist angegeben, numerisch und ≥ 0,00.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INVALID_KAUTIONSABZUG</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">V-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--neuer-zustand</code> ist einer der erlaubten Werte.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INVALID_NEUER_ZUSTAND</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">V-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ausleihe mit <code>ausleihe-id</code> existiert im System.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AUSLEIHE_NOT_FOUND</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">V-06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Ausleihe.status == zurückgegeben</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INS_AUSLEIHE_WRONG_STATE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">V-07</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kautionsabzug</code> ≤ hinterlegte Kaution der Ausleihe.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DEP_ABZUG_EXCEEDS_KAUTION</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_verarbeitung_geordnet">Verarbeitung (geordnet)</h5>
+<div class="paragraph">
+<p>Die folgenden Schritte werden transaktional ausgeführt. Bei Fehler in einem Schritt wird die gesamte Transaktion zurückgerollt.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 66.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Regel</th>
+<th class="tableblock halign-left valign-top">Aktion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-INS-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prüfprotokoll erstellen: <code>{ id, ausleihe_id, zustand, kautionsabzug, erstellt_am }</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-INS-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Ausleihe.status ← abgeschlossen</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Gegenstand.nutzungszaehler ← nutzungszaehler + 1</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-02, BR-INS-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Folgezustand ermitteln:<br>
+Wenn <code>nutzungszaehler_neu == wartungsintervall</code> UND <code>neuer_zustand ≠ ausgemustert</code> → tatsächlicher Zustand = <code>wartungsfällig</code>.<br>
+Sonst → tatsächlicher Zustand = eingegebener <code>neuer-zustand</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-INS-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Gegenstand.status ← tatsächlicher Zustand</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P-06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-DEP-01, BR-DEP-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kautionsbewegung erstellen:<br>
+<code>{ typ: FREIGABE, betrag: (hinterlegte_kaution − kautionsabzug), zeitstempel: now(), pruefprotokoll_id }</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">P-07</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-RSV-04, BR-RSV-07, BR-RSV-09</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Falls <code>tatsächlicher Zustand == verfügbar</code> UND Vormerkungswarteschlange nicht leer:<br>
+Erstes nicht-gesperrtes Mitglied in der Warteschlange ermitteln (gesperrte überspringen, Position behalten).<br>
+Falls gefunden: Reservierung für dieses Mitglied erstellen (gültig bis <code>now() + 3 Tage</code>).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_erfolgsausgabe_exit_0">Erfolgsausgabe (Exit 0)</h5>
+<div class="paragraph">
+<p>Ausgabe auf <code>stdout</code> als JSON:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "status": "ok",
+  "pruefprotokoll_id": "pp-42",
+  "ausleihe_id": "a-99",
+  "gegenstand_id": "g-7",
+  "neuer_zustand": "verfuegbar",
+  "zustand_erzwungen": false,
+  "kautionsabzug": 5.00,
+  "kaution_freigegeben": 45.00,
+  "reservierung_erstellt": true,
+  "reservierung_mitglied_id": "m-12"
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Felder:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Feld</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>status</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Immer <code>"ok"</code> bei Erfolg.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pruefprotokoll_id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ID des neu erstellten Prüfprotokolls.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ausleihe_id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Übergebene Ausleihe-ID (Bestätigung).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstand_id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ID des geprüften Gegenstands.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>neuer_zustand</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tatsächlich gesetzter Folgezustand (kann von Eingabe abweichen, s. BR-MNT-02).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>zustand_erzwungen</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code>, falls Zustand aufgrund von BR-MNT-02 auf <code>wartungsfällig</code> korrigiert wurde.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kautionsabzug</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Decimal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Einbehaltener Betrag in EUR.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kaution_freigegeben</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Decimal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Freigegebener Betrag in EUR.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reservierung_erstellt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code>, falls eine Reservierung aus der Vormerkungswarteschlange erzeugt wurde.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>reservierung_mitglied_id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String / null</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ID des Mitglieds, das die Reservierung erhalten hat. <code>null</code>, wenn keine erstellt wurde.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_fehlerausgaben_exit_1">Fehlerausgaben (Exit 1)</h5>
+<div class="paragraph">
+<p>Ausgabe auf <code>stderr</code> als JSON:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "status": "error",
+  "code": "&lt;FEHLERCODE&gt;",
+  "message": "&lt;Lesbare Fehlerbeschreibung&gt;"
+}</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Fehlercode</th>
+<th class="tableblock halign-left valign-top">HTTP-Analog</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MISSING_PARAMETER</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">400</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ein Pflichtparameter fehlt oder ist leer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INVALID_KAUTIONSABZUG</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">400</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kautionsabzug ist kein gültiger Dezimalwert oder negativ.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INVALID_NEUER_ZUSTAND</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">400</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ungültiger Wert für <code>--neuer-zustand</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AUSLEIHE_NOT_FOUND</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">404</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ausleihe mit der angegebenen ID existiert nicht.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INS_AUSLEIHE_WRONG_STATE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">409</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ausleihe ist nicht im Zustand <code>zurückgegeben</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DEP_ABZUG_EXCEEDS_KAUTION</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">422</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kautionsabzug übersteigt die hinterlegte Kaution.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INTERNAL_ERROR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">500</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unerwarteter Fehler; keine Änderungen wurden persistiert.</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_aktivitätsdiagramm">Aktivitätsdiagramm</h4>
+<div class="imageblock">
+<div class="content">
+<img src="../../images/uc-ins-01-activity.svg" alt="uc ins 01 activity" width="1312" height="2379">
+</div>
+</div>
+<hr>
+</div>
+<div class="sect3">
+<h4 id="_akzeptanzkriterien">Akzeptanzkriterien</h4>
+<div class="sect4">
+<h5 id="_szenario_1_erfolgreiche_prüfung_gegenstand_wird_verfügbar">Szenario 1: Erfolgreiche Prüfung – Gegenstand wird verfügbar</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">Feature: UC-INS-01 Prüfung abschließen
+
+  Background:
+    Given der Gegenstand "g-7" hat Nutzungszähler 4 und Wartungsintervall 10
+    And die Ausleihe "a-99" für Gegenstand "g-7" ist im Zustand "zurückgegeben"
+    And für die Ausleihe "a-99" sind 50,00 EUR Kaution hinterlegt
+
+  Scenario: Erfolgreiche Prüfung, Gegenstand wird verfügbar
+    Given keine Vormerkungen für Gegenstand "g-7" existieren
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Kratzer am Gehäuse, funktionsfähig" \
+        --kautionsabzug 5.00 \
+        --neuer-zustand verfuegbar
+      """
+    Then ist der Exit-Code 0
+    And die Ausgabe enthält `"status": "ok"`
+    And eine Prüfprotokoll-ID ist in der Ausgabe enthalten
+    And `"neuer_zustand": "verfuegbar"` ist in der Ausgabe
+    And `"zustand_erzwungen": false` ist in der Ausgabe
+    And `"kaution_freigegeben": 45.00` ist in der Ausgabe
+    And `"reservierung_erstellt": false` ist in der Ausgabe
+    And die Ausleihe "a-99" hat den Status "abgeschlossen"
+    And der Gegenstand "g-7" hat den Status "verfügbar"
+    And der Nutzungszähler von "g-7" ist 5
+    And eine FREIGABE-Kautionsbewegung mit Betrag 45,00 EUR existiert</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_2_wartungsintervall_erreicht_zustand_wird_erzwungen">Szenario 2: Wartungsintervall erreicht – Zustand wird erzwungen</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Nutzungszähler erreicht Wartungsintervall – Zustand wird zu wartungsfällig korrigiert
+    Given der Gegenstand "g-7" hat Nutzungszähler 9 und Wartungsintervall 10
+    And die Ausleihe "a-99" ist im Zustand "zurückgegeben"
+    And keine Vormerkungen für Gegenstand "g-7" existieren
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Keine sichtbaren Schäden" \
+        --kautionsabzug 0.00 \
+        --neuer-zustand verfuegbar
+      """
+    Then ist der Exit-Code 0
+    And `"neuer_zustand": "wartungsfaellig"` ist in der Ausgabe
+    And `"zustand_erzwungen": true` ist in der Ausgabe
+    And der Gegenstand "g-7" hat den Status "wartungsfällig"
+    And der Nutzungszähler von "g-7" ist 10
+    And keine Reservierung wurde erstellt</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_3_gegenstand_wird_ausgemustert">Szenario 3: Gegenstand wird ausgemustert</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Gegenstand wird nach Prüfung ausgemustert
+    Given der Gegenstand "g-7" hat Nutzungszähler 9 und Wartungsintervall 10
+    And die Ausleihe "a-99" ist im Zustand "zurückgegeben"
+    And Mitglied "m-3" hat eine Vormerkung für die Kategorie von "g-7"
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Irreparabler Defekt, Gerät nicht mehr verwendbar" \
+        --kautionsabzug 50.00 \
+        --neuer-zustand ausgemustert
+      """
+    Then ist der Exit-Code 0
+    And `"neuer_zustand": "ausgemustert"` ist in der Ausgabe
+    And `"zustand_erzwungen": false` ist in der Ausgabe
+    And der Gegenstand "g-7" hat den Status "ausgemustert"
+    And `"kaution_freigegeben": 0.00` ist in der Ausgabe
+    And keine Reservierung wurde erstellt
+    And die Vormerkung von "m-3" ist unverändert in der Warteschlange</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_4_kautionsabzug_übersteigt_hinterlegte_kaution">Szenario 4: Kautionsabzug übersteigt hinterlegte Kaution</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Kautionsabzug größer als hinterlegte Kaution – Fehler
+    Given die Ausleihe "a-99" ist im Zustand "zurückgegeben"
+    And für die Ausleihe "a-99" sind 50,00 EUR Kaution hinterlegt
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Starke Beschädigung" \
+        --kautionsabzug 75.00 \
+        --neuer-zustand verfuegbar
+      """
+    Then ist der Exit-Code 1
+    And `"code": "DEP_ABZUG_EXCEEDS_KAUTION"` ist in der Fehlerausgabe
+    And kein Prüfprotokoll wurde erstellt
+    And die Ausleihe "a-99" hat weiterhin den Status "zurückgegeben"
+    And der Gegenstand "g-7" ist unverändert</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_5_vormerkung_in_warteschlange_reservierung_wird_erstellt">Szenario 5: Vormerkung in Warteschlange – Reservierung wird erstellt</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Gegenstand verfügbar, Vormerkung vorhanden – Reservierung wird erstellt
+    Given die Ausleihe "a-99" ist im Zustand "zurückgegeben"
+    And Mitglied "m-12" ist nicht gesperrt und hat eine Vormerkung für die Kategorie von "g-7"
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Gerät einwandfrei" \
+        --kautionsabzug 0.00 \
+        --neuer-zustand verfuegbar
+      """
+    Then ist der Exit-Code 0
+    And `"reservierung_erstellt": true` ist in der Ausgabe
+    And `"reservierung_mitglied_id": "m-12"` ist in der Ausgabe
+    And eine Reservierung für Mitglied "m-12" und Gegenstand "g-7" existiert mit einer Gültigkeit von 3 Tagen</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_6_erstes_warteschlangenmitglied_ist_gesperrt_wird_übersprungen">Szenario 6: Erstes Warteschlangenmitglied ist gesperrt – wird übersprungen</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Erstes Mitglied in Warteschlange gesperrt – nächstes nicht-gesperrtes erhält Reservierung
+    Given die Ausleihe "a-99" ist im Zustand "zurückgegeben"
+    And Mitglied "m-5" ist gesperrt und steht an Position 1 der Vormerkungswarteschlange für Gegenstand "g-7"
+    And Mitglied "m-8" ist nicht gesperrt und steht an Position 2 der Vormerkungswarteschlange für Gegenstand "g-7"
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Gerät einwandfrei" \
+        --kautionsabzug 0.00 \
+        --neuer-zustand verfuegbar
+      """
+    Then ist der Exit-Code 0
+    And `"reservierung_erstellt": true` ist in der Ausgabe
+    And `"reservierung_mitglied_id": "m-8"` ist in der Ausgabe
+    And Mitglied "m-5" behält Position 1 in der Vormerkungswarteschlange
+    And keine Reservierung für Mitglied "m-5" wurde erstellt</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_7_br_ins_03_vorbekannter_schaden_wird_nicht_der_aktuellen_ausleihe_belastet">Szenario 7: BR-INS-03 — Vorbekannter Schaden wird nicht der aktuellen Ausleihe belastet</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: BR-INS-03 — Vorbekannter Schaden wird nicht der aktuellen Ausleihe belastet
+    Given Gegenstand "g-001" hat eine frühere abgeschlossene Ausleihe
+    And das Prüfprotokoll dieser früheren Ausleihe dokumentiert "Kratzer auf der Oberseite"
+    And Gegenstand "g-001" wurde erneut ausgeliehen und zurückgegeben (Ausleihe "a-22")
+    When der Wart Prüfprotokoll mit Zustandsbeschreibung "Kratzer auf der Oberseite (vorbekannt, vgl. Ausleihe a-11)" und Abzug 0.00 EUR abschließt
+    Then wird die Ausleihe "a-22" abgeschlossen
+    And der Kautionsabzug beträgt 0.00 EUR
+    And die Kautionsbewegung referenziert das Prüfprotokoll</code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_szenario_8_br_blk_03_sperre_wird_durch_prüfungsabschluss_aufgehoben">Szenario 8: BR-BLK-03 — Sperre wird durch Prüfungsabschluss aufgehoben</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: BR-BLK-03 — Sperre wird durch Prüfungsabschluss aufgehoben
+    Given Mitglied "M-1234" hat zwei überfällige Ausleihen "a-10" und "a-11"
+    And Mitglied "M-1234" ist gesperrt
+    When der Wart Prüfung für Ausleihe "a-10" abschließt
+    Then Ausleihe "a-10" ist abgeschlossen
+    And Mitglied "M-1234" ist noch gesperrt (Ausleihe "a-11" noch offen)
+    When der Wart anschließend Prüfung für Ausleihe "a-11" abschließt
+    Then Ausleihe "a-11" ist abgeschlossen
+    And Mitglied "M-1234" ist nicht mehr gesperrt</code></pre>
+</div>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_ears_anforderungen">EARS-Anforderungen</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 12.5%;">
+<col style="width: 25%;">
+<col style="width: 62.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">ID</th>
+<th class="tableblock halign-left valign-top">EARS-Typ</th>
+<th class="tableblock halign-left valign-top">Anforderungstext</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-INS-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> der Wart den Befehl <code>leihgut-cli pruefung abschliessen</code> mit allen Pflichtparametern aufruft und die Ausleihe im Zustand <code>zurückgegeben</code> ist, <strong>shall</strong> das System ein Prüfprotokoll mit Zustandsbeschreibung, Kautionsabzug und Zeitstempel persistieren.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-INS-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> ein Prüfprotokoll erfolgreich erstellt wurde, <strong>shall</strong> das System den Status der zugehörigen Ausleihe auf <code>abgeschlossen</code> setzen und den Nutzungszähler des Gegenstands um 1 erhöhen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-INS-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">While / If</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>While</strong> der Kautionsabzug positiv ist: <strong>if</strong> der Abzug die hinterlegte Kaution übersteigt, <strong>shall</strong> das System die Verarbeitung mit Fehlercode <code>DEP_ABZUG_EXCEEDS_KAUTION</code> abbrechen und keine Daten persistieren.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-INS-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> der Nutzungszähler nach dem Inkrement dem Wartungsintervall entspricht und der eingegebene Folgezustand nicht <code>ausgemustert</code> ist, <strong>shall</strong> das System den tatsächlichen Folgezustand auf <code>wartungsfällig</code> setzen, unabhängig vom eingegebenen Wert, und <code>zustand_erzwungen: true</code> in der Ausgabe melden.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-INS-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> der Folgezustand <code>verfügbar</code> ist und die Vormerkungswarteschlange mindestens ein nicht-gesperrtes Mitglied enthält, <strong>shall</strong> das System eine Reservierung für das erste nicht-gesperrte Mitglied mit einer Gültigkeitsdauer von 3 Tagen erstellen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-INS-06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> das erste Mitglied in der Vormerkungswarteschlange gesperrt ist, <strong>shall</strong> das System dieses Mitglied überspringen, seine Warteschlangenposition unverändert lassen und das nächste nicht-gesperrte Mitglied für eine Reservierung berücksichtigen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-INS-07</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> die Prüfung erfolgreich abgeschlossen ist, <strong>shall</strong> das System eine <code>FREIGABE</code>-Kautionsbewegung mit dem freigegebenen Betrag (hinterlegte Kaution minus Kautionsabzug), einem Zeitstempel und dem Verweis auf die Prüfprotokoll-ID persistieren.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-INS-08</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>If</strong> die Ausleihe mit der angegebenen ID nicht existiert oder sich nicht im Zustand <code>zurückgegeben</code> befindet, <strong>shall</strong> das System mit dem entsprechenden Fehlercode (<code>AUSLEIHE_NOT_FOUND</code> bzw. <code>INS_AUSLEIHE_WRONG_STATE</code>) auf <code>stderr</code> antworten und den Exit-Code 1 zurückgeben.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+        </p>
+
+        <style>
+.feedback--answer {
+    display: inline-block;
+}
+
+.feedback--answer-no {
+    margin-left: 1em;
+}
+
+.feedback--response {
+    display: none;
+    margin-top: 1em;
+}
+
+.feedback--response__visible {
+    display: block;
+}
+</style>
+
+<div class="d-print-none">
+    <h2 class="feedback--title">Feedback</h2>
+    <p class="feedback--question">Was this page helpful?</p>
+    <button class="feedback--answer feedback--answer-yes">Yes</button>
+    <button class="feedback--answer feedback--answer-no">No</button>
+    <p class="feedback--response feedback--response-yes">
+        Glad to hear it! Please <a href="?title=Docs%3A+Feedback+for+%27UC-INS-01%3A+Pr%C3%BCfung+abschlie%C3%9Fen%27%20%F0%9F%91%8D&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-ins-01.adoc">tell us
+    how we can improve</a>.
+    </p>
+    <p class="feedback--response feedback--response-no">
+        Sorry to hear that. Please <a href="?title=Docs%3A+Feedback+for+%27UC-INS-01%3A+Pr%C3%BCfung+abschlie%C3%9Fen%27%20%F0%9F%91%8E&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-ins-01.adoc">tell
+    us how we can improve</a>.
+    </p>
+</div>
+<script>
+    const yesButton = document.querySelector('.feedback--answer-yes');
+    const noButton = document.querySelector('.feedback--answer-no');
+    const yesResponse = document.querySelector('.feedback--response-yes');
+    const noResponse = document.querySelector('.feedback--response-no');
+    const disableButtons = () => {
+        yesButton.disabled = true;
+        noButton.disabled = true;
+    };
+    const sendFeedback = (value) => {
+        if (typeof ga !== 'function') return;
+        const args = {
+            command: 'send',
+            hitType: 'event',
+            category: 'Helpful',
+            action: 'click',
+            label: window.location.pathname,
+            value: value
+        };
+        ga(args.command, args.hitType, args.category, args.action, args.label, args.value);
+    };
+    yesButton.addEventListener('click', () => {
+        yesResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(1);
+    });
+    noButton.addEventListener('click', () => {
+        noResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(0);
+    });
+</script>
+
+
+        <br>
+
+        <!--div class="text-muted mt-5 pt-3 border-top">Last modified July 3, 2019: <a
+                href="https://github.com/google/docsy-example/commit/d6aa89c8b24089d7e6741030864eff209465e896">Added
+            links to user guide repo (d6aa89c)</a>
+        </div-->
+    </div>
+
+
+			</main>
+
+		</div>
+	</div>
+
+
+	
+    <footer class="bg-dark py-5 row d-print-none">
+        <div class="container-fluid mx-sm-5">
+            <div class="row">
+                <div class="col-6 col-sm-4 text-xs-center order-sm-2">
+
+
+                    <ul class="list-inline mb-0">
+                        
+                        
+                        
+                    </ul>
+
+
+                </div>
+                <div class="col-6 col-sm-4 text-right text-xs-center order-sm-3">
+
+
+                    <ul class="list-inline mb-0">
+
+                        
+
+                        
+
+
+                    </ul>
+
+
+                </div>
+                <div class="col-12 col-sm-4 text-center py-2 order-sm-2">
+
+                        <small class="text-white">built with <a href="https://doctoolchain.org">docToolchain</a></small>
+
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../../js/popper.min.js"></script>
+    <script src="../../js/bootstrap.min.js"></script>
+
+
+    <script src="../../js/main.min.b5fc1b29d2465835844254bd4d804738eaf24c0cec53009b4c6899989be55a47.js"></script>
+    <script src="../../js/blocks.js" ></script>
+    <script src="../../js/prettify.js"></script>
+    <script src="../../js/copy-n-paste.js"></script>
+    <script src="../../js/submenucollapse.js"></script>
+
+    <!-- docToolchain v4 — colour-scheme toggle -->
+    <script>
+        function dtcToggleTheme() {
+            var root = document.documentElement;
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('dtc-theme', next); } catch (e) {}
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = next === 'dark' ? '☀️' : '🌙';
+            });
+        }
+        // sync icon with the theme applied in <head>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = dark ? '☀️' : '🌙';
+            });
+        });
+    </script>
+
+
+</body>
+</html>

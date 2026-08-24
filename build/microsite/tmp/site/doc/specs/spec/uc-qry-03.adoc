@@ -1,0 +1,406 @@
+:jbake-status: draft
+:jbake-order: -1
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: UC-QRY-03: Ausleihen eines Mitglieds abfragen
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+:toc: left
+:toclevels: 3
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== UC-QRY-03: Ausleihen eines Mitglieds abfragen
+:description: Spezifikation des Anwendungsfalls "Ausleihen eines Mitglieds abfragen" im Leihgut-Werkzeugverleih
+:toc: left
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+
+=== UC-QRY-03: Ausleihen eines Mitglieds abfragen
+
+==== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Merkmal | Beschreibung
+
+| *Primary Actor*
+| Thekendienst (prüft aktive Ausleihen eines Mitglieds) / Sabine (Mitglied, prüft eigene Ausleihen)
+
+| *Scope*
+| Leihgut-System (Werkzeugverleih)
+
+| *Level*
+| User Goal
+
+| *Trigger*
+| Der Thekendienst möchte vor einer neuen Ausleihe wissen, wie viele Ausleihen ein Mitglied bereits hat. Oder: Sabine möchte sehen, welche Gegenstände sie aktuell ausgeliehen hat und ob eine Ausleihe überfällig ist.
+
+| *Stakeholders und Interessen*
+a|
+* *Thekendienst* – möchte auf einen Blick erkennen, ob das Ausleihlimit (BR-LND-02) bereits erreicht ist, und überfällige Ausleihen identifizieren.
+* *Sabine (Mitglied)* – möchte ihre laufenden Ausleihen einsehen, Rückgabefristen prüfen und erkennen, ob sie gesperrt ist oder zu werden droht.
+* *Verein / Verwaltung* – möchte sicherstellen, dass der Überblick über aktive Ausleihen jederzeit korrekt und vollständig ist.
+
+| *Vorbedingungen*
+a|
+* Die Session ist aktiv (Header `X-Role: thekendienst` oder `X-Role: mitglied`).
+* `mitgliedId` ist bekannt und wird als Query-Parameter übergeben.
+
+| *Erfolgsgarantie (Postconditions)*
+a|
+* Die Antwort enthält eine Liste der Ausleihen des Mitglieds, gefiltert nach optionalem `status`.
+* Pro Ausleihe sind `ueberfaellig` (berechnet aus `rueckgabefrist` vs. heutigem Datum) und `verlaengert` korrekt gesetzt.
+* Der Systemzustand bleibt unverändert (reine Leseoperation).
+
+| *Minimale Garantie (Misserfolg)*
+a|
+* Der Systemzustand bleibt unverändert.
+* Eine strukturierte Fehlerantwort mit HTTP-Fehlercode und `fehlercode` wird zurückgegeben.
+|===
+
+===== Haupterfolgsszenario
+
+[cols="^1,4", options="header"]
+|===
+| Schritt | Beschreibung
+
+| 1 | Thekendienst oder Mitglied sendet `GET /ausleihen?mitgliedId={mitgliedId}` mit optionalem `status`-Filter.
+| 2 | Das System prüft, ob `mitgliedId` übergeben wurde. +
+     _Wenn nicht → E1: Pflichtparameter fehlt._
+| 3 | Das System prüft, ob ein `status`-Parameter übergeben wurde. +
+     _Wenn ja → Enum-Validierung (Schritt 4); wenn nicht → Schritt 5._
+| 4 | Das System validiert den `status`-Wert gegen die erlaubte Enumeration. +
+     _Wenn ungültig → E2: Ungültiger Statuswert._
+| 5 | Das System fragt alle Ausleihen des Mitglieds ab. Wenn `status` übergeben, wird dieser als zusätzlicher Filter angewendet. +
+     Keine Ausleihen vorhanden → HTTP 200 mit leerer Liste (kein 404).
+| 6 | Das System berechnet für jede Ausleihe mit Status `aktiv`: +
+     `ueberfaellig = (rueckgabefrist < heutiges Datum)`.
+| 7 | Das System gibt HTTP 200 mit der Ausleihliste und Gesamtanzahl zurück.
+| 8 | Thekendienst erkennt auf einen Blick, ob das Mitglied überfällige Ausleihen hat oder das Limit von 3 aktiven Ausleihen ausgeschöpft ist.
+|===
+
+===== Erweiterungen (Alternativszenarien)
+
+[cols="^1,1,4", options="header"]
+|===
+| ID | Bedingung | Ablauf
+
+| *E1*
+| `mitgliedId` nicht übergeben
+| Das System gibt HTTP 400 / `UNGUELTIGE_ANFRAGE` zurück. Der Vorgang endet.
+
+| *E2*
+| `status`-Wert ungültig (außerhalb der erlaubten Enumeration)
+| Das System gibt HTTP 400 / `UNGUELTIGE_ANFRAGE` zurück. Der Vorgang endet.
+
+| *E3*
+| Keine Ausleihen für das Mitglied vorhanden
+| Das System gibt HTTP 200 mit `"total": 0` und einer leeren Liste zurück. `mitgliedId` wird blind vertraut – keine Existenzprüfung des Mitglieds.
+|===
+
+===== Referenzierte Geschäftsregeln
+
+[cols="1,4", options="header"]
+|===
+| Regel-ID | Beschreibung
+
+| BR-LND-02 | Ein Mitglied darf höchstens 3 Ausleihen gleichzeitig führen. Diese Abfrage zeigt die aktiven Ausleihen.
+| BR-LND-05 | Rückgabefrist = Ausgabedatum + Leihdauer der Kategorie. Basis für `ueberfaellig`.
+| BR-LND-06 | Eine Verlängerung ist einmal je Ausleihe möglich. Feld `verlaengert` spiegelt diesen Zustand.
+| BR-BLK-01 | Ein Mitglied ist gesperrt, sobald mindestens eine Ausleihe überfällig ist.
+| BR-BLK-02 | Überfällig: Rückgabefrist liegt vor dem heutigen Datum und der Gegenstand ist nicht zurückgegeben.
+| BR-DEP-01 | Kautionsbetrag in der Ausleihe vermerkt; wird nach Prüfung freigegeben.
+|===
+
+'''
+
+==== System-Use-Case: REST GET /ausleihen
+
+===== Eingabe
+
+[source,http]
+----
+GET /ausleihen?mitgliedId={mitgliedId}&status={status} HTTP/1.1
+X-Role: thekendienst | mitglied
+----
+
+.Query-Parameter
+[cols="1,1,1,3", options="header"]
+|===
+| Parameter | Typ | Pflicht | Beschreibung
+
+| `mitgliedId`
+| string
+| ja
+| ID des Mitglieds, dessen Ausleihen abgefragt werden. Das System vertraut der ID blind; es wird keine Existenzprüfung des Mitglieds durchgeführt.
+
+| `status`
+| string (Enum)
+| nein
+| Filtert auf einen bestimmten Ausleihstatus. +
+Erlaubte Werte: `aktiv`, `zurueckgegeben`, `abgeschlossen`.
+|===
+
+===== Validierung
+
+[cols="1,3,1", options="header"]
+|===
+| Prüfung | Bedingung | Fehler
+
+| `mitgliedId` vorhanden
+| `mitgliedId` muss als Query-Parameter übergeben werden und darf nicht leer sein.
+| HTTP 400 / `UNGUELTIGE_ANFRAGE`
+
+| `status`-Enum
+| Wenn `status` übergeben, muss der Wert einem der erlaubten Statuswerte entsprechen.
+| HTTP 400 / `UNGUELTIGE_ANFRAGE`
+|===
+
+===== Verarbeitung
+
+. `mitgliedId` auf Vorhandensein prüfen (→ Fehler wenn leer oder fehlend).
+. Wenn `status` übergeben: Enum-Validierung (→ Fehler bei ungültigem Wert).
+. Ausleihen des Mitglieds abfragen; wenn `status` übergeben, als zusätzlicher Filter anwenden.
+. Für jede Ausleihe mit Status `aktiv` berechnen: +
+  `ueberfaellig = (rueckgabefrist < LocalDate.now())`.
+. Ergebnismenge zusammenstellen.
+. `total` als Anzahl der Ergebnisse setzen.
+. HTTP 200 mit JSON-Antwort zurückgeben.
+
+NOTE: Mitglieder-Existenz wird nicht geprüft. Eine unbekannte `mitgliedId` liefert eine leere Liste mit HTTP 200.
+
+===== Erfolgsantwort
+
+[source,http]
+----
+HTTP/1.1 200 OK
+Content-Type: application/json
+----
+
+[source,json]
+----
+{
+  "total": 2,
+  "ausleihen": [
+    {
+      "ausleihId": "a-99",
+      "gegenstandId": "g-001",
+      "inventarnummer": "BH-001",
+      "kategorieName": "Bohrhammer",
+      "status": "aktiv",
+      "ausgabeDatum": "2026-08-20",
+      "rueckgabefrist": "2026-08-27",
+      "ueberfaellig": false,
+      "verlaengert": false,
+      "kautionBetragEur": 28
+    }
+  ]
+}
+----
+
+.Felder der Erfolgsantwort
+[cols="1,1,3", options="header"]
+|===
+| Feld | Typ | Beschreibung
+
+| `total`
+| integer
+| Anzahl der zurückgegebenen Ausleihen.
+
+| `ausleihen[].ausleihId`
+| string
+| Systemweite eindeutige ID der Ausleihe.
+
+| `ausleihen[].gegenstandId`
+| string
+| ID des ausgeliehenen Gegenstands.
+
+| `ausleihen[].inventarnummer`
+| string
+| Lesbare Kennung des Gegenstands.
+
+| `ausleihen[].kategorieName`
+| string
+| Anzeigename der Kategorie des Gegenstands.
+
+| `ausleihen[].status`
+| string
+| Aktueller Status der Ausleihe (`aktiv`, `zurueckgegeben`, `abgeschlossen`).
+
+| `ausleihen[].ausgabeDatum`
+| string (ISO 8601, Datum)
+| Datum der Ausgabe des Gegenstands.
+
+| `ausleihen[].rueckgabefrist`
+| string (ISO 8601, Datum)
+| Spätestes Rückgabedatum (Ausgabedatum + Leihdauer der Kategorie, BR-LND-05).
+
+| `ausleihen[].ueberfaellig`
+| boolean
+| `true`, wenn `rueckgabefrist` vor dem heutigen Datum liegt und Status `aktiv` ist. Sonst `false`.
+
+| `ausleihen[].verlaengert`
+| boolean
+| `true`, wenn die Ausleihe bereits einmal verlängert wurde (BR-LND-06). Sonst `false`.
+
+| `ausleihen[].kautionBetragEur`
+| integer
+| Hinterlegter Kautionsbetrag in Euro (BR-DEP-01).
+|===
+
+===== Fehlerantworten
+
+[cols="1,1,3", options="header"]
+|===
+| HTTP-Status | `fehlercode` | Beschreibung
+
+| 400
+| `UNGUELTIGE_ANFRAGE`
+| `mitgliedId` fehlt, ist leer, oder der `status`-Wert ist nicht in der erlaubten Enumeration enthalten.
+|===
+
+.Beispiel-Fehlerantwort (400)
+[source,json]
+----
+{
+  "fehlercode": "UNGUELTIGE_ANFRAGE",
+  "nachricht": "Der Parameter 'mitgliedId' ist erforderlich."
+}
+----
+
+'''
+
+==== Aktivitätsdiagramm
+
+[plantuml, uc-qry-03-activity, svg]
+----
+@startuml
+title UC-QRY-03: Ausleihen eines Mitglieds abfragen
+
+start
+
+:GET /ausleihen empfangen\n(mitgliedId, status?);
+
+if (mitgliedId vorhanden?) then (nein)
+  :HTTP 400\nUNGUELTIGE_ANFRAGE\n(mitgliedId fehlt);
+  stop
+endif
+
+if (status übergeben?) then (ja)
+  :Enum-Validierung\n(aktiv | zurueckgegeben | abgeschlossen);
+  if (status gültig?) then (nein)
+    :HTTP 400\nUNGUELTIGE_ANFRAGE\n(ungültiger Status);
+    stop
+  endif
+endif
+
+:Ausleihen des Mitglieds abfragen\n(Filter: mitgliedId AND status?);
+
+:Für jede aktive Ausleihe:\nueberfaellig = (rueckgabefrist < heute);
+
+:Ergebnismenge aufbauen\n(ausleihId, gegenstandId, inventarnummer,\nkategorieName, status, ausgabeDatum,\nrueckgabefrist, ueberfaellig, verlaengert,\nkautionBetragEur);
+
+:total = Anzahl Ergebnisse;
+
+:HTTP 200 mit Liste zurückgeben;
+
+if (total == 0?) then (ja)
+  note right: Leere Liste ist kein Fehler.\nUnbekannte mitgliedId → leere Liste.
+endif
+
+stop
+@enduml
+----
+
+'''
+
+==== Akzeptanzkriterien
+
+[source,gherkin]
+----
+# language: de
+Funktionalität: Ausleihen eines Mitglieds abfragen (UC-QRY-03)
+
+  Grundlage:
+    Angenommen das System enthält folgende Ausleihen für Mitglied "M-01":
+      | ausleihId | gegenstandId | inventarnummer | kategorieName | status       | ausgabeDatum | rueckgabefrist | verlaengert |
+      | a-99      | g-001        | BH-001         | Bohrhammer    | aktiv        | 2026-08-20   | 2026-08-27     | false       |
+      | a-100     | g-003        | SK-001         | Schlagbohrmaschine | abgeschlossen | 2026-07-01 | 2026-07-08 | false |
+    Und das heutige Datum ist "2026-08-25"
+
+  Szenario: Thekendienst fragt alle Ausleihen eines Mitglieds ab
+    Wenn der Thekendienst "GET /ausleihen?mitgliedId=M-01" aufruft
+    Dann erhält er HTTP 200
+    Und die Antwort enthält "total": 2
+    Und beide Ausleihen sind enthalten
+
+  Szenario: Filtern nach Status "aktiv" liefert nur aktive Ausleihen
+    Wenn der Thekendienst "GET /ausleihen?mitgliedId=M-01&status=aktiv" aufruft
+    Dann erhält er HTTP 200
+    Und die Antwort enthält "total": 1
+    Und die zurückgegebene Ausleihe hat die ausleihId "a-99"
+    Und das Feld "ueberfaellig" ist false
+
+  Szenario: ueberfaellig wird korrekt aus Rückgabefrist und heutigem Datum berechnet
+    Angenommen das heutige Datum ist "2026-09-01"
+    Wenn der Thekendienst "GET /ausleihen?mitgliedId=M-01&status=aktiv" aufruft
+    Dann erhält er HTTP 200
+    Und die Ausleihe "a-99" hat das Feld "ueberfaellig": true
+
+  Szenario: Unbekannte mitgliedId liefert eine leere Liste ohne Fehler
+    Wenn Sabine "GET /ausleihen?mitgliedId=M-unbekannt" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 0
+    Und die Liste "ausleihen" ist leer
+
+  Szenario: Fehlender Pflichtparameter mitgliedId führt zu Fehler
+    Wenn Sabine "GET /ausleihen" aufruft ohne Parameter
+    Dann erhält sie HTTP 400
+    Und der Fehlercode lautet "UNGUELTIGE_ANFRAGE"
+
+  Szenario: Ungültiger Statuswert führt zu Fehler
+    Wenn Sabine "GET /ausleihen?mitgliedId=M-01&status=gesperrt" aufruft
+    Dann erhält sie HTTP 400
+    Und der Fehlercode lautet "UNGUELTIGE_ANFRAGE"
+----
+
+'''
+
+==== EARS-Anforderungen
+
+[cols="1,1,4", options="header"]
+|===
+| ID | EARS-Typ | Anforderung
+
+| EARS-QRY-03-01
+| Ubiquitous
+| *Shall* das System den Parameter `mitgliedId` als Pflichtfeld behandeln und HTTP 400 zurückgeben, wenn er fehlt oder leer ist.
+
+| EARS-QRY-03-02
+| When
+| *When* die Anfrage einen `status`-Parameter enthält, *shall* das System den Wert gegen die Enumeration (`aktiv`, `zurueckgegeben`, `abgeschlossen`) prüfen und bei unbekanntem Wert HTTP 400 zurückgeben.
+
+| EARS-QRY-03-03
+| When
+| *When* die `mitgliedId` im System unbekannt ist, *shall* das System HTTP 200 mit `"total": 0` und einer leeren Liste zurückgeben, ohne einen Fehlercode zu setzen.
+
+| EARS-QRY-03-04
+| While
+| *While* eine Ausleihe den Status `aktiv` hat, *shall* das System das Feld `ueberfaellig` dynamisch berechnen als `true`, wenn `rueckgabefrist` vor dem aktuellen Systemdatum liegt.
+
+| EARS-QRY-03-05
+| If
+| *If* sowohl `mitgliedId` als auch `status` übergeben werden, *shall* das System nur Ausleihen zurückgeben, die gleichzeitig beiden Kriterien entsprechen.
+
+| EARS-QRY-03-06
+| Ubiquitous
+| *Shall* jede zurückgegebene Ausleihe die Felder `ausleihId`, `gegenstandId`, `inventarnummer`, `kategorieName`, `status`, `ausgabeDatum`, `rueckgabefrist`, `ueberfaellig`, `verlaengert` und `kautionBetragEur` enthalten.
+|===

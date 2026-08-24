@@ -1,0 +1,667 @@
+:jbake-status: draft
+:jbake-order: -1
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: UC-QRY-01: Gegenstand abfragen
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== UC-QRY-01: Gegenstand abfragen
+
+Dieser Use Case beschreibt die Abfrage eines Gegenstands im Leihgut-System — mit optionaler Ausgabefähigkeitsprüfung für ein bestimmtes Mitglied.
+Er ist der wichtigste Abfrage-Use-Case: Thekendienst-Mitarbeiter Karim muss in unter 30 Sekunden wissen, ob ein Gegenstand ausgegeben werden darf.
+
+=== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Element | Beschreibung
+
+| *Use-Case-ID*
+| UC-QRY-01
+
+| *Name*
+| Gegenstand abfragen
+
+| *Primärer Akteur*
+| Thekendienst (Karim) — auch Mitglied als sekundärer Akteur möglich
+
+| *Weitere Akteure*
+| Mitglied (liest eigene Ausgabefähigkeit ein), System (Leihgut-Backend)
+
+| *Stakeholder und Interessen*
+| +
+  Thekendienst: Will in unter 30 Sekunden wissen, ob der Gegenstand ausgegeben werden darf. +
+  Mitglied: Will prüfen, ob es einen Gegenstand ausleihen kann, bevor es zur Theke geht. +
+  Werkstattleitung: Will Wartungsfristen und Nutzungszähler einsehen.
+
+| *Vorbedingungen*
+| Der Gegenstand existiert im System. Der Aufrufer ist mit Rolle `thekendienst` oder `mitglied` authentifiziert.
+
+| *Auslöser*
+| Karim scannt die Inventarnummer des Gegenstands vor der Ausgabe.
+
+| *Minimalgarantie (Misserfolg)*
+| Das System gibt einen definierten Fehlerstatus zurück; kein Seiteneffekt wird ausgelöst.
+
+| *Erfolgsgarantie (Nachbedingung)*
+| Das System gibt den aktuellen Zustand des Gegenstands zurück, ggf. ergänzt um das vollständige Ausgabefähigkeitsergebnis für das angefragte Mitglied. Kein Systemzustand wird verändert.
+
+| *Haupterfolgsszenario*
+a|
+1. Karim öffnet die Ausleihmaske und scannt die Inventarnummer.
+2. Die Maske sendet `GET /gegenstaende/{gegenstandId}?mitgliedId={mitgliedId}` mit Rolle `thekendienst`.
+3. Das System lädt den Gegenstand, prüft alle BR-LND-Bedingungen für das Mitglied.
+4. Das System gibt `200 OK` mit vollständigem `ausgabepruefung`-Objekt zurück.
+5. Karim sieht `ausgabefaehig: true` und händigt den Gegenstand aus.
+
+| *Erweiterungen (Extensions)*
+a|
+*2a. mitgliedId fehlt (Basisabfrage):* +
+  Das System gibt Gegenstandsdaten ohne `ausgabepruefung` zurück (→ Schritt 4a).
+
+*3a. Gegenstand nicht gefunden:* +
+  Das System gibt `404 GEGENSTAND_NICHT_GEFUNDEN` zurück. Ablauf endet.
+
+*5a. ausgabefaehig = false:* +
+  `ausschlussGruende` listet alle Ablehnungsgründe auf. Karim informiert das Mitglied.
+
+*5b. Gegenstand ist für dieses Mitglied reserviert:* +
+  BR-LND-01 wertet den Status `reserviert` als `verfügbar` für dieses Mitglied; `ausgabefaehig` kann weiterhin `true` sein, wenn alle anderen Bedingungen erfüllt sind.
+
+*5c. Gegenstand ist für ein anderes Mitglied reserviert:* +
+  BR-LND-01 schlägt fehl; `GEGENSTAND_NICHT_VERFUEGBAR` erscheint in `ausschlussGruende`.
+
+| *Geprüfte Business Rules*
+| BR-LND-01, BR-LND-02, BR-LND-03, BR-LND-04, BR-MNT-04
+
+| *Frequenz*
+| Sehr hoch — jede Ausleihe beginnt mit diesem Aufruf; ca. 100 Aufrufe pro Stunde im Normalbetrieb.
+|===
+
+==== Haupterfolgsszenario (narrativ)
+
+Karim sucht in der Ausleihmaske nach dem Mitglied und scannt anschließend die Inventarnummer des Gegenstands.
+Die Maske kombiniert beide IDs zu einem einzigen GET-Aufruf an das Backend.
+Das System lädt Gegenstandsstammdaten und Kategorie, prüft sequenziell alle vier BR-LND-Bedingungen sowie BR-MNT-04 und baut das `ausgabepruefung`-Objekt auf.
+Sind alle Bedingungen erfüllt, erscheint `ausgabefaehig: true` in der Maske; Karim kann die Ausgabe direkt starten.
+Die Abfrage ist rein lesend — keine Reservierungsfristen werden verlängert, kein Zähler wird fortgeschrieben.
+
+==== Erweiterungen (tabellarisch)
+
+[cols="1,3", options="header"]
+|===
+| Schritt | Erweiterungsbedingung und Reaktion
+
+| 2a
+| *mitgliedId fehlt:* Antwort enthält nur Basisfelder (kein `ausgabefaehig`, kein `ausgabepruefung`). Weiter mit Schritt 4.
+
+| 3a
+| *Gegenstand nicht gefunden:* `404` mit Code `GEGENSTAND_NICHT_GEFUNDEN`. Ablauf endet.
+
+| 3b
+| *Mitglied unbekannt (mitgliedId existiert nicht):* Das System vertraut der übergebenen ID; fehlende Daten (z. B. keine Einweisung, kein aktives Konto) führen zu einzelnen `false`-Feldern in `ausgabepruefung`, nicht zu einem 404.
+
+| 5a
+| *Mehrere Ablehnungsgründe:* `ausschlussGruende` enthält alle zutreffenden Codes (z. B. `["MITGLIED_GESPERRT", "EINWEISUNG_FEHLT"]`). Karim erhält vollständige Information auf einen Blick.
+
+| 5b
+| *Gegenstand wartungsfällig (BR-MNT-04):* `WARTUNG_FAELLIG` erscheint in `ausschlussGruende`; `ausgabefaehig: false`.
+|===
+
+==== Business-Rule-Referenzen
+
+[cols="1,2,2", options="header"]
+|===
+| Regel-ID | Bezeichnung | Auswirkung auf ausgabepruefung
+
+| BR-LND-01
+| Gegenstand muss `verfügbar` oder `reserviert` für dieses Mitglied sein (inkl. BR-MNT-04)
+| `gegenstandVerfuegbar: false` → `GEGENSTAND_NICHT_VERFUEGBAR`
+
+| BR-LND-02
+| Mitglied hat weniger als 3 aktive Ausleihen
+| `ausleihlimitNichtErreicht: false` → `AUSLEIHLIMIT_ERREICHT`
+
+| BR-LND-03
+| Mitglied ist nicht gesperrt
+| `mitgliedNichtGesperrt: false` → `MITGLIED_GESPERRT`
+
+| BR-LND-04
+| Mitglied besitzt Einweisung, wenn Kategorie einweisungspflichtig
+| `einweisungVorhanden: false` → `EINWEISUNG_FEHLT`
+
+| BR-MNT-04
+| Nutzungszähler hat Wartungsintervall nicht überschritten
+| Fließt in BR-LND-01 ein → `WARTUNG_FAELLIG`
+|===
+
+---
+
+=== System-Use-Case: REST GET /gegenstaende/{gegenstandId}
+
+==== Übersicht
+
+[cols="1,3"]
+|===
+| Methode | `GET`
+| Pfad | `/gegenstaende/{gegenstandId}`
+| Query-Parameter | `mitgliedId` (optional)
+| Header | `X-Role: thekendienst \| mitglied`
+| Idempotent | Ja
+| Zustandsänderung | Keine — rein lesende Operation
+|===
+
+==== Eingabe und Validierung
+
+[cols="1,1,1,3", options="header"]
+|===
+| Parameter | Typ | Pflicht | Validierungsregel
+
+| `gegenstandId`
+| Path-Parameter, String
+| Ja
+| Muss einem vorhandenen Gegenstand entsprechen; andernfalls `404`.
+
+| `mitgliedId`
+| Query-Parameter, String
+| Nein
+| Wird ohne eigene Existenzprüfung übernommen. Fehlerhafte oder unbekannte IDs führen nicht zu `404`, sondern zu negativen Einzelprüfungen in `ausgabepruefung`.
+
+| `X-Role`
+| HTTP-Header, Enum
+| Ja
+| Erlaubte Werte: `thekendienst`, `mitglied`. Andere Werte → `403`.
+|===
+
+==== Variante A: Basisabfrage (ohne mitgliedId)
+
+Gibt Stammdaten und Kategorieinformationen des Gegenstands zurück. Keine Ausgabefähigkeitsprüfung.
+
+*Response 200 OK*
+
+[source,json]
+----
+{
+  "gegenstandId": "g-001",
+  "inventarnummer": "BH-001",
+  "status": "verfügbar",
+  "kategorie": {
+    "id": "kat-42",
+    "name": "Bohrhammer",
+    "leihdauerTage": 7,
+    "einweisungspflichtig": true
+  },
+  "kautionBetragEur": 28,
+  "nutzungszaehler": 12,
+  "wartungsintervallAnzahl": 50
+}
+----
+
+[cols="1,1,3", options="header"]
+|===
+| Feld | Typ | Bedeutung
+
+| `gegenstandId`
+| String
+| Interne ID des Gegenstands.
+
+| `inventarnummer`
+| String
+| Menschenlesbare Inventarnummer (z. B. `BH-001`).
+
+| `status`
+| Enum
+| Aktueller Zustand: `verfügbar`, `ausgeliehen`, `reserviert`, `wartung`, `ausgemustert`.
+
+| `kategorie.id`
+| String
+| ID der Gerätekategorie.
+
+| `kategorie.name`
+| String
+| Bezeichnung der Kategorie.
+
+| `kategorie.leihdauerTage`
+| Integer
+| Maximale Leihdauer in Tagen.
+
+| `kategorie.einweisungspflichtig`
+| Boolean
+| `true` → Einweisung gemäß BR-LND-04 erforderlich.
+
+| `kautionBetragEur`
+| Decimal
+| Kaution in Euro.
+
+| `nutzungszaehler`
+| Integer
+| Anzahl der bisherigen Ausleihen seit letzter Wartung.
+
+| `wartungsintervallAnzahl`
+| Integer
+| Ausleihen bis zur nächsten Pflichtpartung (BR-MNT-04).
+|===
+
+==== Variante B: Ausgabefähigkeitsprüfung (mit mitgliedId)
+
+Führt zusätzlich alle BR-LND-Prüfungen durch und gibt das vollständige `ausgabepruefung`-Objekt zurück.
+
+*Response 200 OK*
+
+[source,json]
+----
+{
+  "gegenstandId": "g-001",
+  "inventarnummer": "BH-001",
+  "status": "verfügbar",
+  "kategorie": {
+    "id": "kat-42",
+    "name": "Bohrhammer",
+    "leihdauerTage": 7,
+    "einweisungspflichtig": true
+  },
+  "kautionBetragEur": 28,
+  "nutzungszaehler": 12,
+  "ausgabefaehig": true,
+  "ausgabepruefung": {
+    "gegenstandVerfuegbar": true,
+    "mitgliedNichtGesperrt": true,
+    "ausleihlimitNichtErreicht": true,
+    "einweisungVorhanden": true,
+    "ausschlussGruende": []
+  }
+}
+----
+
+*Beispiel: Ausgabefähig = false (mehrere Gründe)*
+
+[source,json]
+----
+{
+  "gegenstandId": "g-007",
+  "inventarnummer": "SB-003",
+  "status": "verfügbar",
+  "kategorie": {
+    "id": "kat-17",
+    "name": "Stichsäge",
+    "leihdauerTage": 5,
+    "einweisungspflichtig": true
+  },
+  "kautionBetragEur": 15,
+  "nutzungszaehler": 12,
+  "ausgabefaehig": false,
+  "ausgabepruefung": {
+    "gegenstandVerfuegbar": true,
+    "mitgliedNichtGesperrt": false,
+    "ausleihlimitNichtErreicht": true,
+    "einweisungVorhanden": false,
+    "ausschlussGruende": ["MITGLIED_GESPERRT", "EINWEISUNG_FEHLT"]
+  }
+}
+----
+
+[cols="1,1,3", options="header"]
+|===
+| Feld | Typ | Bedeutung
+
+| `ausgabefaehig`
+| Boolean
+| `true` genau dann, wenn alle vier Einzelprüfungen `true` sind.
+
+| `ausgabepruefung.gegenstandVerfuegbar`
+| Boolean
+| BR-LND-01 + BR-MNT-04: Gegenstand ist `verfügbar` oder für dieses Mitglied `reserviert` und nicht wartungsfällig.
+
+| `ausgabepruefung.mitgliedNichtGesperrt`
+| Boolean
+| BR-LND-03: Mitglied hat keinen aktiven Sperrvermerk.
+
+| `ausgabepruefung.ausleihlimitNichtErreicht`
+| Boolean
+| BR-LND-02: Mitglied hat weniger als 3 aktive Ausleihen.
+
+| `ausgabepruefung.einweisungVorhanden`
+| Boolean
+| BR-LND-04: Einweisung liegt vor oder Kategorie ist nicht einweisungspflichtig.
+
+| `ausgabepruefung.ausschlussGruende`
+| String[]
+| Alle zutreffenden Ablehnungscodes. Leer, wenn `ausgabefaehig: true`.
+|===
+
+==== Ausschlussgründe (Enum-Werte)
+
+[cols="1,3", options="header"]
+|===
+| Code | Bedeutung
+
+| `GEGENSTAND_NICHT_VERFUEGBAR`
+| Gegenstand ist `ausgeliehen`, `wartung`, `ausgemustert` oder für ein anderes Mitglied `reserviert` (BR-LND-01).
+
+| `WARTUNG_FAELLIG`
+| Nutzungszähler hat Wartungsintervall erreicht oder überschritten (BR-MNT-04, fließt in BR-LND-01 ein).
+
+| `MITGLIED_GESPERRT`
+| Mitglied hat aktiven Sperrvermerk (BR-LND-03).
+
+| `AUSLEIHLIMIT_ERREICHT`
+| Mitglied hat bereits 3 aktive Ausleihen (BR-LND-02).
+
+| `EINWEISUNG_FEHLT`
+| Einweisungspflichtige Kategorie, aber keine gültige Einweisung für das Mitglied (BR-LND-04).
+|===
+
+==== Fehlerantworten
+
+[cols="1,1,3", options="header"]
+|===
+| HTTP-Status | Fehlercode | Bedingung
+
+| `404 Not Found`
+| `GEGENSTAND_NICHT_GEFUNDEN`
+| Kein Gegenstand mit der angegebenen `gegenstandId` im System vorhanden.
+
+| `403 Forbidden`
+| `ROLLE_NICHT_ERLAUBT`
+| `X-Role`-Header fehlt oder enthält einen nicht erlaubten Wert.
+
+| `400 Bad Request`
+| `PARAMETER_UNGUELTIG`
+| `gegenstandId` hat ein ungültiges Format.
+|===
+
+*Fehler-Antwortstruktur (Beispiel):*
+
+[source,json]
+----
+{
+  "fehlerCode": "GEGENSTAND_NICHT_GEFUNDEN",
+  "nachricht": "Kein Gegenstand mit ID 'g-999' gefunden.",
+  "timestamp": "2025-07-14T09:23:00Z"
+}
+----
+
+==== Hinweis: mitgliedId wird blind vertraut
+
+Eine unbekannte `mitgliedId` löst keinen `404` aus.
+Das System wertet fehlende Mitgliedsdaten als negative Einzelprüfungen (z. B. keine Einweisung vorhanden → `einweisungVorhanden: false`).
+Das verhindert IDOR-Enumeration über den Abfrageendpunkt.
+
+==== Performanzanforderung
+
+Das System muss `GET /gegenstaende/{gegenstandId}` im 95. Perzentil in unter 300 ms beantworten, gemessen unter einer Last von 100 gleichzeitigen Aufrufen bei einem Datenbestand von 400 Gegenständen und 800 Mitgliedern.
+
+---
+
+=== Aktivitätsdiagramm
+
+[plantuml, uc-qry-01-activity, svg]
+....
+@startuml
+skinparam defaultFontName Arial
+skinparam ArrowColor #333333
+skinparam ActivityBackgroundColor #F9F9F9
+skinparam ActivityBorderColor #666666
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #F9A825
+
+title UC-QRY-01: Gegenstand abfragen — Aktivitätsdiagramm
+
+start
+
+:GET /gegenstaende/{gegenstandId}\nempfangen;
+
+:Gegenstand anhand gegenstandId laden;
+
+if (Gegenstand gefunden?) then (nein)
+  :404 GEGENSTAND_NICHT_GEFUNDEN\nzurückgeben;
+  stop
+else (ja)
+endif
+
+:Basisfelder befüllen\n(gegenstandId, inventarnummer,\nstatus, kategorie,\nkautionBetragEur, nutzungszaehler);
+
+if (mitgliedId im Query-Parameter?) then (nein)
+  :Response ohne ausgabepruefung\nzusammenstellen;
+  :200 OK zurückgeben;
+  stop
+else (ja)
+endif
+
+note right
+  Ausgabefähigkeitsprüfung
+  (alle BR-LND-Bedingungen)
+end note
+
+:ausschlussGruende = [] initialisieren;
+
+partition "BR-LND-01 + BR-MNT-04: Gegenstand verfügbar?" {
+  if (status == 'verfügbar'?) then (ja)
+    :gegenstandVerfuegbar = true;
+  else (nein)
+    if (status == 'reserviert' AND\nReservierung für dieses Mitglied?) then (ja)
+      :gegenstandVerfuegbar = true;
+    else (nein)
+      :gegenstandVerfuegbar = false;
+      :ausschlussGruende += GEGENSTAND_NICHT_VERFUEGBAR;
+    endif
+  endif
+
+  if (nutzungszaehler >= wartungsintervallAnzahl?) then (ja)
+    :gegenstandVerfuegbar = false;
+    :ausschlussGruende += WARTUNG_FAELLIG\n(wenn nicht bereits gesetzt);
+  endif
+}
+
+partition "BR-LND-03: Mitglied nicht gesperrt?" {
+  if (Mitglied hat Sperrvermerk?) then (ja)
+    :mitgliedNichtGesperrt = false;
+    :ausschlussGruende += MITGLIED_GESPERRT;
+  else (nein)
+    :mitgliedNichtGesperrt = true;
+  endif
+}
+
+partition "BR-LND-02: Ausleihlimit nicht erreicht?" {
+  if (aktive Ausleihen des Mitglieds >= 3?) then (ja)
+    :ausleihlimitNichtErreicht = false;
+    :ausschlussGruende += AUSLEIHLIMIT_ERREICHT;
+  else (nein)
+    :ausleihlimitNichtErreicht = true;
+  endif
+}
+
+partition "BR-LND-04: Einweisung vorhanden?" {
+  if (Kategorie einweisungspflichtig?) then (ja)
+    if (Einweisung für Mitglied vorhanden?) then (ja)
+      :einweisungVorhanden = true;
+    else (nein)
+      :einweisungVorhanden = false;
+      :ausschlussGruende += EINWEISUNG_FEHLT;
+    endif
+  else (nein)
+    :einweisungVorhanden = true;
+  endif
+}
+
+if (ausschlussGruende leer?) then (ja)
+  :ausgabefaehig = true;
+else (nein)
+  :ausgabefaehig = false;
+endif
+
+:Response mit ausgabepruefung\n(alle Einzelfelder + ausschlussGruende)\nzusammenstellen;
+
+:200 OK zurückgeben;
+
+stop
+@enduml
+....
+
+---
+
+=== Akzeptanzkriterien
+
+==== Szenario 1: Gegenstand nicht gefunden
+
+[source,gherkin]
+----
+Feature: UC-QRY-01 Gegenstand abfragen
+
+  Scenario: Gegenstand nicht gefunden
+    Given kein Gegenstand mit ID "g-999" existiert im System
+    When GET /gegenstaende/g-999 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 404
+    And der Antwort-Body enthält "fehlerCode": "GEGENSTAND_NICHT_GEFUNDEN"
+----
+
+==== Szenario 2: Basisabfrage ohne mitgliedId
+
+[source,gherkin]
+----
+  Scenario: Basisabfrage gibt Stammdaten ohne Ausgabepruefung zurück
+    Given Gegenstand "g-001" mit Inventarnummer "BH-001" und Status "verfügbar" existiert
+    When GET /gegenstaende/g-001 ohne mitgliedId mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And der Antwort-Body enthält "gegenstandId": "g-001"
+    And der Antwort-Body enthält "inventarnummer": "BH-001"
+    And der Antwort-Body enthält "status": "verfügbar"
+    And der Antwort-Body enthält kein Feld "ausgabefaehig"
+    And der Antwort-Body enthält kein Feld "ausgabepruefung"
+----
+
+==== Szenario 3: Ausgabefähig = true (alle Bedingungen erfüllt)
+
+[source,gherkin]
+----
+  Scenario: Ausgabefähigkeitsprüfung erfolgreich — alle BR-LND-Bedingungen erfüllt
+    Given Gegenstand "g-001" hat Status "verfügbar" und nutzungszaehler 12 bei wartungsintervallAnzahl 50
+    And Mitglied "m-042" ist nicht gesperrt
+    And Mitglied "m-042" hat 1 aktive Ausleihe
+    And Kategorie "kat-42" ist einweisungspflichtig
+    And Mitglied "m-042" besitzt eine gültige Einweisung für Kategorie "kat-42"
+    When GET /gegenstaende/g-001?mitgliedId=m-042 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And "ausgabefaehig" ist true
+    And "ausgabepruefung.gegenstandVerfuegbar" ist true
+    And "ausgabepruefung.mitgliedNichtGesperrt" ist true
+    And "ausgabepruefung.ausleihlimitNichtErreicht" ist true
+    And "ausgabepruefung.einweisungVorhanden" ist true
+    And "ausgabepruefung.ausschlussGruende" ist eine leere Liste
+----
+
+==== Szenario 4: Ausgabefähig = false mit mehreren Ablehnungsgründen
+
+[source,gherkin]
+----
+  Scenario: Ausgabefähigkeitsprüfung schlägt fehl — Mitglied gesperrt und Einweisung fehlt
+    Given Gegenstand "g-007" hat Status "verfügbar"
+    And Mitglied "m-099" ist gesperrt
+    And Kategorie "kat-17" ist einweisungspflichtig
+    And Mitglied "m-099" besitzt keine Einweisung für Kategorie "kat-17"
+    When GET /gegenstaende/g-007?mitgliedId=m-099 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And "ausgabefaehig" ist false
+    And "ausgabepruefung.mitgliedNichtGesperrt" ist false
+    And "ausgabepruefung.einweisungVorhanden" ist false
+    And "ausgabepruefung.ausschlussGruende" enthält "MITGLIED_GESPERRT"
+    And "ausgabepruefung.ausschlussGruende" enthält "EINWEISUNG_FEHLT"
+----
+
+==== Szenario 5: Gegenstand reserviert für genau dieses Mitglied — ausgabefaehig = true
+
+[source,gherkin]
+----
+  Scenario: Reservierter Gegenstand ist ausgabefähig für das reservierende Mitglied
+    Given Gegenstand "g-003" hat Status "reserviert"
+    And die Reservierung von "g-003" gehört Mitglied "m-010"
+    And Mitglied "m-010" ist nicht gesperrt
+    And Mitglied "m-010" hat 0 aktive Ausleihen
+    And Kategorie "kat-05" ist nicht einweisungspflichtig
+    When GET /gegenstaende/g-003?mitgliedId=m-010 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And "ausgabefaehig" ist true
+    And "ausgabepruefung.gegenstandVerfuegbar" ist true
+    And "ausgabepruefung.ausschlussGruende" ist eine leere Liste
+----
+
+==== Szenario 6: Gegenstand reserviert für ein anderes Mitglied — ausgabefaehig = false
+
+[source,gherkin]
+----
+  Scenario: Reservierter Gegenstand ist nicht ausgabefähig für ein fremdes Mitglied
+    Given Gegenstand "g-003" hat Status "reserviert"
+    And die Reservierung von "g-003" gehört Mitglied "m-010"
+    And Mitglied "m-055" ist nicht gesperrt
+    And Mitglied "m-055" hat 0 aktive Ausleihen
+    When GET /gegenstaende/g-003?mitgliedId=m-055 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And "ausgabefaehig" ist false
+    And "ausgabepruefung.gegenstandVerfuegbar" ist false
+    And "ausgabepruefung.ausschlussGruende" enthält "GEGENSTAND_NICHT_VERFUEGBAR"
+----
+
+==== Szenario 7: Gegenstand wartungsfällig — ausgabefaehig = false
+
+[source,gherkin]
+----
+  Scenario: Wartungsfälliger Gegenstand ist nicht ausgabefähig
+    Given Gegenstand "g-012" hat Status "verfügbar"
+    And nutzungszaehler von "g-012" ist 50 und wartungsintervallAnzahl ist 50
+    And Mitglied "m-020" ist nicht gesperrt und hat 0 aktive Ausleihen
+    When GET /gegenstaende/g-012?mitgliedId=m-020 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And "ausgabefaehig" ist false
+    And "ausgabepruefung.gegenstandVerfuegbar" ist false
+    And "ausgabepruefung.ausschlussGruende" enthält "WARTUNG_FAELLIG"
+----
+
+---
+
+=== EARS-Anforderungen
+
+[cols="1,1,3", options="header"]
+|===
+| ID | EARS-Typ | Anforderung
+
+| EARS-QRY-01-01
+| When
+| *When* ein Aufrufer `GET /gegenstaende/{gegenstandId}` ohne `mitgliedId` sendet, *shall* das System den Gegenstand mit Stammdaten und Kategorie zurückgeben, ohne ein `ausgabepruefung`-Objekt zu erzeugen.
+
+| EARS-QRY-01-02
+| When
+| *When* ein Aufrufer `GET /gegenstaende/{gegenstandId}?mitgliedId={mitgliedId}` sendet und der Gegenstand existiert, *shall* das System alle BR-LND-Bedingungen (BR-LND-01 bis BR-LND-04 sowie BR-MNT-04) in einer einzigen atomaren Prüfung auswerten und das vollständige `ausgabepruefung`-Objekt zurückgeben.
+
+| EARS-QRY-01-03
+| If
+| *If* der Gegenstand mit der angegebenen `gegenstandId` nicht im System existiert, *shall* das System mit HTTP 404 und dem Fehlercode `GEGENSTAND_NICHT_GEFUNDEN` antworten.
+
+| EARS-QRY-01-04
+| While
+| *While* `ausgabefaehig` ausgewertet wird, *shall* das System alle zutreffenden Ablehnungsgründe in `ausschlussGruende` sammeln, sodass die Liste niemals nur einen Grund enthält, wenn mehrere Bedingungen gleichzeitig nicht erfüllt sind.
+
+| EARS-QRY-01-05
+| Shall
+| Das System *shall* `GET /gegenstaende/{gegenstandId}` im 95. Perzentil in weniger als 300 ms beantworten, gemessen unter einer Last von 100 gleichzeitigen Aufrufen bei einem Datenbestand von 400 Gegenständen und 800 Mitgliedern.
+
+| EARS-QRY-01-06
+| When
+| *When* `status` des Gegenstands `reserviert` ist und die Reservierung dem angefragten Mitglied gehört, *shall* das System `gegenstandVerfuegbar` als `true` werten (BR-LND-01).
+
+| EARS-QRY-01-07
+| When
+| *When* `status` des Gegenstands `reserviert` ist und die Reservierung einem anderen Mitglied gehört, *shall* das System `gegenstandVerfuegbar` als `false` werten und `GEGENSTAND_NICHT_VERFUEGBAR` in `ausschlussGruende` aufnehmen (BR-LND-01).
+
+| EARS-QRY-01-08
+| Shall
+| Das System *shall* den Endpunkt als rein lesende Operation implementieren; `GET /gegenstaende/{gegenstandId}` *shall* keinerlei Zustandsänderung auslösen — insbesondere keine Verlängerung von Reservierungsfristen und keine Fortschreibung des Nutzungszählers.
+|===

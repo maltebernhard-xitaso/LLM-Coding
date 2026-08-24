@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="de">
+<head>
+    
+    <!-- sourceuri: specs/spec/uc-cat-01.html -->
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+    <meta content="jbake" name="generator">
+    <meta content="INDEX, FOLLOW" name="ROBOTS">
+
+    <title>UC-CAT-01: Kategorie anlegen</title>
+    <meta content="docToolchain" property="og:title">
+    <meta content="build your dev docs the easy way..." property="og:description">
+    <meta content="website" property="og:type">
+    <meta content="docToolchain" property="og:site_name">
+    <meta content="docToolchain" itemprop="name">
+    <meta content="build your dev docs the easy way..." itemprop="description">
+    <meta content="summary" name="twitter:card">
+    <meta content="docToolchain" name="twitter:title">
+    <meta content="build your dev docs the easy way..." name="twitter:description">
+
+    <link as="style"
+        href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        rel="preload">
+    <link href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        integrity=""
+        rel="stylesheet">
+    <link href="../../css/asciidoctor.css" rel="stylesheet">
+    <link href="../../css/prettify.css" rel="stylesheet">
+    <link href="../../css/theme-v4.css" rel="stylesheet">
+
+    <!-- favicon generated with https://www.favicon-generator.org/ -->
+    <link rel="shortcut icon" href="../../favicon.ico">
+    <link rel="apple-touch-icon" sizes="57x57" href="../../apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="../../apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="../../apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="../../apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="../../apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="../../apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="../../apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="../../apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="../../ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <script src="../../js/jquery-3.5.1.min.js"></script>
+    <style>
+    div.bg-light {
+        background-color: rgba(127, 180, 224, 0.3) !important;
+    }
+
+    /* for blog posts */
+    span.blogtag {
+        border-radius: 10px;
+        background-color: #30638E;
+        color: white;
+        padding: 5px 10px;
+    }
+
+    span.blogblogtag a {
+        color: white;
+        padding: 0
+    }
+
+    span.blogtag span {
+        margin-left: 10px;
+        border-radius: 10px;
+        background-color: white;
+        color: #30638E;
+    }
+
+    div.td-toc {
+        height: calc(100vh - 5rem) !important;
+    }
+
+    div#toctitle {
+        display: none
+    }
+
+    #td-section-nav {
+        max-height: calc(100vh - 4rem);
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    .td-page-meta {
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    #td-section-nav ul.td-sidebar-nav__section {
+        padding-left: 0;
+    }
+
+    span.navbar-logo {
+        padding-right: 1.5em;
+    }
+
+    .match {
+        font-size: smaller;
+    }
+
+    .admonitionblock td.icon .fa:before {
+        font-size: xxx-large;
+    }
+    </style>
+
+    <style>
+    div.openblock.primary div.content, div.openblock.secondary div.content {
+        border: 1px solid #7a2518;
+        padding: 5px;
+    }
+
+    div.openblock.primary div.content div.content, div.openblock.secondary div.content div.content {
+        border: 0 solid #7a2518;
+        padding: 0;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .switch {
+        border-width: 1px 1px 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+        display: inline-block;
+    }
+
+    .switch--item {
+        padding: 2px 10px;
+        background-color: #ffffff;
+        color: #7a2518;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .switch--item:not(:first-child) {
+        border-width: 0 0 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+    }
+
+    .switch--item.selected {
+        background-color: #7a2519;
+        color: #ffffff;
+    }
+    </style>
+
+    <!-- copy-n-paste.js -->
+    <style>
+        div.listingblock {
+            position: relative;
+        }
+        div.listingblock > span.icon {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            visibility: hidden;
+            z-index: 2;
+            cursor: pointer;
+        }
+        div.listingblock:hover > span.icon {
+            visibility: visible;
+        }
+        div.listingblock div.content pre {
+            margin: 0;
+        }
+    </style>
+    <style>
+        .td-sidebar-nav__section {
+            padding-left: 9px;
+        }
+        details {
+            margin-left: 10px;
+        }
+        summary {
+            cursor: pointer;
+            padding-left: 10px; /* Erhöhter linker Padding für den Pfeil */
+            list-style: none;
+            position: relative; /* Für absolute Positionierung des Pfeils */
+        }
+        summary::before {
+            content: '>';
+            position: absolute;
+            left: 10px; /* Position des Pfeils */
+            top: 50%;
+            transform: translateY(-50%) translateX(-120%);
+            transition: transform 0.3s;
+        }
+        details[open] > summary::before {
+            transform: translateY(-50%) translateX(-120%) rotate(90deg);
+        }
+    </style>
+
+    <!-- docToolchain v4 theme overlay — self-hosted fonts (no Google CDN) -->
+    <link href="../../css/fonts.css" rel="stylesheet">
+    <link href="../../css/doctoolchain-v4.css" rel="stylesheet">
+
+    <!-- brand customization from docToolchainConfig.groovy (microsite.color* / microsite.font*) -->
+    <!-- dtc:theme-config:start -->
+    
+    
+    <!-- dtc:theme-config:end -->
+    <script>
+        // apply persisted colour scheme before first paint (no flash)
+        (function () {
+            try {
+                var t = localStorage.getItem('dtc-theme');
+                if (!t) {
+                    t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+</head>
+
+<body onload="prettyPrint()" class="td-section">
+<header>
+	
+<nav class="js-navbar-scroll navbar navbar-expand navbar-dark flex-column flex-md-row td-navbar">
+    <a class="navbar-brand" href="../../index.html">
+        <span class="navbar-logo"><img src="../../images/doctoolchain-logo-blue.png" alt="Leihgut" width="32px" /></span><span
+            class="font-weight-bold">Leihgut</span>
+    </a>
+    <div class="td-navbar-nav-scroll ml-md-auto" id="main_navbar">
+        <ul class="navbar-nav mt-2 mt-lg-0">
+    <li class="nav-item mr-4 mb-2 mb-lg-0"><!--img src="../../images/status.png" alt="status" width="16" height="16" onerror="this.style.display='none'"--></li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/prd.html"><span>Leihgut</span></a>
+            </li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/spec/00-business-rules.html"><span>specs</span></a>
+            </li>
+
+        </ul>
+    </div>
+    <div class="navbar-nav d-none d-lg-block" >
+    
+        <form action="../../search.html">
+        <input aria-label="Search this site…" autocomplete="off" class="form-control td-search-input"
+               placeholder=" Search this site…" type="search" name="q">
+        </form>
+    
+    </div>
+    <button type="button" class="dtc-theme-toggle" aria-label="Toggle colour scheme" onclick="dtcToggleTheme()">🌙</button>
+</nav>
+
+</header>
+<div class="container-fluid td-outer">
+	<div class="td-main">
+		<div class="row flex-xl-nowrap">
+			<div class="col-12 col-md-3 col-xl-2 td-sidebar d-print-none">
+				<div class="td-sidebar__inner" id="td-sidebar-menu" >
+					
+     
+        <form class="td-sidebar__search d-flex align-items-center d-lg-none" action="../../search.html">
+
+            <input aria-label="Search this site…" name="q" autocomplete="off" class="form-control td-search-input"
+                   placeholder=" Search this site…" type="search">
+
+
+            <button aria-controls="td-docs-nav" aria-expanded="false"
+                    aria-label="Toggle section navigation" class="btn btn-link td-sidebar__toggle d-md-none p-0 ml-3 fas fa-bars" data-target="#td-section-nav"
+                    data-toggle="collapse" type="button">
+            </button>
+        </form>
+    
+
+
+        <nav aria-label="Submenu" class="collapse td-sidebar-nav" id="td-section-nav" >
+
+            <ul class="td-sidebar-nav__section">
+                <li class="td-sidebar-nav__section-title">
+                    <span class="align-left pl-0 pr-2 pt-2 active td-sidebar-link td-sidebar-link__section">specs</span>
+                </li>
+                <li>
+                  <ul>
+                      <li class="collapse show" id="docs">
+                          
+                        <ul class="td-sidebar-nav__section ul-0">
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/00-business-rules.html" title="Business Rules"><span class="arc42-num">01</span> Business Rules</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/01-entity-model.html" title="Entity Model und Zustandsmaschinen"><span class="arc42-num">02</span> Entity Model und Zustandsmaschinen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/02-interface-contract.html" title="Schnittstellenvertrag: Systemweite API-Konventionen"><span class="arc42-num">03</span> Schnittstellenvertrag: Systemweite API-Konventionen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/03-validation-rules.html" title="Validierungsregeln (Querschnitt)"><span class="arc42-num">04</span> Validierungsregeln (Querschnitt)</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/04-audit-log.html" title="Audit-Log"><span class="arc42-num">05</span> Audit-Log</a>
+                                
+                            </li>
+                        </ul>
+                      </li>
+                  </ul>
+                <li>
+        </nav>
+
+				</div>
+			</div>
+			<div class="d-none d-xl-block col-xl-2 td-toc d-print-none">
+				<div class="td-page-meta ml-2 pb-1 pt-2 mb-0">
+					
+
+
+        
+
+        <hr />
+
+        <div id="toc" class="toc">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_uc_cat_01_kategorie_anlegen">UC-CAT-01: Kategorie anlegen</a>
+<ul class="sectlevel2">
+<li><a href="#_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</a></li>
+<li><a href="#_system_use_case_cli_leihgut_cli_kategorie_anlegen">System-Use-Case: CLI <code>leihgut-cli kategorie anlegen</code></a></li>
+<li><a href="#_aktivitätsdiagramm">Aktivitätsdiagramm</a></li>
+<li><a href="#_akzeptanzkriterien">Akzeptanzkriterien</a></li>
+<li><a href="#_ears_anforderungen">EARS-Anforderungen</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+
+
+
+
+				</div>
+			</div>
+			<main class="col-12 col-md-9 col-xl-8 pl-md-5" role="main">
+				    <nav aria-label="breadcrumb" class="d-none d-md-block d-print-none">
+        <ol class="breadcrumb spb-1">
+            <!--li aria-current="page" class="breadcrumb-item active">
+                <a href="https://example.docsy.dev/docs/">Documentation</a>
+            </li-->
+
+        </ol>
+    </nav>
+
+
+    <div class="td-content">
+        <p>
+            
+<div class="sect1">
+<h2 id="_uc_cat_01_kategorie_anlegen">UC-CAT-01: Kategorie anlegen</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Attribut</th>
+<th class="tableblock halign-left valign-top">Wert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Primary Actor</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wart</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Scope</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leihgut-System</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Level</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User Goal</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Trigger</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Wart möchte eine neue Kategorie im Katalog anlegen, weil eine Gegenstandsgruppe (z. B. „Bohrhammer") bisher keiner passenden Kategorie zugeordnet werden kann.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stakeholders und Interessen</p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p><strong>Wart:</strong> will die Kategorie schnell und fehlerfrei anlegen, damit Gegenstände sofort zugeordnet werden können.</p>
+</li>
+<li>
+<p><strong>Thekendienst:</strong> erwartet korrekte Leihdauer und Einweisungspflicht, um Ausleihen regelkonform abzuwickeln.</p>
+</li>
+<li>
+<p><strong>Mitglied:</strong> will wissen, wie lange es ein Gerät ausleihen darf und ob eine Einweisung nötig ist.</p>
+</li>
+<li>
+<p><strong>Leihgut-System:</strong> muss die Datenkonsistenz sicherstellen (BR-CAT-01, BR-CAT-02).</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vorbedingungen</p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Der Akteur führt die CLI mit der Rolle <code>wart</code> aus (<code>--role wart</code>).</p>
+</li>
+<li>
+<p>Name, Leihdauer und Wartungsintervall liegen dem Wart vor.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Success Guarantee (Postconditions)</p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Eine neue Kategorie ist persistent gespeichert.</p>
+</li>
+<li>
+<p>Die Kategorie besitzt eine eindeutige System-ID (z. B. <code>kat-42</code>).</p>
+</li>
+<li>
+<p>Alle zukünftigen Gegenstände dieser Gruppe können der neuen Kategorie zugeordnet werden (BR-CAT-01).</p>
+</li>
+<li>
+<p>Leihdauer, Wartungsintervall und Einweisungspflicht der Kategorie sind abrufbar (BR-CAT-02).</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="olist arabic">
+<div class="title">Haupterfolgsszenario</div>
+<ol class="arabic">
+<li>
+<p>Der Wart ruft <code>leihgut-cli kategorie anlegen</code> mit den Pflichtfeldern <code>--name</code>, <code>--leihdauer-tage</code> und <code>--wartungsintervall-anzahl</code> auf; optional gibt er <code>--einweisungspflichtig</code> an.</p>
+</li>
+<li>
+<p>Das System prüft, ob der Name noch nicht vergeben ist.</p>
+</li>
+<li>
+<p>Das System validiert alle Felder (Pflichtfelder vorhanden, Datentypen korrekt, Werte &gt; 0, Name ≤ 100 Zeichen).</p>
+</li>
+<li>
+<p>Das System legt die Kategorie an und weist ihr eine eindeutige ID zu.</p>
+</li>
+<li>
+<p>Das System gibt eine Bestätigungsmeldung mit dem Namen und der neuen ID auf der Standardausgabe aus.</p>
+</li>
+<li>
+<p>Der Wart erhält Exit-Code 0.</p>
+</li>
+</ol>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Erweiterungen</caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">E1 (nach Schritt 2)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Name bereits vergeben:</strong> Das System gibt eine Fehlermeldung auf stderr aus (<code>Name bereits vergeben</code>) und beendet sich mit Exit-Code 1. Die Kategorie wird nicht angelegt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">E2 (nach Schritt 3)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Pflichtfeld fehlt oder ungültig:</strong> Das System gibt eine Fehlermeldung auf stderr aus, die das betroffene Feld benennt, und beendet sich mit Exit-Code 2. Die Kategorie wird nicht angelegt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">E3 (nach Schritt 3)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Unbekannte Rolle:</strong> Der Aufruf erfolgt ohne oder mit einer anderen Rolle als <code>wart</code>. Das System gibt eine Fehlermeldung aus und beendet sich mit Exit-Code 3. (Rollen werden nicht kryptografisch verifiziert; die Prüfung ist rein deklarativ.)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<div class="title">Referenzierte Geschäftsregeln</div>
+<p>BR-CAT-01, BR-CAT-02, BR-CAT-04</p>
+</div>
+<hr>
+</div>
+<div class="sect2">
+<h3 id="_system_use_case_cli_leihgut_cli_kategorie_anlegen">System-Use-Case: CLI <code>leihgut-cli kategorie anlegen</code></h3>
+<div class="listingblock">
+<div class="title">Eingabe</div>
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="shell">leihgut-cli kategorie anlegen \
+  --name "Bohrhammer" \
+  --leihdauer-tage 7 \
+  --wartungsintervall-anzahl 50 \
+  --einweisungspflichtig</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 42.8572%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Pflicht</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bezeichnung der Kategorie; eindeutig im System, max. 100 Zeichen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--leihdauer-tage</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximale Leihdauer in Tagen; muss &gt; 0 sein.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--wartungsintervall-anzahl</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Anzahl der Ausleihen zwischen zwei Wartungsvorgängen; muss &gt; 0 sein.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>--einweisungspflichtig</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Flag (Bool)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nein</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wenn gesetzt, ist vor der ersten Ausleihe eine Einweisung erforderlich. Standard: <code>false</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="ulist">
+<div class="title">Validierung</div>
+<ul>
+<li>
+<p><code>--name</code>: Pflichtfeld; nach Trimmen nicht leer; maximal 100 Zeichen; im System eindeutig (case-insensitive Vergleich).</p>
+</li>
+<li>
+<p><code>--leihdauer-tage</code>: Pflichtfeld; ganzzahliger Wert; muss &gt; 0 sein.</p>
+</li>
+<li>
+<p><code>--wartungsintervall-anzahl</code>: Pflichtfeld; ganzzahliger Wert; muss &gt; 0 sein.</p>
+</li>
+<li>
+<p><code>--einweisungspflichtig</code>: optionales Flag; Abwesenheit entspricht <code>false</code>; nimmt keinen Wert entgegen.</p>
+</li>
+<li>
+<p>Unbekannte Flags führen zu Exit-Code 2.</p>
+</li>
+</ul>
+</div>
+<div class="olist arabic">
+<div class="title">Verarbeitung</div>
+<ol class="arabic">
+<li>
+<p>CLI parst Argumente und mappt sie auf das interne <code>KategorieAnlegenKommando</code>-Objekt.</p>
+</li>
+<li>
+<p>Validierungsregeln werden geprüft (s. o.); bei Verstoß: Abbruch mit Exit-Code 2.</p>
+</li>
+<li>
+<p>Eindeutigkeitsprüfung des Namens gegen den Katalog-Store; bei Kollision: Abbruch mit Exit-Code 1.</p>
+</li>
+<li>
+<p>Neues <code>Kategorie</code>-Objekt wird mit den validierten Feldern erzeugt und eine system-generierte ID (UUID oder fortlaufend) zugewiesen.</p>
+</li>
+<li>
+<p>Kategorie wird persistent in den Katalog-Store geschrieben (atomar; kein Teilschreiben).</p>
+</li>
+<li>
+<p>Bestätigungsmeldung wird auf stdout ausgegeben; Exit-Code 0.</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="title">Erfolgsausgabe (stdout)</div>
+<div class="content">
+<pre class="prettyprint highlight"><code>Kategorie "Bohrhammer" angelegt (ID: kat-42).</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. Fehlerausgaben (stderr)</caption>
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Exit-Code</th>
+<th class="tableblock halign-left valign-top">Kurzbeschreibung</th>
+<th class="tableblock halign-left valign-top">Beispielnachricht</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Erfolg</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>(keine Fehlerausgabe)</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name bereits vergeben</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Fehler: Name "Bohrhammer" ist bereits vergeben.</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pflichtfeld fehlt oder ungültig</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Fehler: --leihdauer-tage ist ein Pflichtfeld und muss eine positive ganze Zahl sein.</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unzureichende Rolle</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Fehler: Diese Aktion erfordert die Rolle "wart".</code></p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+<div class="sect2">
+<h3 id="_aktivitätsdiagramm">Aktivitätsdiagramm</h3>
+<div class="imageblock">
+<div class="content">
+<img src="../../images/uc-cat-01-activity.svg" alt="uc cat 01 activity" width="324" height="1286">
+</div>
+</div>
+<hr>
+</div>
+<div class="sect2">
+<h3 id="_akzeptanzkriterien">Akzeptanzkriterien</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">Feature: UC-CAT-01 Kategorie anlegen
+
+  Background:
+    Given der Nutzer führt die CLI mit der Rolle "wart" aus
+
+  Scenario: Neue Kategorie ohne Einweisungspflicht erfolgreich anlegen
+    Given keine Kategorie mit dem Namen "Bohrhammer" existiert
+    When der Wart "leihgut-cli kategorie anlegen --name Bohrhammer --leihdauer-tage 7 --wartungsintervall-anzahl 50" ausführt
+    Then beendet sich der Prozess mit Exit-Code 0
+    And die Ausgabe enthält "Kategorie \"Bohrhammer\" angelegt"
+    And die Ausgabe enthält eine Kategorie-ID
+    And die gespeicherte Kategorie hat leihdauer-tage = 7
+    And die gespeicherte Kategorie hat wartungsintervall-anzahl = 50
+    And die gespeicherte Kategorie hat einweisungspflichtig = false
+
+  Scenario: Neue Kategorie mit Einweisungspflicht erfolgreich anlegen
+    Given keine Kategorie mit dem Namen "Kettensäge" existiert
+    When der Wart "leihgut-cli kategorie anlegen --name Kettensäge --leihdauer-tage 3 --wartungsintervall-anzahl 20 --einweisungspflichtig" ausführt
+    Then beendet sich der Prozess mit Exit-Code 0
+    And die gespeicherte Kategorie hat einweisungspflichtig = true
+
+  Scenario: Name bereits vergeben
+    Given eine Kategorie mit dem Namen "Bohrhammer" existiert bereits
+    When der Wart "leihgut-cli kategorie anlegen --name Bohrhammer --leihdauer-tage 3 --wartungsintervall-anzahl 10" ausführt
+    Then beendet sich der Prozess mit Exit-Code 1
+    And die Fehlerausgabe enthält "Name bereits vergeben"
+    And es existiert weiterhin genau eine Kategorie mit dem Namen "Bohrhammer"
+
+  Scenario: Pflichtfeld --leihdauer-tage fehlt
+    When der Wart "leihgut-cli kategorie anlegen --name Bohrhammer --wartungsintervall-anzahl 50" ausführt
+    Then beendet sich der Prozess mit Exit-Code 2
+    And die Fehlerausgabe enthält "leihdauer-tage"
+
+  Scenario: Pflichtfeld --wartungsintervall-anzahl fehlt
+    When der Wart "leihgut-cli kategorie anlegen --name Bohrhammer --leihdauer-tage 7" ausführt
+    Then beendet sich der Prozess mit Exit-Code 2
+    And die Fehlerausgabe enthält "wartungsintervall-anzahl"
+
+  Scenario: Pflichtfeld --name fehlt
+    When der Wart "leihgut-cli kategorie anlegen --leihdauer-tage 7 --wartungsintervall-anzahl 50" ausführt
+    Then beendet sich der Prozess mit Exit-Code 2
+    And die Fehlerausgabe enthält "name"
+
+  Scenario: Ungültiger Wert für --leihdauer-tage (kein positiver Integer)
+    When der Wart "leihgut-cli kategorie anlegen --name Bohrhammer --leihdauer-tage 0 --wartungsintervall-anzahl 50" ausführt
+    Then beendet sich der Prozess mit Exit-Code 2
+    And die Fehlerausgabe enthält "leihdauer-tage"
+
+  Scenario: Name überschreitet 100 Zeichen
+    When der Wart einen Namen mit 101 Zeichen übergibt
+    Then beendet sich der Prozess mit Exit-Code 2
+    And die Fehlerausgabe enthält "Name"
+
+  Scenario: Aufruf ohne Rolle "wart"
+    Given der Nutzer führt die CLI mit der Rolle "thekendienst" aus
+    When der Nutzer "leihgut-cli kategorie anlegen --name Bohrhammer --leihdauer-tage 7 --wartungsintervall-anzahl 50" ausführt
+    Then beendet sich der Prozess mit Exit-Code 3
+    And die Fehlerausgabe enthält "wart"</code></pre>
+</div>
+</div>
+<hr>
+</div>
+<div class="sect2">
+<h3 id="_ears_anforderungen">EARS-Anforderungen</h3>
+<div class="ulist">
+<div class="title">Funktionale Anforderungen</div>
+<ul>
+<li>
+<p><strong>EARS-CAT-01-F1:</strong> When der Wart <code>leihgut-cli kategorie anlegen</code> mit den Parametern <code>--name</code>, <code>--leihdauer-tage</code> und <code>--wartungsintervall-anzahl</code> aufruft und alle Pflichtfelder gültig sind und der Name noch nicht vergeben ist, shall das System eine neue Kategorie persistent speichern, ihr eine eindeutige ID zuweisen und eine Bestätigungsmeldung mit Name und ID auf stdout ausgeben.</p>
+</li>
+<li>
+<p><strong>EARS-CAT-01-F2:</strong> If der übergebene Name einer bereits vorhandenen Kategorie entspricht (Vergleich unabhängig von Groß-/Kleinschreibung), then shall das System keine Kategorie anlegen, eine Fehlermeldung auf stderr ausgeben und sich mit Exit-Code 1 beenden.</p>
+</li>
+<li>
+<p><strong>EARS-CAT-01-F3:</strong> If ein Pflichtfeld (<code>--name</code>, <code>--leihdauer-tage</code> oder <code>--wartungsintervall-anzahl</code>) fehlt oder einen ungültigen Wert enthält, then shall das System keine Kategorie anlegen, das betroffene Feld in der Fehlermeldung auf stderr nennen und sich mit Exit-Code 2 beenden.</p>
+</li>
+<li>
+<p><strong>EARS-CAT-01-F4:</strong> When das Flag <code>--einweisungspflichtig</code> nicht angegeben wird, shall das System den Wert <code>false</code> für die Einweisungspflicht der Kategorie verwenden.</p>
+</li>
+<li>
+<p><strong>EARS-CAT-01-F5:</strong> If der Aufruf ohne die Rolle <code>wart</code> erfolgt, then shall das System die Aktion verweigern, eine Fehlermeldung auf stderr ausgeben und sich mit Exit-Code 3 beenden.</p>
+</li>
+</ul>
+</div>
+<div class="ulist">
+<div class="title">Validierungsanforderungen</div>
+<ul>
+<li>
+<p><strong>EARS-CAT-01-V1:</strong> While das System den Namen validiert, shall es prüfen, ob die Länge nach dem Trimmen von Leerzeichen zwischen 1 und 100 Zeichen liegt.</p>
+</li>
+<li>
+<p><strong>EARS-CAT-01-V2:</strong> While das System <code>--leihdauer-tage</code> und <code>--wartungsintervall-anzahl</code> validiert, shall es sicherstellen, dass beide Werte ganzzahlig und strikt größer als 0 sind.</p>
+</li>
+</ul>
+</div>
+<div class="ulist">
+<div class="title">Datenkonsistenzanforderungen</div>
+<ul>
+<li>
+<p><strong>EARS-CAT-01-D1:</strong> When eine Kategorie erfolgreich angelegt wird, shall das System sicherstellen, dass Name, Leihdauer, Wartungsintervall und Einweisungspflicht atomar und konsistent gespeichert werden, sodass kein Teilzustand beobachtbar ist (BR-CAT-01, BR-CAT-02).</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+        </p>
+
+        <style>
+.feedback--answer {
+    display: inline-block;
+}
+
+.feedback--answer-no {
+    margin-left: 1em;
+}
+
+.feedback--response {
+    display: none;
+    margin-top: 1em;
+}
+
+.feedback--response__visible {
+    display: block;
+}
+</style>
+
+<div class="d-print-none">
+    <h2 class="feedback--title">Feedback</h2>
+    <p class="feedback--question">Was this page helpful?</p>
+    <button class="feedback--answer feedback--answer-yes">Yes</button>
+    <button class="feedback--answer feedback--answer-no">No</button>
+    <p class="feedback--response feedback--response-yes">
+        Glad to hear it! Please <a href="?title=Docs%3A+Feedback+for+%27UC-CAT-01%3A+Kategorie+anlegen%27%20%F0%9F%91%8D&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-cat-01.adoc">tell us
+    how we can improve</a>.
+    </p>
+    <p class="feedback--response feedback--response-no">
+        Sorry to hear that. Please <a href="?title=Docs%3A+Feedback+for+%27UC-CAT-01%3A+Kategorie+anlegen%27%20%F0%9F%91%8E&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-cat-01.adoc">tell
+    us how we can improve</a>.
+    </p>
+</div>
+<script>
+    const yesButton = document.querySelector('.feedback--answer-yes');
+    const noButton = document.querySelector('.feedback--answer-no');
+    const yesResponse = document.querySelector('.feedback--response-yes');
+    const noResponse = document.querySelector('.feedback--response-no');
+    const disableButtons = () => {
+        yesButton.disabled = true;
+        noButton.disabled = true;
+    };
+    const sendFeedback = (value) => {
+        if (typeof ga !== 'function') return;
+        const args = {
+            command: 'send',
+            hitType: 'event',
+            category: 'Helpful',
+            action: 'click',
+            label: window.location.pathname,
+            value: value
+        };
+        ga(args.command, args.hitType, args.category, args.action, args.label, args.value);
+    };
+    yesButton.addEventListener('click', () => {
+        yesResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(1);
+    });
+    noButton.addEventListener('click', () => {
+        noResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(0);
+    });
+</script>
+
+
+        <br>
+
+        <!--div class="text-muted mt-5 pt-3 border-top">Last modified July 3, 2019: <a
+                href="https://github.com/google/docsy-example/commit/d6aa89c8b24089d7e6741030864eff209465e896">Added
+            links to user guide repo (d6aa89c)</a>
+        </div-->
+    </div>
+
+
+			</main>
+
+		</div>
+	</div>
+
+
+	
+    <footer class="bg-dark py-5 row d-print-none">
+        <div class="container-fluid mx-sm-5">
+            <div class="row">
+                <div class="col-6 col-sm-4 text-xs-center order-sm-2">
+
+
+                    <ul class="list-inline mb-0">
+                        
+                        
+                        
+                    </ul>
+
+
+                </div>
+                <div class="col-6 col-sm-4 text-right text-xs-center order-sm-3">
+
+
+                    <ul class="list-inline mb-0">
+
+                        
+
+                        
+
+
+                    </ul>
+
+
+                </div>
+                <div class="col-12 col-sm-4 text-center py-2 order-sm-2">
+
+                        <small class="text-white">built with <a href="https://doctoolchain.org">docToolchain</a></small>
+
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../../js/popper.min.js"></script>
+    <script src="../../js/bootstrap.min.js"></script>
+
+
+    <script src="../../js/main.min.b5fc1b29d2465835844254bd4d804738eaf24c0cec53009b4c6899989be55a47.js"></script>
+    <script src="../../js/blocks.js" ></script>
+    <script src="../../js/prettify.js"></script>
+    <script src="../../js/copy-n-paste.js"></script>
+    <script src="../../js/submenucollapse.js"></script>
+
+    <!-- docToolchain v4 — colour-scheme toggle -->
+    <script>
+        function dtcToggleTheme() {
+            var root = document.documentElement;
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('dtc-theme', next); } catch (e) {}
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = next === 'dark' ? '☀️' : '🌙';
+            });
+        }
+        // sync icon with the theme applied in <head>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = dark ? '☀️' : '🌙';
+            });
+        });
+    </script>
+
+
+</body>
+</html>

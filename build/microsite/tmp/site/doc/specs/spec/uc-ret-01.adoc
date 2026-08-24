@@ -1,0 +1,387 @@
+:jbake-status: draft
+:jbake-order: -1
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: UC-RET-01: Gegenstand zurückgeben
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+:toc: left
+:toclevels: 3
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== UC-RET-01: Gegenstand zurückgeben
+:doctype: article
+:toc: left
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+
+=== UC-RET-01: Gegenstand zurückgeben
+
+==== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Feld | Inhalt
+
+| *Use-Case-ID*
+| UC-RET-01
+
+| *Titel*
+| Gegenstand zurückgeben
+
+| *Primärer Akteur*
+| Thekendienst
+
+| *Weitere Akteure*
+| System (Leihgut-REST-API), Wart (nachgelagert, außerhalb dieses UC)
+
+| *Auslöser (Trigger)*
+| Der Entleiher erscheint an der Theke und gibt einen Gegenstand zurück.
+
+| *Vorbedingungen*
+| - Die Ausleihe (AusleihId) ist im Zustand `aktiv`. +
+  - Der Thekendienst ist am Kassensystem angemeldet (Rolle `thekendienst` im `X-Role`-Header).
+
+| *Nachbedingungen (Erfolg)*
+| - Der Gegenstand befindet sich im Zustand `in_pruefung`. +
+  - Die Ausleihe befindet sich im Zustand `zurückgegeben`. +
+  - Etwaige Auffälligkeiten sind an der Ausleihe persistiert. +
+  - Die Ausleihe ist *nicht* abgeschlossen; die Kaution ist *nicht* freigegeben.
+
+| *Nachbedingungen (Misserfolg)*
+| Der Zustand von Gegenstand und Ausleihe bleibt unverändert. Es wurde keine Auffälligkeit gespeichert.
+
+| *Geschäftswert*
+| Der physische Gegenstand wird sicher entgegengenommen, und der Wart wird implizit über den Prüfbedarf informiert (Zustand `in_pruefung`).
+
+| *Häufigkeit*
+| Vielfach täglich an jedem Ausleihschalter.
+|===
+
+===== Haupterfolgsszenario
+
+. Der Entleiher übergibt den Gegenstand an den Thekendienst.
+. Der Thekendienst scannt oder gibt die AusleihId ein.
+. Der Thekendienst trägt optional sichtbare Auffälligkeiten (Freitext) ein.
+. Der Thekendienst löst die Rückgabe im System aus (`POST /ausleihen/{ausleihId}/rueckgabe`).
+. Das System prüft, dass die Ausleihe existiert und den Zustand `aktiv` hat.
+. Das System versetzt den Gegenstand in den Zustand `in_pruefung` und die Ausleihe in den Zustand `zurückgegeben`.
+. Das System persistiert die Auffälligkeiten (sofern angegeben).
+. Das System gibt eine Erfolgsantwort mit dem neuen Ausleihe-Zustand zurück.
+. Der Thekendienst bestätigt dem Entleiher die erfolgreiche Rückgabe.
+
+NOTE: Die Ausleihe wird durch diesen Use Case *nicht* abgeschlossen. Der Abschluss und die Freigabe der Kaution erfolgen erst, wenn der Wart das Prüfprotokoll abschließt (→ UC-INS-01).
+
+===== Erweiterungen
+
+*E1 – Ausleihe nicht gefunden (Schritt 5):*
+
+[loweralpha]
+. Das System findet zur angegebenen AusleihId keine Ausleihe.
+. Das System antwortet mit HTTP 404 und Fehlercode `LOAN_NOT_FOUND`.
+. Der Thekendienst prüft die AusleihId und wiederholt Schritt 2, oder bricht ab.
+
+*E2 – Ausleihe bereits zurückgegeben oder abgeschlossen (Schritt 5):*
+
+[loweralpha]
+. Das System stellt fest, dass die Ausleihe bereits den Zustand `zurückgegeben` oder `abgeschlossen` hat.
+. Das System antwortet mit HTTP 409 und Fehlercode `LOAN_NOT_ACTIVE`.
+. Der Thekendienst informiert den Entleiher und eskaliert bei Bedarf an einen Vorgesetzten.
+
+===== Referenzierte Geschäftsregeln
+
+[cols="1,3", options="header"]
+|===
+| Regel-ID | Beschreibung
+
+| BR-RET-01
+| Die Rückgabe versetzt den Gegenstand in den Zustand `in_pruefung` und die Ausleihe in den Zustand `zurückgegeben`. Die Ausleihe wird dadurch *nicht* abgeschlossen.
+
+| BR-RET-02
+| Der Thekendienst erfasst Auffälligkeiten als optionalen Freitext. Er trifft *keine* Entscheidung über die Kaution. Die Kautionsentscheidung obliegt dem Wart im Rahmen von UC-INS-01.
+|===
+
+---
+
+==== System-Use-Case: REST POST /ausleihen/{ausleihId}/rueckgabe
+
+===== Eingabe
+
+[source,http]
+----
+POST /ausleihen/{ausleihId}/rueckgabe
+X-Role: thekendienst
+Content-Type: application/json
+
+{
+  "auffaelligkeiten": "Kratzer am Gehäuse"
+}
+----
+
+[cols="2,1,1,3", options="header"]
+|===
+| Parameter | Ort | Pflicht | Beschreibung
+
+| `ausleihId`
+| Pfad
+| Ja
+| Eindeutige ID der Ausleihe (z. B. `a-99`).
+
+| `X-Role`
+| Header
+| Nein (nicht serverseitig erzwungen)
+| Rolle des aufrufenden Nutzers; erwartet: `thekendienst`.
+
+| `auffaelligkeiten`
+| Body (JSON)
+| Nein
+| Freitext mit beobachteten Schäden oder Besonderheiten am Gegenstand. Maximallänge: 1 000 Zeichen.
+|===
+
+===== Validierung
+
+[cols="1,2,2", options="header"]
+|===
+| Prüfung | Bedingung | Fehler bei Verletzung
+
+| V-1: Ausleihe vorhanden
+| Eine Ausleihe mit der angegebenen `ausleihId` existiert in der Datenbank.
+| HTTP 404 / `LOAN_NOT_FOUND`
+
+| V-2: Ausleihe aktiv
+| Die Ausleihe befindet sich im Zustand `aktiv`.
+| HTTP 409 / `LOAN_NOT_ACTIVE`
+
+| V-3: Feldlänge Auffälligkeiten
+| `auffaelligkeiten` ist entweder nicht vorhanden, leer oder höchstens 1 000 Zeichen lang.
+| HTTP 422 / `FIELD_TOO_LONG`
+|===
+
+===== Verarbeitung
+
+. `ausleihId` aus dem Pfad extrahieren.
+. Ausleihe in der Datenbank nachschlagen (→ V-1).
+. Zustand der Ausleihe prüfen (→ V-2).
+. Transaktion beginnen:
+.. Zustand des zugehörigen Gegenstands auf `in_pruefung` setzen.
+.. Zustand der Ausleihe auf `zurückgegeben` setzen.
+.. `auffaelligkeiten` an der Ausleihe persistieren (leer, falls nicht angegeben).
+.. Zeitstempel der Rückgabe (`rueckgabeDatum`) auf den aktuellen UTC-Zeitpunkt setzen.
+. Transaktion abschließen (Commit).
+. Erfolgsantwort zurückgeben.
+
+NOTE: Die Ausleihe verbleibt nach diesem Schritt im Zustand `zurückgegeben`. Sie wird *nicht* auf `abgeschlossen` gesetzt, und die Kaution wird *nicht* freigegeben. Beides geschieht erst durch den Wart in UC-INS-01.
+
+===== Erfolgsantwort
+
+[source,http]
+----
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "ausleihId": "a-99",
+  "gegenstandId": "g-001",
+  "status": "zurückgegeben"
+}
+----
+
+[cols="2,1,3", options="header"]
+|===
+| Feld | Typ | Beschreibung
+
+| `ausleihId`
+| String
+| ID der zurückgegebenen Ausleihe.
+
+| `gegenstandId`
+| String
+| ID des zurückgegebenen Gegenstands.
+
+| `status`
+| String
+| Neuer Zustand der Ausleihe; immer `zurückgegeben` bei Erfolg.
+|===
+
+===== Fehlerantworten
+
+[cols="1,2,2,3", options="header"]
+|===
+| HTTP-Status | Fehlercode | Auslöser | Beschreibung
+
+| 404 Not Found
+| `LOAN_NOT_FOUND`
+| V-1 schlägt fehl
+| Keine Ausleihe mit der angegebenen `ausleihId` gefunden.
+
+| 409 Conflict
+| `LOAN_NOT_ACTIVE`
+| V-2 schlägt fehl
+| Die Ausleihe hat nicht den Zustand `aktiv` (bereits `zurückgegeben` oder `abgeschlossen`).
+
+| 422 Unprocessable Entity
+| `FIELD_TOO_LONG`
+| V-3 schlägt fehl
+| Das Feld `auffaelligkeiten` überschreitet 1 000 Zeichen.
+
+| 500 Internal Server Error
+| `INTERNAL_ERROR`
+| Unerwarteter Fehler
+| Interner Fehler; Transaktion wurde zurückgerollt.
+|===
+
+---
+
+==== Aktivitätsdiagramm
+
+[plantuml, uc-ret-01-activity, svg]
+----
+@startuml
+skinparam defaultFontName Arial
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityBorderColor #555555
+skinparam ArrowColor #333333
+skinparam ActivityDiamondBackgroundColor #FFF9C4
+skinparam ActivityDiamondBorderColor #888800
+
+title UC-RET-01: Gegenstand zurückgeben
+
+start
+
+:Thekendienst scannt AusleihId\nund erfasst optionale Auffälligkeiten;
+
+:POST /ausleihen/{ausleihId}/rueckgabe\nwird aufgerufen;
+
+if (Ausleihe vorhanden?) then (Nein)
+  :HTTP 404\nLOAN_NOT_FOUND;
+  stop
+else (Ja)
+endif
+
+if (Ausleihe im Zustand 'aktiv'?) then (Nein)
+  :HTTP 409\nLOAN_NOT_ACTIVE;
+  stop
+else (Ja)
+endif
+
+if (Auffälligkeiten ≤ 1 000 Zeichen\n(oder nicht angegeben)?) then (Nein)
+  :HTTP 422\nFIELD_TOO_LONG;
+  stop
+else (Ja)
+endif
+
+:Transaktion beginnen;
+
+:Gegenstand-Zustand → 'in_pruefung';
+
+:Ausleihe-Zustand → 'zurückgegeben';
+
+:Auffälligkeiten und\nRückgabedatum (UTC) persistieren;
+
+:Transaktion abschließen (Commit);
+
+note right
+  Ausleihe bleibt OFFEN.
+  Kaution wird NICHT freigegeben.
+  → Wart schließt UC-INS-01 ab.
+end note
+
+:HTTP 200\n{ "status": "zurückgegeben" };
+
+:Thekendienst bestätigt\nRückgabe an Entleiher;
+
+stop
+@enduml
+----
+
+---
+
+==== Akzeptanzkriterien
+
+[source,gherkin]
+----
+# language: de
+Funktionalität: Gegenstand zurückgeben (UC-RET-01)
+  Als Thekendienst
+  möchte ich einen zurückgebrachten Gegenstand im System erfassen,
+  damit er vom Wart geprüft werden kann und die Ausleihe korrekt fortgeführt wird.
+
+  Grundlage:
+    Gegeben sei eine Ausleihe mit Id "a-99" und Gegenstand "g-001" im Zustand "aktiv"
+
+  Szenario: Rückgabe mit Auffälligkeiten (Happy Path)
+    Wenn der Thekendienst POST /ausleihen/a-99/rueckgabe aufruft
+      mit dem Body '{"auffaelligkeiten": "Kratzer am Gehäuse"}'
+    Dann antwortet das System mit HTTP 200
+    Und die Antwort enthält '{"ausleihId": "a-99", "gegenstandId": "g-001", "status": "zurückgegeben"}'
+    Und der Gegenstand "g-001" hat den Zustand "in_pruefung"
+    Und die Ausleihe "a-99" hat den Zustand "zurückgegeben"
+    Und die Auffälligkeit "Kratzer am Gehäuse" ist an der Ausleihe "a-99" gespeichert
+    Und die Ausleihe "a-99" ist nicht abgeschlossen
+    Und die Kaution der Ausleihe "a-99" ist nicht freigegeben
+
+  Szenario: Rückgabe ohne Auffälligkeiten (Happy Path)
+    Wenn der Thekendienst POST /ausleihen/a-99/rueckgabe aufruft
+      mit dem Body '{}'
+    Dann antwortet das System mit HTTP 200
+    Und die Antwort enthält '{"ausleihId": "a-99", "gegenstandId": "g-001", "status": "zurückgegeben"}'
+    Und der Gegenstand "g-001" hat den Zustand "in_pruefung"
+    Und die Ausleihe "a-99" hat den Zustand "zurückgegeben"
+    Und die Ausleihe "a-99" ist nicht abgeschlossen
+
+  Szenario: Ausleihe ist nicht mehr aktiv (bereits zurückgegeben)
+    Gegeben sei die Ausleihe "a-99" im Zustand "zurückgegeben"
+    Wenn der Thekendienst POST /ausleihen/a-99/rueckgabe aufruft
+      mit dem Body '{}'
+    Dann antwortet das System mit HTTP 409
+    Und der Fehlercode ist "LOAN_NOT_ACTIVE"
+    Und Gegenstand und Ausleihe behalten ihren bisherigen Zustand
+
+  Szenario: Ausleihe nicht gefunden
+    Wenn der Thekendienst POST /ausleihen/unbekannt-id/rueckgabe aufruft
+      mit dem Body '{}'
+    Dann antwortet das System mit HTTP 404
+    Und der Fehlercode ist "LOAN_NOT_FOUND"
+
+  Szenario: Auffälligkeiten überschreiten 1 000 Zeichen
+    Wenn der Thekendienst POST /ausleihen/a-99/rueckgabe aufruft
+      mit einem Wert für "auffaelligkeiten" der länger als 1 000 Zeichen ist
+    Dann antwortet das System mit HTTP 422
+    Und der Fehlercode ist "FIELD_TOO_LONG"
+    Und Gegenstand und Ausleihe behalten ihren bisherigen Zustand
+----
+
+---
+
+==== EARS-Anforderungen
+
+[cols="1,4", options="header"]
+|===
+| Anforderungs-ID | EARS-Formulierung
+
+| EARS-RET-01
+| *When* der Thekendienst eine Rückgabe für eine Ausleihe im Zustand `aktiv` auslöst, *shall* das System den Gegenstand in den Zustand `in_pruefung` und die Ausleihe in den Zustand `zurückgegeben` versetzen (BR-RET-01).
+
+| EARS-RET-02
+| *When* der Thekendienst eine Rückgabe auslöst, *shall* das System die Ausleihe im Zustand `zurückgegeben` belassen und sie *nicht* auf `abgeschlossen` setzen sowie die Kaution *nicht* freigeben (BR-RET-01).
+
+| EARS-RET-03
+| *When* der Thekendienst Auffälligkeiten als Freitext übermittelt, *shall* das System diesen Text unveränderт an der Ausleihe persistieren, ohne daraus eine Kautionsentscheidung abzuleiten (BR-RET-02).
+
+| EARS-RET-04
+| *If* die angegebene `ausleihId` keiner bestehenden Ausleihe entspricht, *shall* das System mit HTTP 404 (`LOAN_NOT_FOUND`) antworten und den Systemzustand unverändert lassen.
+
+| EARS-RET-05
+| *If* die Ausleihe bereits den Zustand `zurückgegeben` oder `abgeschlossen` hat, *shall* das System mit HTTP 409 (`LOAN_NOT_ACTIVE`) antworten und keine Zustandsänderung vornehmen.
+
+| EARS-RET-06
+| *While* die Transaktion zur Zustandsänderung von Gegenstand und Ausleihe läuft, *shall* das System sicherstellen, dass beide Zustandsänderungen atomar durchgeführt oder gemeinsam zurückgerollt werden.
+|===

@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="de">
+<head>
+    
+    <!-- sourceuri: specs/spec/uc-qry-02.html -->
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+    <meta content="jbake" name="generator">
+    <meta content="INDEX, FOLLOW" name="ROBOTS">
+
+    <title>UC-QRY-02: Gegenstände nach Kategorie durchsuchen</title>
+    <meta content="docToolchain" property="og:title">
+    <meta content="build your dev docs the easy way..." property="og:description">
+    <meta content="website" property="og:type">
+    <meta content="docToolchain" property="og:site_name">
+    <meta content="docToolchain" itemprop="name">
+    <meta content="build your dev docs the easy way..." itemprop="description">
+    <meta content="summary" name="twitter:card">
+    <meta content="docToolchain" name="twitter:title">
+    <meta content="build your dev docs the easy way..." name="twitter:description">
+
+    <link as="style"
+        href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        rel="preload">
+    <link href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        integrity=""
+        rel="stylesheet">
+    <link href="../../css/asciidoctor.css" rel="stylesheet">
+    <link href="../../css/prettify.css" rel="stylesheet">
+    <link href="../../css/theme-v4.css" rel="stylesheet">
+
+    <!-- favicon generated with https://www.favicon-generator.org/ -->
+    <link rel="shortcut icon" href="../../favicon.ico">
+    <link rel="apple-touch-icon" sizes="57x57" href="../../apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="../../apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="../../apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="../../apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="../../apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="../../apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="../../apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="../../apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="../../ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <script src="../../js/jquery-3.5.1.min.js"></script>
+    <style>
+    div.bg-light {
+        background-color: rgba(127, 180, 224, 0.3) !important;
+    }
+
+    /* for blog posts */
+    span.blogtag {
+        border-radius: 10px;
+        background-color: #30638E;
+        color: white;
+        padding: 5px 10px;
+    }
+
+    span.blogblogtag a {
+        color: white;
+        padding: 0
+    }
+
+    span.blogtag span {
+        margin-left: 10px;
+        border-radius: 10px;
+        background-color: white;
+        color: #30638E;
+    }
+
+    div.td-toc {
+        height: calc(100vh - 5rem) !important;
+    }
+
+    div#toctitle {
+        display: none
+    }
+
+    #td-section-nav {
+        max-height: calc(100vh - 4rem);
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    .td-page-meta {
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    #td-section-nav ul.td-sidebar-nav__section {
+        padding-left: 0;
+    }
+
+    span.navbar-logo {
+        padding-right: 1.5em;
+    }
+
+    .match {
+        font-size: smaller;
+    }
+
+    .admonitionblock td.icon .fa:before {
+        font-size: xxx-large;
+    }
+    </style>
+
+    <style>
+    div.openblock.primary div.content, div.openblock.secondary div.content {
+        border: 1px solid #7a2518;
+        padding: 5px;
+    }
+
+    div.openblock.primary div.content div.content, div.openblock.secondary div.content div.content {
+        border: 0 solid #7a2518;
+        padding: 0;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .switch {
+        border-width: 1px 1px 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+        display: inline-block;
+    }
+
+    .switch--item {
+        padding: 2px 10px;
+        background-color: #ffffff;
+        color: #7a2518;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .switch--item:not(:first-child) {
+        border-width: 0 0 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+    }
+
+    .switch--item.selected {
+        background-color: #7a2519;
+        color: #ffffff;
+    }
+    </style>
+
+    <!-- copy-n-paste.js -->
+    <style>
+        div.listingblock {
+            position: relative;
+        }
+        div.listingblock > span.icon {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            visibility: hidden;
+            z-index: 2;
+            cursor: pointer;
+        }
+        div.listingblock:hover > span.icon {
+            visibility: visible;
+        }
+        div.listingblock div.content pre {
+            margin: 0;
+        }
+    </style>
+    <style>
+        .td-sidebar-nav__section {
+            padding-left: 9px;
+        }
+        details {
+            margin-left: 10px;
+        }
+        summary {
+            cursor: pointer;
+            padding-left: 10px; /* Erhöhter linker Padding für den Pfeil */
+            list-style: none;
+            position: relative; /* Für absolute Positionierung des Pfeils */
+        }
+        summary::before {
+            content: '>';
+            position: absolute;
+            left: 10px; /* Position des Pfeils */
+            top: 50%;
+            transform: translateY(-50%) translateX(-120%);
+            transition: transform 0.3s;
+        }
+        details[open] > summary::before {
+            transform: translateY(-50%) translateX(-120%) rotate(90deg);
+        }
+    </style>
+
+    <!-- docToolchain v4 theme overlay — self-hosted fonts (no Google CDN) -->
+    <link href="../../css/fonts.css" rel="stylesheet">
+    <link href="../../css/doctoolchain-v4.css" rel="stylesheet">
+
+    <!-- brand customization from docToolchainConfig.groovy (microsite.color* / microsite.font*) -->
+    <!-- dtc:theme-config:start -->
+    
+    
+    <!-- dtc:theme-config:end -->
+    <script>
+        // apply persisted colour scheme before first paint (no flash)
+        (function () {
+            try {
+                var t = localStorage.getItem('dtc-theme');
+                if (!t) {
+                    t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+</head>
+
+<body onload="prettyPrint()" class="td-section">
+<header>
+	
+<nav class="js-navbar-scroll navbar navbar-expand navbar-dark flex-column flex-md-row td-navbar">
+    <a class="navbar-brand" href="../../index.html">
+        <span class="navbar-logo"><img src="../../images/doctoolchain-logo-blue.png" alt="Leihgut" width="32px" /></span><span
+            class="font-weight-bold">Leihgut</span>
+    </a>
+    <div class="td-navbar-nav-scroll ml-md-auto" id="main_navbar">
+        <ul class="navbar-nav mt-2 mt-lg-0">
+    <li class="nav-item mr-4 mb-2 mb-lg-0"><!--img src="../../images/status.png" alt="status" width="16" height="16" onerror="this.style.display='none'"--></li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/prd.html"><span>Leihgut</span></a>
+            </li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/spec/00-business-rules.html"><span>specs</span></a>
+            </li>
+
+        </ul>
+    </div>
+    <div class="navbar-nav d-none d-lg-block" >
+    
+        <form action="../../search.html">
+        <input aria-label="Search this site…" autocomplete="off" class="form-control td-search-input"
+               placeholder=" Search this site…" type="search" name="q">
+        </form>
+    
+    </div>
+    <button type="button" class="dtc-theme-toggle" aria-label="Toggle colour scheme" onclick="dtcToggleTheme()">🌙</button>
+</nav>
+
+</header>
+<div class="container-fluid td-outer">
+	<div class="td-main">
+		<div class="row flex-xl-nowrap">
+			<div class="col-12 col-md-3 col-xl-2 td-sidebar d-print-none">
+				<div class="td-sidebar__inner" id="td-sidebar-menu" >
+					
+     
+        <form class="td-sidebar__search d-flex align-items-center d-lg-none" action="../../search.html">
+
+            <input aria-label="Search this site…" name="q" autocomplete="off" class="form-control td-search-input"
+                   placeholder=" Search this site…" type="search">
+
+
+            <button aria-controls="td-docs-nav" aria-expanded="false"
+                    aria-label="Toggle section navigation" class="btn btn-link td-sidebar__toggle d-md-none p-0 ml-3 fas fa-bars" data-target="#td-section-nav"
+                    data-toggle="collapse" type="button">
+            </button>
+        </form>
+    
+
+
+        <nav aria-label="Submenu" class="collapse td-sidebar-nav" id="td-section-nav" >
+
+            <ul class="td-sidebar-nav__section">
+                <li class="td-sidebar-nav__section-title">
+                    <span class="align-left pl-0 pr-2 pt-2 active td-sidebar-link td-sidebar-link__section">specs</span>
+                </li>
+                <li>
+                  <ul>
+                      <li class="collapse show" id="docs">
+                          
+                        <ul class="td-sidebar-nav__section ul-0">
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/00-business-rules.html" title="Business Rules"><span class="arc42-num">01</span> Business Rules</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/01-entity-model.html" title="Entity Model und Zustandsmaschinen"><span class="arc42-num">02</span> Entity Model und Zustandsmaschinen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/02-interface-contract.html" title="Schnittstellenvertrag: Systemweite API-Konventionen"><span class="arc42-num">03</span> Schnittstellenvertrag: Systemweite API-Konventionen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/03-validation-rules.html" title="Validierungsregeln (Querschnitt)"><span class="arc42-num">04</span> Validierungsregeln (Querschnitt)</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/04-audit-log.html" title="Audit-Log"><span class="arc42-num">05</span> Audit-Log</a>
+                                
+                            </li>
+                        </ul>
+                      </li>
+                  </ul>
+                <li>
+        </nav>
+
+				</div>
+			</div>
+			<div class="d-none d-xl-block col-xl-2 td-toc d-print-none">
+				<div class="td-page-meta ml-2 pb-1 pt-2 mb-0">
+					
+
+
+        
+
+        <hr />
+
+        <div id="toc" class="toc">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_uc_qry_02_gegenstände_nach_kategorie_durchsuchen">UC-QRY-02: Gegenstände nach Kategorie durchsuchen</a>
+<ul class="sectlevel2">
+<li><a href="#_uc_qry_02_gegenstände_nach_kategorie_durchsuchen_2">UC-QRY-02: Gegenstände nach Kategorie durchsuchen</a>
+<ul class="sectlevel3">
+<li><a href="#_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</a></li>
+<li><a href="#_system_use_case_rest_get_gegenstaende">System-Use-Case: REST GET /gegenstaende</a></li>
+<li><a href="#_aktivitätsdiagramm">Aktivitätsdiagramm</a></li>
+<li><a href="#_akzeptanzkriterien">Akzeptanzkriterien</a></li>
+<li><a href="#_ears_anforderungen">EARS-Anforderungen</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+
+
+
+
+
+				</div>
+			</div>
+			<main class="col-12 col-md-9 col-xl-8 pl-md-5" role="main">
+				    <nav aria-label="breadcrumb" class="d-none d-md-block d-print-none">
+        <ol class="breadcrumb spb-1">
+            <!--li aria-current="page" class="breadcrumb-item active">
+                <a href="https://example.docsy.dev/docs/">Documentation</a>
+            </li-->
+
+        </ol>
+    </nav>
+
+
+    <div class="td-content">
+        <p>
+            
+<div class="sect1">
+<h2 id="_uc_qry_02_gegenstände_nach_kategorie_durchsuchen">UC-QRY-02: Gegenstände nach Kategorie durchsuchen</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_uc_qry_02_gegenstände_nach_kategorie_durchsuchen_2">UC-QRY-02: Gegenstände nach Kategorie durchsuchen</h3>
+<div class="sect3">
+<h4 id="_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Merkmal</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Primary Actor</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sabine (Mitglied)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Scope</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leihgut-System (Werkzeugverleih)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Level</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User Goal</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Trigger</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sabine möchte vorab prüfen, ob ein bestimmtes Gerät verfügbar ist, bevor sie zum Vereinstresen fährt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Stakeholders und Interessen</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p><strong>Sabine (Mitglied)</strong> – möchte sehen, wie viele Gegenstände einer Kategorie verfügbar sind, um unnötige Fahrten zu vermeiden.</p>
+</li>
+<li>
+<p><strong>Thekendienst</strong> – möchte den Bestand ohne manuelles Suchen einsehen können, um Mitgliederanfragen am Telefon schnell zu beantworten.</p>
+</li>
+<li>
+<p><strong>Verein / Verwaltung</strong> – möchte sicherstellen, dass der Bestand korrekt und aktuell dargestellt wird.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Vorbedingungen</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Die Session ist aktiv (Header <code>X-Role: mitglied</code> oder <code>X-Role: thekendienst</code>).</p>
+</li>
+<li>
+<p>Das System enthält mindestens eine Kategorie und mindestens einen Gegenstand.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Erfolgsgarantie (Postconditions)</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Die Antwort enthält eine gefilterte Liste von Gegenständen mit Inventarnummer, Status, Kautionsbetrag und Kategorieangabe.</p>
+</li>
+<li>
+<p>Der Systemzustand bleibt unverändert (reine Leseoperation).</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Minimale Garantie (Misserfolg)</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Der Systemzustand bleibt unverändert.</p>
+</li>
+<li>
+<p>Eine strukturierte Fehlerantwort mit HTTP-Fehlercode und <code>fehlercode</code> wird zurückgegeben.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="sect4">
+<h5 id="_haupterfolgsszenario">Haupterfolgsszenario</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sabine öffnet die Leihgut-App und navigiert zur Gegenstandsübersicht. Das Frontend sendet <code>GET /gegenstaende</code> mit optionalen Query-Parametern <code>kategorieId</code> und <code>status</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft, ob ein <code>kategorieId</code>-Parameter übergeben wurde.<br>
+     <em>Wenn ja → Schritt 3; wenn nicht → Schritt 4.</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft, ob die übergebene <code>kategorieId</code> existiert.<br>
+     <em>Wenn nicht → E1: Kategorie nicht gefunden.</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System filtert die Gegenstandsliste anhand der übergebenen Parameter:<br>
+     – ohne Parameter: alle Gegenstände<br>
+     – mit <code>kategorieId</code>: nur Gegenstände dieser Kategorie<br>
+     – mit <code>status</code>: nur Gegenstände in diesem Status<br>
+     – mit beiden Parametern: Schnittmenge beider Filter.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt HTTP 200 mit der gefilterten Liste und der Gesamtanzahl zurück.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sabine sieht auf einen Blick, wie viele Bohrhämmer verfügbar sind, und entscheidet, ob sich die Fahrt lohnt.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_erweiterungen_alternativszenarien">Erweiterungen (Alternativszenarien)</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 66.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">ID</th>
+<th class="tableblock halign-left valign-top">Bedingung</th>
+<th class="tableblock halign-left valign-top">Ablauf</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>E1</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kategorieId</code> übergeben, aber Kategorie existiert nicht</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt HTTP 404 / <code>KATEGORIE_NICHT_GEFUNDEN</code> zurück. Der Vorgang endet.<br>
+Sabine sieht eine klare Fehlermeldung in der App.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>E2</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>status</code>-Wert ungültig (außerhalb der erlaubten Enumeration)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt HTTP 400 / <code>UNGUELTIGE_ANFRAGE</code> zurück. Der Vorgang endet.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>E3</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keine Gegenstände erfüllen die Filterkriterien</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt HTTP 200 mit <code>"total": 0</code> und einer leeren Liste zurück. Dies ist kein Fehler.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_referenzierte_geschäftsregeln">Referenzierte Geschäftsregeln</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Regel-ID</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-CAT-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Jeder Gegenstand hat eine eindeutige Inventarnummer und gehört zu genau einer Kategorie.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-CAT-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die Kategorie bestimmt Leihdauer, Wartungsintervall und Einweisungspflicht.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-CAT-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die Kaution beträgt 20 % des WBW, kaufmännisch gerundet, mindestens 5 € und höchstens 100 €.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ein wartungsfälliger Gegenstand wird nicht ausgegeben. (Status sichtbar in der Übersicht.)</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_system_use_case_rest_get_gegenstaende">System-Use-Case: REST GET /gegenstaende</h4>
+<div class="sect4">
+<h5 id="_eingabe">Eingabe</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="http">GET /gegenstaende?kategorieId={kategorieId}&amp;status={status} HTTP/1.1
+X-Role: mitglied | thekendienst</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Query-Parameter</caption>
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0002%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Pflicht</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kategorieId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">nein</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Filtert die Ergebnisliste auf Gegenstände dieser Kategorie. Muss im System bekannt sein, wenn angegeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>status</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string (Enum)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">nein</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Filtert auf einen bestimmten Gegenstandsstatus.<br>
+Erlaubte Werte: <code>verfuegbar</code>, <code>reserviert</code>, <code>in_ausleihe</code>, <code>in_pruefung</code>, <code>wartungsfaellig</code>, <code>ausgemustert</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_validierung">Validierung</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 60%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Prüfung</th>
+<th class="tableblock halign-left valign-top">Bedingung</th>
+<th class="tableblock halign-left valign-top">Fehler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>status</code>-Enum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wenn <code>status</code> übergeben, muss der Wert einem der erlaubten Statuswerte entsprechen (Groß-/Kleinschreibung ignoriert).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 400 / <code>UNGUELTIGE_ANFRAGE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kategorieId</code> vorhanden</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wenn <code>kategorieId</code> übergeben, muss die Kategorie in der Datenbank existieren.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 404 / <code>KATEGORIE_NICHT_GEFUNDEN</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_verarbeitung">Verarbeitung</h5>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Wenn <code>kategorieId</code> vorhanden: Existenz der Kategorie prüfen (→ Fehler bei Nichtfunden).</p>
+</li>
+<li>
+<p>Wenn <code>status</code> vorhanden: Enum-Validierung (→ Fehler bei ungültigem Wert).</p>
+</li>
+<li>
+<p>Gegenstandsliste abfragen und beide Filter als <code>AND</code>-Bedingung anwenden; ohne Filter: alle Gegenstände.</p>
+</li>
+<li>
+<p>Ergebnismenge zusammenstellen: pro Gegenstand <code>gegenstandId</code>, <code>inventarnummer</code>, <code>status</code>, <code>kautionBetragEur</code>, <code>kategorie</code> (id + name).</p>
+</li>
+<li>
+<p><code>total</code> als Anzahl der gefundenen Gegenstände setzen.</p>
+</li>
+<li>
+<p>HTTP 200 mit JSON-Antwort zurückgeben.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_erfolgsantwort">Erfolgsantwort</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="http">HTTP/1.1 200 OK
+Content-Type: application/json</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "total": 3,
+  "gegenstaende": [
+    {
+      "gegenstandId": "g-001",
+      "inventarnummer": "BH-001",
+      "status": "verfügbar",
+      "kautionBetragEur": 28,
+      "kategorie": {
+        "id": "kat-42",
+        "name": "Bohrhammer"
+      }
+    }
+  ]
+}</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. Felder der Erfolgsantwort</caption>
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Feld</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>total</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">integer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Anzahl der zurückgegebenen Gegenstände (Länge der Liste <code>gegenstaende</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstaende[].gegenstandId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Systemweite eindeutige ID des Gegenstands.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstaende[].inventarnummer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lesbare Kennung des Gegenstands (z. B. <code>BH-001</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstaende[].status</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Aktueller Status des Gegenstands.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstaende[].kautionBetragEur</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">integer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kautionsbetrag in Euro gemäß BR-CAT-04.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstaende[].kategorie.id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ID der zugehörigen Kategorie.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstaende[].kategorie.name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Anzeigename der Kategorie.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_fehlerantworten">Fehlerantworten</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">HTTP-Status</th>
+<th class="tableblock halign-left valign-top"><code>fehlercode</code></th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">400</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UNGUELTIGE_ANFRAGE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der übergebene <code>status</code>-Wert ist nicht in der erlaubten Enumeration enthalten.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">404</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>KATEGORIE_NICHT_GEFUNDEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die übergebene <code>kategorieId</code> existiert nicht im System. Nur relevant wenn <code>kategorieId</code> übergeben wurde.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="listingblock">
+<div class="title">Beispiel-Fehlerantwort (404)</div>
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "fehlercode": "KATEGORIE_NICHT_GEFUNDEN",
+  "nachricht": "Kategorie kat-99 nicht gefunden."
+}</code></pre>
+</div>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_aktivitätsdiagramm">Aktivitätsdiagramm</h4>
+<div class="imageblock">
+<div class="content">
+<img src="../../images/uc-qry-02-activity.svg" alt="uc qry 02 activity" width="474" height="1216">
+</div>
+</div>
+<hr>
+</div>
+<div class="sect3">
+<h4 id="_akzeptanzkriterien">Akzeptanzkriterien</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin"># language: de
+Funktionalität: Gegenstände nach Kategorie durchsuchen (UC-QRY-02)
+
+  Grundlage:
+    Angenommen das System enthält die Kategorie "kat-42" mit dem Namen "Bohrhammer"
+    Und das System enthält folgende Gegenstände:
+      | gegenstandId | inventarnummer | status      | kategorieId | kautionBetragEur |
+      | g-001        | BH-001         | verfügbar   | kat-42      | 28              |
+      | g-002        | BH-002         | in_ausleihe | kat-42      | 28              |
+      | g-003        | SD-001         | verfügbar   | kat-05      | 15              |
+
+  Szenario: Sabine durchsucht alle Gegenstände ohne Filter
+    Wenn Sabine "GET /gegenstaende" aufruft ohne Parameter
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 3
+    Und die Antwort enthält alle drei Gegenstände
+
+  Szenario: Sabine filtert nach einer vorhandenen Kategorie
+    Wenn Sabine "GET /gegenstaende?kategorieId=kat-42" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 2
+    Und beide zurückgegebenen Gegenstände haben die kategorieId "kat-42"
+
+  Szenario: Sabine filtert nach Status "verfuegbar"
+    Wenn Sabine "GET /gegenstaende?status=verfuegbar" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 2
+    Und alle zurückgegebenen Gegenstände haben den Status "verfügbar"
+
+  Szenario: Sabine kombiniert Kategorie- und Statusfilter
+    Wenn Sabine "GET /gegenstaende?kategorieId=kat-42&amp;status=verfuegbar" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 1
+    Und der einzige Gegenstand hat die inventarnummer "BH-001"
+
+  Szenario: Sabine fragt nach einer nicht vorhandenen Kategorie
+    Wenn Sabine "GET /gegenstaende?kategorieId=kat-99" aufruft
+    Dann erhält sie HTTP 404
+    Und der Fehlercode lautet "KATEGORIE_NICHT_GEFUNDEN"
+    Und die Nachricht enthält "kat-99"
+
+  Szenario: Sabine übergibt einen ungültigen Statuswert
+    Wenn Sabine "GET /gegenstaende?status=kaputt" aufruft
+    Dann erhält sie HTTP 400
+    Und der Fehlercode lautet "UNGUELTIGE_ANFRAGE"
+
+  Szenario: Kein Gegenstand erfüllt die Filterkriterien
+    Wenn Sabine "GET /gegenstaende?kategorieId=kat-42&amp;status=ausgemustert" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 0
+    Und die Liste "gegenstaende" ist leer</code></pre>
+</div>
+</div>
+<hr>
+</div>
+<div class="sect3">
+<h4 id="_ears_anforderungen">EARS-Anforderungen</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 66.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">ID</th>
+<th class="tableblock halign-left valign-top">EARS-Typ</th>
+<th class="tableblock halign-left valign-top">Anforderung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-02-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> die Anfrage einen <code>kategorieId</code>-Parameter enthält und die Kategorie nicht im System existiert, <strong>shall</strong> das System HTTP 404 mit <code>fehlercode: KATEGORIE_NICHT_GEFUNDEN</code> und einer Nachricht zurückgeben, die die nicht gefundene <code>kategorieId</code> nennt.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-02-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> die Anfrage einen <code>status</code>-Parameter enthält, <strong>shall</strong> das System den Wert gegen die Enumeration (<code>verfuegbar</code>, <code>reserviert</code>, <code>in_ausleihe</code>, <code>in_pruefung</code>, <code>wartungsfaellig</code>, <code>ausgemustert</code>) prüfen und bei unbekanntem Wert HTTP 400 zurückgeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-02-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">While</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>While</strong> sowohl <code>kategorieId</code> als auch <code>status</code> übergeben sind, <strong>shall</strong> das System nur Gegenstände zurückgeben, die gleichzeitig beide Kriterien erfüllen (logisches AND).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-02-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> keine Filterparameter übergeben werden, <strong>shall</strong> das System alle Gegenstände unabhängig von Kategorie und Status zurückgeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-02-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>If</strong> kein Gegenstand die Filterkriterien erfüllt, <strong>shall</strong> das System HTTP 200 mit <code>"total": 0</code> und einer leeren Liste zurückgeben, ohne einen Fehlercode zu setzen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-02-06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ubiquitous</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Shall</strong> jeder zurückgegebene Gegenstand die Felder <code>gegenstandId</code>, <code>inventarnummer</code>, <code>status</code>, <code>kautionBetragEur</code> und <code>kategorie</code> (mit <code>id</code> und <code>name</code>) enthalten.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+        </p>
+
+        <style>
+.feedback--answer {
+    display: inline-block;
+}
+
+.feedback--answer-no {
+    margin-left: 1em;
+}
+
+.feedback--response {
+    display: none;
+    margin-top: 1em;
+}
+
+.feedback--response__visible {
+    display: block;
+}
+</style>
+
+<div class="d-print-none">
+    <h2 class="feedback--title">Feedback</h2>
+    <p class="feedback--question">Was this page helpful?</p>
+    <button class="feedback--answer feedback--answer-yes">Yes</button>
+    <button class="feedback--answer feedback--answer-no">No</button>
+    <p class="feedback--response feedback--response-yes">
+        Glad to hear it! Please <a href="?title=Docs%3A+Feedback+for+%27UC-QRY-02%3A+Gegenst%C3%A4nde+nach+Kategorie+durchsuchen%27%20%F0%9F%91%8D&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-qry-02.adoc">tell us
+    how we can improve</a>.
+    </p>
+    <p class="feedback--response feedback--response-no">
+        Sorry to hear that. Please <a href="?title=Docs%3A+Feedback+for+%27UC-QRY-02%3A+Gegenst%C3%A4nde+nach+Kategorie+durchsuchen%27%20%F0%9F%91%8E&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-qry-02.adoc">tell
+    us how we can improve</a>.
+    </p>
+</div>
+<script>
+    const yesButton = document.querySelector('.feedback--answer-yes');
+    const noButton = document.querySelector('.feedback--answer-no');
+    const yesResponse = document.querySelector('.feedback--response-yes');
+    const noResponse = document.querySelector('.feedback--response-no');
+    const disableButtons = () => {
+        yesButton.disabled = true;
+        noButton.disabled = true;
+    };
+    const sendFeedback = (value) => {
+        if (typeof ga !== 'function') return;
+        const args = {
+            command: 'send',
+            hitType: 'event',
+            category: 'Helpful',
+            action: 'click',
+            label: window.location.pathname,
+            value: value
+        };
+        ga(args.command, args.hitType, args.category, args.action, args.label, args.value);
+    };
+    yesButton.addEventListener('click', () => {
+        yesResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(1);
+    });
+    noButton.addEventListener('click', () => {
+        noResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(0);
+    });
+</script>
+
+
+        <br>
+
+        <!--div class="text-muted mt-5 pt-3 border-top">Last modified July 3, 2019: <a
+                href="https://github.com/google/docsy-example/commit/d6aa89c8b24089d7e6741030864eff209465e896">Added
+            links to user guide repo (d6aa89c)</a>
+        </div-->
+    </div>
+
+
+			</main>
+
+		</div>
+	</div>
+
+
+	
+    <footer class="bg-dark py-5 row d-print-none">
+        <div class="container-fluid mx-sm-5">
+            <div class="row">
+                <div class="col-6 col-sm-4 text-xs-center order-sm-2">
+
+
+                    <ul class="list-inline mb-0">
+                        
+                        
+                        
+                    </ul>
+
+
+                </div>
+                <div class="col-6 col-sm-4 text-right text-xs-center order-sm-3">
+
+
+                    <ul class="list-inline mb-0">
+
+                        
+
+                        
+
+
+                    </ul>
+
+
+                </div>
+                <div class="col-12 col-sm-4 text-center py-2 order-sm-2">
+
+                        <small class="text-white">built with <a href="https://doctoolchain.org">docToolchain</a></small>
+
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../../js/popper.min.js"></script>
+    <script src="../../js/bootstrap.min.js"></script>
+
+
+    <script src="../../js/main.min.b5fc1b29d2465835844254bd4d804738eaf24c0cec53009b4c6899989be55a47.js"></script>
+    <script src="../../js/blocks.js" ></script>
+    <script src="../../js/prettify.js"></script>
+    <script src="../../js/copy-n-paste.js"></script>
+    <script src="../../js/submenucollapse.js"></script>
+
+    <!-- docToolchain v4 — colour-scheme toggle -->
+    <script>
+        function dtcToggleTheme() {
+            var root = document.documentElement;
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('dtc-theme', next); } catch (e) {}
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = next === 'dark' ? '☀️' : '🌙';
+            });
+        }
+        // sync icon with the theme applied in <head>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = dark ? '☀️' : '🌙';
+            });
+        });
+    </script>
+
+
+</body>
+</html>

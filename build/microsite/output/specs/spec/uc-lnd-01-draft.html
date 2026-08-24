@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="de">
+<head>
+    
+    <!-- sourceuri: specs/spec/uc-lnd-01.html -->
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+    <meta content="jbake" name="generator">
+    <meta content="INDEX, FOLLOW" name="ROBOTS">
+
+    <title>UC-LND-01: Gegenstand ausleihen</title>
+    <meta content="docToolchain" property="og:title">
+    <meta content="build your dev docs the easy way..." property="og:description">
+    <meta content="website" property="og:type">
+    <meta content="docToolchain" property="og:site_name">
+    <meta content="docToolchain" itemprop="name">
+    <meta content="build your dev docs the easy way..." itemprop="description">
+    <meta content="summary" name="twitter:card">
+    <meta content="docToolchain" name="twitter:title">
+    <meta content="build your dev docs the easy way..." name="twitter:description">
+
+    <link as="style"
+        href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        rel="preload">
+    <link href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        integrity=""
+        rel="stylesheet">
+    <link href="../../css/asciidoctor.css" rel="stylesheet">
+    <link href="../../css/prettify.css" rel="stylesheet">
+    <link href="../../css/theme-v4.css" rel="stylesheet">
+
+    <!-- favicon generated with https://www.favicon-generator.org/ -->
+    <link rel="shortcut icon" href="../../favicon.ico">
+    <link rel="apple-touch-icon" sizes="57x57" href="../../apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="../../apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="../../apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="../../apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="../../apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="../../apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="../../apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="../../apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="../../ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <script src="../../js/jquery-3.5.1.min.js"></script>
+    <style>
+    div.bg-light {
+        background-color: rgba(127, 180, 224, 0.3) !important;
+    }
+
+    /* for blog posts */
+    span.blogtag {
+        border-radius: 10px;
+        background-color: #30638E;
+        color: white;
+        padding: 5px 10px;
+    }
+
+    span.blogblogtag a {
+        color: white;
+        padding: 0
+    }
+
+    span.blogtag span {
+        margin-left: 10px;
+        border-radius: 10px;
+        background-color: white;
+        color: #30638E;
+    }
+
+    div.td-toc {
+        height: calc(100vh - 5rem) !important;
+    }
+
+    div#toctitle {
+        display: none
+    }
+
+    #td-section-nav {
+        max-height: calc(100vh - 4rem);
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    .td-page-meta {
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    #td-section-nav ul.td-sidebar-nav__section {
+        padding-left: 0;
+    }
+
+    span.navbar-logo {
+        padding-right: 1.5em;
+    }
+
+    .match {
+        font-size: smaller;
+    }
+
+    .admonitionblock td.icon .fa:before {
+        font-size: xxx-large;
+    }
+    </style>
+
+    <style>
+    div.openblock.primary div.content, div.openblock.secondary div.content {
+        border: 1px solid #7a2518;
+        padding: 5px;
+    }
+
+    div.openblock.primary div.content div.content, div.openblock.secondary div.content div.content {
+        border: 0 solid #7a2518;
+        padding: 0;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .switch {
+        border-width: 1px 1px 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+        display: inline-block;
+    }
+
+    .switch--item {
+        padding: 2px 10px;
+        background-color: #ffffff;
+        color: #7a2518;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .switch--item:not(:first-child) {
+        border-width: 0 0 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+    }
+
+    .switch--item.selected {
+        background-color: #7a2519;
+        color: #ffffff;
+    }
+    </style>
+
+    <!-- copy-n-paste.js -->
+    <style>
+        div.listingblock {
+            position: relative;
+        }
+        div.listingblock > span.icon {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            visibility: hidden;
+            z-index: 2;
+            cursor: pointer;
+        }
+        div.listingblock:hover > span.icon {
+            visibility: visible;
+        }
+        div.listingblock div.content pre {
+            margin: 0;
+        }
+    </style>
+    <style>
+        .td-sidebar-nav__section {
+            padding-left: 9px;
+        }
+        details {
+            margin-left: 10px;
+        }
+        summary {
+            cursor: pointer;
+            padding-left: 10px; /* Erhöhter linker Padding für den Pfeil */
+            list-style: none;
+            position: relative; /* Für absolute Positionierung des Pfeils */
+        }
+        summary::before {
+            content: '>';
+            position: absolute;
+            left: 10px; /* Position des Pfeils */
+            top: 50%;
+            transform: translateY(-50%) translateX(-120%);
+            transition: transform 0.3s;
+        }
+        details[open] > summary::before {
+            transform: translateY(-50%) translateX(-120%) rotate(90deg);
+        }
+    </style>
+
+    <!-- docToolchain v4 theme overlay — self-hosted fonts (no Google CDN) -->
+    <link href="../../css/fonts.css" rel="stylesheet">
+    <link href="../../css/doctoolchain-v4.css" rel="stylesheet">
+
+    <!-- brand customization from docToolchainConfig.groovy (microsite.color* / microsite.font*) -->
+    <!-- dtc:theme-config:start -->
+    
+    
+    <!-- dtc:theme-config:end -->
+    <script>
+        // apply persisted colour scheme before first paint (no flash)
+        (function () {
+            try {
+                var t = localStorage.getItem('dtc-theme');
+                if (!t) {
+                    t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+</head>
+
+<body onload="prettyPrint()" class="td-section">
+<header>
+	
+<nav class="js-navbar-scroll navbar navbar-expand navbar-dark flex-column flex-md-row td-navbar">
+    <a class="navbar-brand" href="../../index.html">
+        <span class="navbar-logo"><img src="../../images/doctoolchain-logo-blue.png" alt="Leihgut" width="32px" /></span><span
+            class="font-weight-bold">Leihgut</span>
+    </a>
+    <div class="td-navbar-nav-scroll ml-md-auto" id="main_navbar">
+        <ul class="navbar-nav mt-2 mt-lg-0">
+    <li class="nav-item mr-4 mb-2 mb-lg-0"><!--img src="../../images/status.png" alt="status" width="16" height="16" onerror="this.style.display='none'"--></li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/prd.html"><span>Leihgut</span></a>
+            </li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/spec/00-business-rules.html"><span>specs</span></a>
+            </li>
+
+        </ul>
+    </div>
+    <div class="navbar-nav d-none d-lg-block" >
+    
+        <form action="../../search.html">
+        <input aria-label="Search this site…" autocomplete="off" class="form-control td-search-input"
+               placeholder=" Search this site…" type="search" name="q">
+        </form>
+    
+    </div>
+    <button type="button" class="dtc-theme-toggle" aria-label="Toggle colour scheme" onclick="dtcToggleTheme()">🌙</button>
+</nav>
+
+</header>
+<div class="container-fluid td-outer">
+	<div class="td-main">
+		<div class="row flex-xl-nowrap">
+			<div class="col-12 col-md-3 col-xl-2 td-sidebar d-print-none">
+				<div class="td-sidebar__inner" id="td-sidebar-menu" >
+					
+     
+        <form class="td-sidebar__search d-flex align-items-center d-lg-none" action="../../search.html">
+
+            <input aria-label="Search this site…" name="q" autocomplete="off" class="form-control td-search-input"
+                   placeholder=" Search this site…" type="search">
+
+
+            <button aria-controls="td-docs-nav" aria-expanded="false"
+                    aria-label="Toggle section navigation" class="btn btn-link td-sidebar__toggle d-md-none p-0 ml-3 fas fa-bars" data-target="#td-section-nav"
+                    data-toggle="collapse" type="button">
+            </button>
+        </form>
+    
+
+
+        <nav aria-label="Submenu" class="collapse td-sidebar-nav" id="td-section-nav" >
+
+            <ul class="td-sidebar-nav__section">
+                <li class="td-sidebar-nav__section-title">
+                    <span class="align-left pl-0 pr-2 pt-2 active td-sidebar-link td-sidebar-link__section">specs</span>
+                </li>
+                <li>
+                  <ul>
+                      <li class="collapse show" id="docs">
+                          
+                        <ul class="td-sidebar-nav__section ul-0">
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/00-business-rules.html" title="Business Rules"><span class="arc42-num">01</span> Business Rules</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/01-entity-model.html" title="Entity Model und Zustandsmaschinen"><span class="arc42-num">02</span> Entity Model und Zustandsmaschinen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/02-interface-contract.html" title="Schnittstellenvertrag: Systemweite API-Konventionen"><span class="arc42-num">03</span> Schnittstellenvertrag: Systemweite API-Konventionen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/03-validation-rules.html" title="Validierungsregeln (Querschnitt)"><span class="arc42-num">04</span> Validierungsregeln (Querschnitt)</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/04-audit-log.html" title="Audit-Log"><span class="arc42-num">05</span> Audit-Log</a>
+                                
+                            </li>
+                        </ul>
+                      </li>
+                  </ul>
+                <li>
+        </nav>
+
+				</div>
+			</div>
+			<div class="d-none d-xl-block col-xl-2 td-toc d-print-none">
+				<div class="td-page-meta ml-2 pb-1 pt-2 mb-0">
+					
+
+
+        
+
+        <hr />
+
+        <div id="toc" class="toc">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_uc_lnd_01_gegenstand_ausleihen">UC-LND-01: Gegenstand ausleihen</a>
+<ul class="sectlevel2">
+<li><a href="#_uc_lnd_01_gegenstand_ausleihen_2">UC-LND-01: Gegenstand ausleihen</a>
+<ul class="sectlevel3">
+<li><a href="#_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</a></li>
+<li><a href="#_system_use_case_rest_post_ausleihen">System-Use-Case: REST POST /ausleihen</a></li>
+<li><a href="#_aktivitätsdiagramm">Aktivitätsdiagramm</a></li>
+<li><a href="#_akzeptanzkriterien">Akzeptanzkriterien</a></li>
+<li><a href="#_ears_anforderungen">EARS-Anforderungen</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+
+
+
+
+
+				</div>
+			</div>
+			<main class="col-12 col-md-9 col-xl-8 pl-md-5" role="main">
+				    <nav aria-label="breadcrumb" class="d-none d-md-block d-print-none">
+        <ol class="breadcrumb spb-1">
+            <!--li aria-current="page" class="breadcrumb-item active">
+                <a href="https://example.docsy.dev/docs/">Documentation</a>
+            </li-->
+
+        </ol>
+    </nav>
+
+
+    <div class="td-content">
+        <p>
+            
+<div class="sect1">
+<h2 id="_uc_lnd_01_gegenstand_ausleihen">UC-LND-01: Gegenstand ausleihen</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_uc_lnd_01_gegenstand_ausleihen_2">UC-LND-01: Gegenstand ausleihen</h3>
+<div class="sect3">
+<h4 id="_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Merkmal</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Primary Actor</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Thekendienst (Mitarbeiterin am Verleihtresen)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Scope</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Leihgut-System (Werkzeugverleih)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Level</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">User Goal</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Trigger</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ein Mitglied erscheint am Tresen und möchte einen Gegenstand ausleihen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Stakeholders und Interessen</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p><strong>Thekendienst</strong> – möchte den Ausleihvorgang schnell und fehlerfrei abwickeln, ohne Regelwerk auswendig kennen zu müssen.</p>
+</li>
+<li>
+<p><strong>Mitglied</strong> – möchte den gewünschten Gegenstand sofort mitnehmen und wissen, bis wann er zurückzugeben ist.</p>
+</li>
+<li>
+<p><strong>Verein / Verwaltung</strong> – möchte sicherstellen, dass nur berechtigte Mitglieder ausleihen, Kaution korrekt erfasst wird und der Bestand jederzeit nachvollziehbar ist.</p>
+</li>
+<li>
+<p><strong>Wart</strong> – möchte, dass wartungsfällige Gegenstände nicht verliehen werden und der Nutzungszähler gepflegt wird.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Vorbedingungen</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Die Thekendienst-Session ist aktiv (Header <code>X-Role: thekendienst</code>).</p>
+</li>
+<li>
+<p><code>gegenstandId</code> und <code>mitgliedId</code> sind bekannt (z. B. per Barcode-Scan).</p>
+</li>
+<li>
+<p>Die Systemzeit ist korrekt gesetzt (Grundlage für Rückgabefrist und Reservierungsablauf).</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Erfolgsgarantie (Postconditions)</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Eine neue <code>Ausleihe</code> mit Status <code>aktiv</code> ist persistiert.</p>
+</li>
+<li>
+<p><code>Gegenstand.zustand</code> wurde auf <code>in_ausleihe</code> gesetzt.</p>
+</li>
+<li>
+<p><code>Gegenstand.nutzungszaehler</code> wurde um 1 erhöht.</p>
+</li>
+<li>
+<p><code>Rückgabefrist</code> = Ausleihtagesdatum + <code>Kategorie.leihdauer</code> (Tage) ist gespeichert.</p>
+</li>
+<li>
+<p><code>KautionBetrag</code> (20 % des WBW, min 5 €, max 100 €) ist in der Ausleihe vermerkt.</p>
+</li>
+<li>
+<p>Eine <code>Kautionsbewegung</code> vom Typ <code>HINTERLEGUNG</code> mit Zeitstempel, Betrag und <code>trigger=ausleihe</code> ist angelegt.</p>
+</li>
+<li>
+<p>Falls eine aktive <code>Reservierung</code> für dieses Mitglied bestand, wurde sie gelöscht.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Minimale Garantie (Misserfolg)</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="ulist">
+<ul>
+<li>
+<p>Der Zustand von <code>Gegenstand</code> und <code>Mitglied</code> bleibt unverändert.</p>
+</li>
+<li>
+<p>Keine Ausleihe, keine Kautionsbewegung wird angelegt.</p>
+</li>
+<li>
+<p>Eine strukturierte Fehlerantwort mit HTTP-Fehlercode und <code>errorCode</code> wird zurückgegeben.</p>
+</li>
+</ul>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="sect4">
+<h5 id="_haupterfolgsszenario">Haupterfolgsszenario</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die Thekendienst scannt Gegenstand und Mitgliedsausweis; das Frontend sendet <code>POST /ausleihen</code> mit <code>gegenstandId</code> und <code>mitgliedId</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft, ob die angegebene <code>gegenstandId</code> existiert.<br>
+     <em>Wenn nicht → E0: Gegenstand nicht gefunden.</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft die Ablaufzeit der aktuellen Reservierung des Gegenstands (Lazy Expiry): Ist die Reservierung älter als 3 Tage, wird sie als abgelaufen markiert und die Reservierungswarteschlange wird vorgerückt; danach wird der Zustand neu ausgewertet.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft den Zustand des Gegenstands (BR-LND-01):<br>
+     Erlaubt sind <code>verfügbar</code> und <code>reserviert</code> – ausschließlich wenn die Reservierung für <strong>dieses</strong> Mitglied gilt.<br>
+     <em>Wenn reserviert für ein anderes Mitglied → E1a: Gegenstand für anderes Mitglied reserviert.</em><br>
+     <em>Wenn anderer Zustand → E1b: Gegenstand nicht verfügbar.</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft, ob das Mitglied gesperrt ist (BR-LND-03): mindestens eine <code>Ausleihe</code> mit Status <code>aktiv</code> und überschrittener Rückgabefrist.<br>
+     <em>Wenn gesperrt → E2: Mitglied gesperrt.</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft, ob das Mitglied bereits 3 aktive Ausleihen hat (BR-LND-02).<br>
+     <em>Wenn Limit erreicht → E3: Ausleihlimit erreicht.</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System prüft, ob für die Kategorie des Gegenstands <code>einweisungspflicht = true</code> gilt und ob eine dokumentierte <code>Einweisung</code> für dieses Mitglied und diese Kategorie vorliegt (BR-LND-04).<br>
+     <em>Wenn Einweisung fehlt → E4: Einweisung fehlt.</em></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System berechnet <code>kautionBetragEur</code> = <code>max(5, min(100, round(wbw * 0.20)))</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">9</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System setzt <code>rückgabefrist</code> = heute + <code>Kategorie.leihdauer</code> Tage (BR-LND-05).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System legt die <code>Ausleihe</code> (Status <code>aktiv</code>) an, setzt <code>Gegenstand.zustand</code> auf <code>in_ausleihe</code> und erhöht <code>nutzungszaehler</code> um 1.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">11</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System legt eine <code>Kautionsbewegung</code> (HINTERLEGUNG, Betrag, Zeitstempel, trigger=<code>ausleihe</code>) an (BR-DEP-05).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">12</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Falls eine Reservierung für dieses Mitglied bestand, wird sie gelöscht.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">13</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System antwortet mit HTTP 201 und gibt <code>ausleihId</code>, <code>rueckgabefrist</code> und <code>kautionBetragEur</code> zurück.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">14</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Die Thekendienst übergibt den Gegenstand und informiert das Mitglied über Rückgabefrist und Kaution.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_erweiterungen_alternativszenarien">Erweiterungen (Alternativszenarien)</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 66.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">ID</th>
+<th class="tableblock halign-left valign-top">Bedingung</th>
+<th class="tableblock halign-left valign-top">Ablauf</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>E0</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand nicht gefunden</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt HTTP 404 / <code>ITEM_NOT_FOUND</code> zurück. Der Vorgang endet.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>E1a</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand ist <code>reserviert</code> für ein anderes Mitglied</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt HTTP 409 / <code>ITEM_RESERVED_FOR_OTHER</code> zurück. Der Vorgang endet.<br>
+Die Thekendienst informiert das Mitglied, dass der Gegenstand vorgemerkt ist.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>E1b</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand in unerlaubtem Zustand (<code>in_ausleihe</code>, <code>in_pruefung</code>, <code>wartungsfällig</code>, <code>ausgemustert</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt HTTP 409 / <code>ITEM_NOT_AVAILABLE</code> zurück. Der Vorgang endet.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>E2</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied hat eine aktive Ausleihe mit überschrittener Rückgabefrist (Sperre aktiv)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt HTTP 409 / <code>MEMBER_LOCKED</code> zurück. Der Vorgang endet.<br>
+Die Thekendienst klärt mit dem Mitglied die Rückgabe der überfälligen Gegenstände.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>E3</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied hat bereits 3 aktive Ausleihen</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt HTTP 409 / <code>MAX_LOANS_REACHED</code> zurück. Der Vorgang endet.<br>
+Die Thekendienst informiert das Mitglied über das Ausleihlimit.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>E4</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Einweisungspflicht ist aktiv, aber keine Einweisung dokumentiert</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt HTTP 409 / <code>MISSING_BRIEFING</code> zurück. Der Vorgang endet.<br>
+Die Thekendienst leitet eine Einweisung ein oder vermerkt sie nach.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock"><strong>E5</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand hat Zustand <code>wartungsfällig</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bereits durch BR-LND-01 abgedeckt (→ E1b). Kein gesonderter Pfad erforderlich.<br>
+Zusätzlicher Hinweis im Fehler-Payload empfohlen: <code>"hint": "Gegenstand wartungsfällig"</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_referenzierte_geschäftsregeln">Referenzierte Geschäftsregeln</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Regel-ID</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ausleihe nur wenn Zustand <code>verfügbar</code> oder <code>reserviert</code> für dieses Mitglied.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied darf maximal 3 gleichzeitig aktive Ausleihen halten.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gesperrte Mitglieder (mind. eine überfällige Ausleihe) dürfen nicht ausleihen. (→ BR-BLK-01/02)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstände mit <code>einweisungspflicht = true</code> erfordern eine dokumentierte Einweisung.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bei Übergabe: KautionBetrag erfassen, Rückgabefrist = heute + Leihdauer setzen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wartungsfällige Gegenstände dürfen nicht verliehen werden (via BR-LND-01 abgedeckt).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-DEP-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kautionsbewegung (HINTERLEGUNG) mit Zeitstempel, Betrag und <code>trigger=ausleihe</code> anlegen.</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_system_use_case_rest_post_ausleihen">System-Use-Case: REST POST /ausleihen</h4>
+<div class="sect4">
+<h5 id="_eingabe">Eingabe</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="http">POST /ausleihen HTTP/1.1
+X-Role: thekendienst
+Content-Type: application/json</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "gegenstandId": "g-001",
+  "mitgliedId":   "M-1234"
+}</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. JSON-Schema (Eingabe)</caption>
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0002%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Feld</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Pflicht</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstandId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eindeutige ID des auszuleihenden Gegenstands. Muss im System bekannt sein.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mitgliedId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eindeutige ID des ausleihenden Mitglieds. Wird vom System blind vertraut (keine eigene Authentifizierung).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_validierung">Validierung</h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 60%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Prüfung</th>
+<th class="tableblock halign-left valign-top">Bedingung</th>
+<th class="tableblock halign-left valign-top">Fehler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pflichtfelder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstandId</code> und <code>mitgliedId</code> müssen vorhanden und nicht leer sein.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 400 / <code>INVALID_REQUEST</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand vorhanden</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstandId</code> muss in der Datenbank existieren.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 404 / <code>ITEM_NOT_FOUND</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied vorhanden</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mitgliedId</code> muss in der Datenbank existieren.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 404 / <code>MEMBER_NOT_FOUND</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_verarbeitung_geordnete_schritte">Verarbeitung (geordnete Schritte)</h5>
+<div class="paragraph">
+<p>Die folgenden Schritte werden in genau dieser Reihenfolge ausgeführt. Bei jedem Fehler wird sofort eine Fehlerantwort zurückgegeben; alle nachfolgenden Schritte entfallen.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 50%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Aktion</th>
+<th class="tableblock halign-left valign-top">Fehler (falls negativ)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand anhand <code>gegenstandId</code> laden.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 404 / <code>ITEM_NOT_FOUND</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied anhand <code>mitgliedId</code> laden.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 404 / <code>MEMBER_NOT_FOUND</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Lazy Expiry:</strong> Aktuelle Reservierung des Gegenstands prüfen. Ist sie älter als 3 Tage, Reservierung als <code>abgelaufen</code> markieren; Warteschlange vorrücken; Zustand des Gegenstands neu laden.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Zustand des Gegenstands prüfen (BR-LND-01):<br>
+  – <code>verfügbar</code> → weiter.<br>
+  – <code>reserviert</code> für <strong>dieses</strong> Mitglied → weiter (Reservierung wird in Schritt 10 konsumiert).<br>
+  – <code>reserviert</code> für <strong>anderes</strong> Mitglied → Abbruch.<br>
+  – Jeder andere Zustand → Abbruch.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 409 / <code>ITEM_RESERVED_FOR_OTHER</code><br>
+HTTP 409 / <code>ITEM_NOT_AVAILABLE</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sperre des Mitglieds prüfen (BR-LND-03): Existiert mind. eine <code>Ausleihe</code> des Mitglieds mit Status <code>aktiv</code> und <code>rückgabefrist &lt; heute</code>?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 409 / <code>MEMBER_LOCKED</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ausleihlimit prüfen (BR-LND-02): Anzahl der Ausleihen des Mitglieds mit Status <code>aktiv</code> ≥ 3?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 409 / <code>MAX_LOANS_REACHED</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Einweisungspflicht prüfen (BR-LND-04): Ist <code>Kategorie.einweisungspflicht = true</code> und existiert <strong>keine</strong> gültige <code>Einweisung</code> für <code>(mitgliedId, kategorieId)</code>?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 409 / <code>MISSING_BRIEFING</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kautionBetragEur</code> berechnen: <code>max(5, min(100, round(gegenstand.wbw * 0.20)))</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">9</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>rückgabefrist</code> berechnen: <code>heute + kategorie.leihdauer</code> (Tage) (BR-LND-05).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Ausleihe</code> anlegen: Status <code>aktiv</code>, <code>ausleihDatum = heute</code>, <code>rückgabefrist</code>, <code>kautionBetragEur</code>, <code>gegenstandId</code>, <code>mitgliedId</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 500 / <code>INTERNAL_ERROR</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">11</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Gegenstand.zustand</code> auf <code>in_ausleihe</code> setzen; <code>Gegenstand.nutzungszaehler</code> um 1 erhöhen.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 500 / <code>INTERNAL_ERROR</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">12</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Kautionsbewegung</code> anlegen: Typ <code>HINTERLEGUNG</code>, <code>betragEur = kautionBetragEur</code>, <code>zeitstempel = now()</code>, <code>trigger = ausleihe</code>, <code>ausleihId</code> (BR-DEP-05).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 500 / <code>INTERNAL_ERROR</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">13</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Falls aktive Reservierung für dieses Mitglied bestand: Reservierung löschen.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">14</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP 201 mit Antwort-Payload zurückgeben.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">–</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_erfolgsantwort">Erfolgsantwort</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="http">HTTP/1.1 201 Created
+Content-Type: application/json</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "ausleihId":        "a-99",
+  "rueckgabefrist":  "2026-08-31",
+  "kautionBetragEur": 28
+}</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. JSON-Schema (Antwort 201)</caption>
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Feld</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ausleihId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eindeutige ID der neu angelegten Ausleihe.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>rueckgabefrist</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">string (ISO 8601 Datum)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Datum, bis zu dem der Gegenstand zurückgegeben werden muss (<code>YYYY-MM-DD</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kautionBetragEur</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">number</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hinterlegter Kautionsbetrag in Euro (gerundet auf ganze Euros).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_fehlerantworten">Fehlerantworten</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "errorCode":  "ITEM_NOT_AVAILABLE",
+  "message":    "Der Gegenstand ist derzeit nicht ausleihbar.",
+  "timestamp":  "2026-08-01T09:15:00Z"
+}</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 57.1429%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-center valign-top">HTTP</th>
+<th class="tableblock halign-left valign-top">errorCode</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">400</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INVALID_REQUEST</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pflichtfelder fehlen oder sind leer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">404</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ITEM_NOT_FOUND</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kein Gegenstand mit dieser ID vorhanden.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">404</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MEMBER_NOT_FOUND</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kein Mitglied mit dieser ID vorhanden.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">409</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ITEM_NOT_AVAILABLE</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand ist nicht in einem ausleihbaren Zustand (<code>in_ausleihe</code>, <code>in_pruefung</code>, <code>wartungsfällig</code>, <code>ausgemustert</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">409</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ITEM_RESERVED_FOR_OTHER</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Gegenstand ist aktuell für ein anderes Mitglied reserviert.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">409</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MEMBER_LOCKED</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das Mitglied ist gesperrt, weil mindestens eine Ausleihe überfällig ist.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">409</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MAX_LOANS_REACHED</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das Mitglied hat bereits 3 aktive Ausleihen (Limit erreicht).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">409</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MISSING_BRIEFING</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Für die Kategorie des Gegenstands ist eine Einweisung Pflicht; für dieses Mitglied liegt keine vor.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-center valign-top"><p class="tableblock">500</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>INTERNAL_ERROR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unerwarteter Systemfehler beim Persistieren des Vorgangs.</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_aktivitätsdiagramm">Aktivitätsdiagramm</h4>
+<div class="imageblock">
+<div class="content">
+<img src="../../images/uc-lnd-01-activity.svg" alt="uc lnd 01 activity" width="896" height="2703">
+</div>
+</div>
+<hr>
+</div>
+<div class="sect3">
+<h4 id="_akzeptanzkriterien">Akzeptanzkriterien</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin"># language: de
+Funktionalität: UC-LND-01 Gegenstand ausleihen
+
+  Hintergrund:
+    Gegeben sei ein Gegenstand "g-hammer-01" der Kategorie "Hammer" (Leihdauer 7 Tage, WBW 140 EUR, einweisungspflicht = false)
+    Und ein Mitglied "M-0042" ohne Sperre und mit 0 aktiven Ausleihen
+
+  Szenario: Erfolgreiche Ausleihe eines verfügbaren Gegenstands
+    Gegeben sei "g-hammer-01" hat den Zustand "verfügbar"
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 201
+    Und die Antwort enthält ein Feld "ausleihId"
+    Und die Antwort enthält "rueckgabefrist" gleich heute plus 7 Tage
+    Und die Antwort enthält "kautionBetragEur" gleich 28
+    Und "g-hammer-01" hat den Zustand "in_ausleihe"
+    Und eine Kautionsbewegung "HINTERLEGUNG" über 28 EUR mit trigger "ausleihe" ist gespeichert
+
+  Szenario: Erfolgreiche Ausleihe mit bestehender Reservierung für dieses Mitglied
+    Gegeben sei "g-hammer-01" hat den Zustand "reserviert" für Mitglied "M-0042" seit 1 Tag
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 201
+    Und die Reservierung für "M-0042" auf "g-hammer-01" wurde gelöscht
+
+  Szenario: Ablehnung – Gegenstand für anderes Mitglied reserviert
+    Gegeben sei "g-hammer-01" hat den Zustand "reserviert" für Mitglied "M-9999" seit 1 Tag
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 409
+    Und der errorCode ist "ITEM_RESERVED_FOR_OTHER"
+    Und "g-hammer-01" hat weiterhin den Zustand "reserviert"
+
+  Szenario: Ablehnung – Mitglied ist gesperrt
+    Gegeben sei Mitglied "M-0042" hat eine aktive Ausleihe mit überschrittener Rückgabefrist
+    Und "g-hammer-01" hat den Zustand "verfügbar"
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 409
+    Und der errorCode ist "MEMBER_LOCKED"
+
+  Szenario: Ablehnung – Ausleihlimit von 3 erreicht
+    Gegeben sei Mitglied "M-0042" hat bereits 3 aktive Ausleihen
+    Und "g-hammer-01" hat den Zustand "verfügbar"
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 409
+    Und der errorCode ist "MAX_LOANS_REACHED"
+
+  Szenario: Ablehnung – fehlende Einweisung bei einweisungspflichtiger Kategorie
+    Gegeben sei ein Gegenstand "g-kreissaege-01" der Kategorie "Kreissäge" (einweisungspflicht = true)
+    Und "g-kreissaege-01" hat den Zustand "verfügbar"
+    Und für Mitglied "M-0042" liegt keine Einweisung in Kategorie "Kreissäge" vor
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-kreissaege-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 409
+    Und der errorCode ist "MISSING_BRIEFING"
+
+  Szenario: Ablehnung – Gegenstand nicht gefunden
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-unbekannt" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 404
+    Und der errorCode ist "ITEM_NOT_FOUND"
+
+  Szenario: Erfolgreiche Ausleihe nach Ablauf einer abgelaufenen Reservierung (Lazy Expiry)
+    Gegeben sei "g-hammer-01" hat den Zustand "reserviert" für Mitglied "M-9999" seit 4 Tagen
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann markiert das System die Reservierung von "M-9999" als abgelaufen
+    Und "g-hammer-01" wird als "verfügbar" behandelt
+    Und das System antwortet mit HTTP 201
+
+  Szenario: Erfolgreiche Ausleihe mit Einweisung für einweisungspflichtige Kategorie
+    Gegeben sei ein Gegenstand "g-kreissaege-01" der Kategorie "Kreissäge" (einweisungspflicht = true)
+    Und "g-kreissaege-01" hat den Zustand "verfügbar"
+    Und für Mitglied "M-0042" liegt eine dokumentierte Einweisung in Kategorie "Kreissäge" vor
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-kreissaege-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 201
+
+  Szenario: Prüfungsreihenfolge – Sperre vor Limit (Sperre hat höhere Priorität)
+    Gegeben sei Mitglied "M-0042" hat eine aktive Ausleihe mit überschrittener Rückgabefrist
+    Und Mitglied "M-0042" hat bereits 3 aktive Ausleihen
+    Und "g-hammer-01" hat den Zustand "verfügbar"
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 409
+    Und der errorCode ist "MEMBER_LOCKED"
+
+  Scenario: BR-RSV-05/06 — Abgelaufene Reservierung verfällt und geht an nächstes Warteschlangen-Mitglied
+    Given Gegenstand "g-001" ist für Mitglied "M-1234" seit 4 Tagen reserviert (abgelaufen)
+    And Mitglied "M-5678" ist als nächstes in der Warteschlange für Kategorie "kat-42"
+    When Thekendienst versucht Gegenstand "g-001" für Mitglied "M-5678" auszuleihen
+    Then wird die Reservierung von "M-1234" als verfallen markiert
+    And Gegenstand "g-001" wird für Mitglied "M-5678" reserviert
+    And die Ausleihe für "M-5678" wird erfolgreich erstellt
+
+  Scenario: BR-RSV-05/06 — Verfallene Reservierung ohne Nachfolger gibt Gegenstand frei
+    Given Gegenstand "g-001" ist für Mitglied "M-1234" seit 4 Tagen reserviert (abgelaufen)
+    And es gibt keine weiteren Vormerkungen für Kategorie "kat-42"
+    When Thekendienst versucht Gegenstand "g-001" für Mitglied "M-9999" (kein Warteschlangen-Mitglied) auszuleihen
+    Then wird die Reservierung von "M-1234" als verfallen markiert
+    And Gegenstand "g-001" ist jetzt verfügbar
+    And die Ausleihe für "M-9999" wird erfolgreich erstellt</code></pre>
+</div>
+</div>
+<hr>
+</div>
+<div class="sect3">
+<h4 id="_ears_anforderungen">EARS-Anforderungen</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 66.6668%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">ID</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">EARS-Anforderung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-LND-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> die Thekendienst <code>POST /ausleihen</code> mit einer gültigen <code>gegenstandId</code> und <code>mitgliedId</code> aufruft und alle Prüfbedingungen (BR-LND-01 bis BR-LND-04) erfüllt sind, <strong>shall</strong> das System eine neue Ausleihe mit Status <code>aktiv</code> anlegen und HTTP 201 zurückgeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-LND-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> der Zustand eines Gegenstands zum Zeitpunkt der Ausleihprüfung weder <code>verfügbar</code> noch <code>reserviert</code> für das anfragende Mitglied ist, <strong>shall</strong> das System die Ausleihe ablehnen und HTTP 409 / <code>ITEM_NOT_AVAILABLE</code> zurückgeben, ohne Daten zu verändern.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-LND-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> ein Mitglied zum Zeitpunkt der Ausleihprüfung mindestens eine Ausleihe mit Status <code>aktiv</code> und <code>rückgabefrist &lt; heute</code> besitzt, <strong>shall</strong> das System die Ausleihe ablehnen und HTTP 409 / <code>MEMBER_LOCKED</code> zurückgeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-LND-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">While</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>While</strong> ein Mitglied 3 aktive Ausleihen (Status <code>aktiv</code>) hält, <strong>shall</strong> das System jede weitere Ausleiheanfrage dieses Mitglieds mit HTTP 409 / <code>MAX_LOANS_REACHED</code> ablehnen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-LND-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>If</strong> die Kategorie eines Gegenstands <code>einweisungspflicht = true</code> hat und für das anfragende Mitglied keine dokumentierte Einweisung für diese Kategorie vorliegt, <strong>shall</strong> das System die Ausleihe ablehnen und HTTP 409 / <code>MISSING_BRIEFING</code> zurückgeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-LND-06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> eine neue Ausleihe erfolgreich angelegt wird, <strong>shall</strong> das System gleichzeitig eine <code>Kautionsbewegung</code> vom Typ <code>HINTERLEGUNG</code> mit dem berechneten Kautionsbetrag, einem Zeitstempel und <code>trigger = ausleihe</code> persistieren (BR-DEP-05).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-LND-07</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> zum Zeitpunkt der Ausleihprüfung eine Reservierung für den Gegenstand existiert und diese älter als 3 Tage ist, <strong>shall</strong> das System die Reservierung als abgelaufen markieren, die Warteschlange vorrücken und den aktuellen Zustand des Gegenstands neu auswerten, bevor weitere Prüfungen erfolgen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-LND-08</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> die Ausleihe erfolgreich abgeschlossen wird und für den Gegenstand eine aktive Reservierung zugunsten des ausleihenden Mitglieds bestand, <strong>shall</strong> das System diese Reservierung löschen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-LND-09</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> das System den Kautionsbetrag berechnet, <strong>shall</strong> es den Wert <code>max(5, min(100, round(WBW × 0,20)))</code> verwenden, wobei der resultierende Betrag auf ganze Euro gerundet wird.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-LND-10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>If</strong> <code>gegenstandId</code> oder <code>mitgliedId</code> im Request-Body fehlen oder leer sind, <strong>shall</strong> das System die Verarbeitung sofort abbrechen und HTTP 400 / <code>INVALID_REQUEST</code> zurückgeben.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+        </p>
+
+        <style>
+.feedback--answer {
+    display: inline-block;
+}
+
+.feedback--answer-no {
+    margin-left: 1em;
+}
+
+.feedback--response {
+    display: none;
+    margin-top: 1em;
+}
+
+.feedback--response__visible {
+    display: block;
+}
+</style>
+
+<div class="d-print-none">
+    <h2 class="feedback--title">Feedback</h2>
+    <p class="feedback--question">Was this page helpful?</p>
+    <button class="feedback--answer feedback--answer-yes">Yes</button>
+    <button class="feedback--answer feedback--answer-no">No</button>
+    <p class="feedback--response feedback--response-yes">
+        Glad to hear it! Please <a href="?title=Docs%3A+Feedback+for+%27UC-LND-01%3A+Gegenstand+ausleihen%27%20%F0%9F%91%8D&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-lnd-01.adoc">tell us
+    how we can improve</a>.
+    </p>
+    <p class="feedback--response feedback--response-no">
+        Sorry to hear that. Please <a href="?title=Docs%3A+Feedback+for+%27UC-LND-01%3A+Gegenstand+ausleihen%27%20%F0%9F%91%8E&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-lnd-01.adoc">tell
+    us how we can improve</a>.
+    </p>
+</div>
+<script>
+    const yesButton = document.querySelector('.feedback--answer-yes');
+    const noButton = document.querySelector('.feedback--answer-no');
+    const yesResponse = document.querySelector('.feedback--response-yes');
+    const noResponse = document.querySelector('.feedback--response-no');
+    const disableButtons = () => {
+        yesButton.disabled = true;
+        noButton.disabled = true;
+    };
+    const sendFeedback = (value) => {
+        if (typeof ga !== 'function') return;
+        const args = {
+            command: 'send',
+            hitType: 'event',
+            category: 'Helpful',
+            action: 'click',
+            label: window.location.pathname,
+            value: value
+        };
+        ga(args.command, args.hitType, args.category, args.action, args.label, args.value);
+    };
+    yesButton.addEventListener('click', () => {
+        yesResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(1);
+    });
+    noButton.addEventListener('click', () => {
+        noResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(0);
+    });
+</script>
+
+
+        <br>
+
+        <!--div class="text-muted mt-5 pt-3 border-top">Last modified July 3, 2019: <a
+                href="https://github.com/google/docsy-example/commit/d6aa89c8b24089d7e6741030864eff209465e896">Added
+            links to user guide repo (d6aa89c)</a>
+        </div-->
+    </div>
+
+
+			</main>
+
+		</div>
+	</div>
+
+
+	
+    <footer class="bg-dark py-5 row d-print-none">
+        <div class="container-fluid mx-sm-5">
+            <div class="row">
+                <div class="col-6 col-sm-4 text-xs-center order-sm-2">
+
+
+                    <ul class="list-inline mb-0">
+                        
+                        
+                        
+                    </ul>
+
+
+                </div>
+                <div class="col-6 col-sm-4 text-right text-xs-center order-sm-3">
+
+
+                    <ul class="list-inline mb-0">
+
+                        
+
+                        
+
+
+                    </ul>
+
+
+                </div>
+                <div class="col-12 col-sm-4 text-center py-2 order-sm-2">
+
+                        <small class="text-white">built with <a href="https://doctoolchain.org">docToolchain</a></small>
+
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../../js/popper.min.js"></script>
+    <script src="../../js/bootstrap.min.js"></script>
+
+
+    <script src="../../js/main.min.b5fc1b29d2465835844254bd4d804738eaf24c0cec53009b4c6899989be55a47.js"></script>
+    <script src="../../js/blocks.js" ></script>
+    <script src="../../js/prettify.js"></script>
+    <script src="../../js/copy-n-paste.js"></script>
+    <script src="../../js/submenucollapse.js"></script>
+
+    <!-- docToolchain v4 — colour-scheme toggle -->
+    <script>
+        function dtcToggleTheme() {
+            var root = document.documentElement;
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('dtc-theme', next); } catch (e) {}
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = next === 'dark' ? '☀️' : '🌙';
+            });
+        }
+        // sync icon with the theme applied in <head>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = dark ? '☀️' : '🌙';
+            });
+        });
+    </script>
+
+
+</body>
+</html>

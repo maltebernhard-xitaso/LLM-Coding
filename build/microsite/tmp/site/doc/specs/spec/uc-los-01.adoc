@@ -1,0 +1,494 @@
+:jbake-status: draft
+:jbake-order: -1
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: UC-LOS-01: Gegenstand als verloren erklären
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+:toc: left
+:toclevels: 3
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== UC-LOS-01: Gegenstand als verloren erklären
+:doctype: article
+:toc: left
+:toclevels: 3
+:sectnums:
+:icons: font
+:source-highlighter: rouge
+
+=== UC-LOS-01: Gegenstand als verloren erklären
+
+Ein Thekendienst oder Wart erklärt einen ausgeliehenen Gegenstand als verloren.
+Das System behält die volle Kaution ein, schließt die Ausleihe ab und mustert den Gegenstand aus.
+
+---
+
+==== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Feld | Inhalt
+
+| *Use-Case-ID*
+| UC-LOS-01
+
+| *Name*
+| Gegenstand als verloren erklären
+
+| *Primärakteur*
+| Thekendienst oder Wart
+
+| *Auslöser*
+| Der Akteur stellt fest, dass ein ausgeliehener Gegenstand dauerhaft nicht zurückgegeben wurde.
+
+| *Vorbedingungen*
+a|
+* Es existiert eine aktive Ausleihe für den Gegenstand (Status `in_ausleihe` oder `in_pruefung`).
+* Der Akteur ist als Thekendienst oder Wart identifiziert (via `X-Role`-Header oder `--role`-Flag).
+
+| *Nachbedingungen (Erfolg)*
+a|
+* Der Gegenstand hat den Status `ausgemustert`.
+* Die Ausleihe hat den Status `abgeschlossen`.
+* Eine Kautionsbewegung vom Typ `EINBEHALT` über den vollen Kautionsbetrag ist angelegt.
+* Offene Reservierungen oder Vormerkungen für die Kategorie des Gegenstands sind unverändert.
+
+| *Nachbedingungen (Misserfolg)*
+| Der Systemzustand ist unverändert. Es wurden keine Mutationen vorgenommen.
+|===
+
+===== Haupterfolgsszenario
+
+. Der Akteur übermittelt die Verlustmeldung mit der `gegenstandId` und einer optionalen Begründung.
+. Das System sucht die aktive Ausleihe für den Gegenstand.
+. Das System setzt den Gegenstandsstatus auf `ausgemustert`.
+. Das System schließt die Ausleihe mit Status `abgeschlossen` ab.
+. Das System erstellt eine Kautionsbewegung:
+  Typ `EINBEHALT`, Betrag = volle eingezahlte Kaution, Auslöser = „Verlust erklärt durch [Rolle]".
+. Das System gibt eine Bestätigung mit `gegenstandId`, neuem Status und einbehaltenem Kautionsbetrag zurück.
+
+===== Erweiterungen
+
+[cols="1,3", options="header"]
+|===
+| ID | Beschreibung
+
+| *E1*
+| *Keine aktive Ausleihe vorhanden* +
+Schritt 2: Das System findet keine Ausleihe mit Status `in_ausleihe` oder `in_pruefung` für den Gegenstand.
+Das System bricht den Vorgang ab und gibt eine Fehlermeldung zurück (`404 Not Found` bzw. Exit-Code 1 mit Fehlertext).
+Der Systemzustand bleibt unverändert.
+
+| *E2*
+| *Gegenstand bereits ausgemustert* +
+Schritt 1: Das System stellt fest, dass der Gegenstand bereits den Status `ausgemustert` trägt.
+Das System bricht den Vorgang ab und gibt eine Fehlermeldung zurück (`409 Conflict` bzw. Exit-Code 1 mit Fehlertext).
+Der Systemzustand bleibt unverändert.
+|===
+
+===== Referenzierte Geschäftsregeln
+
+[cols="1,3", options="header"]
+|===
+| Regel-ID | Beschreibung
+
+| BR-DEP-03
+| Wird ein Gegenstand als verloren erklärt, wird die volle Kaution einbehalten und der Gegenstand ausgemustert.
+Die Verlusterklärung löst den vollständigen Einbehalt automatisch aus.
+
+| BR-DEP-04
+| Wart oder Thekendienst dürfen einen Gegenstand als verloren erklären.
+
+| BR-DEP-05
+| Jede Kautionsbewegung enthält: Zeitstempel, Betrag und Auslöser.
+|===
+
+---
+
+==== System-Use-Case: REST POST /gegenstaende/{gegenstandId}/verloren
+
+===== Übersicht
+
+[cols="1,3"]
+|===
+| Endpunkt       | `POST /gegenstaende/{gegenstandId}/verloren`
+| Autorisierung  | `X-Role: thekendienst` oder `X-Role: wart` (nicht technisch erzwungen)
+| Content-Type   | `application/json`
+|===
+
+===== Eingabe und Validierung
+
+[cols="1,1,1,3", options="header"]
+|===
+| Parameter | Typ | Pflicht | Beschreibung
+
+| `gegenstandId`
+| Path-Parameter, String
+| Ja
+| Eindeutige ID des Gegenstands.
+Fehlt der Wert oder ist er leer: `400 Bad Request`.
+
+| `begruendung`
+| Request-Body, String
+| Nein
+| Freitextbegründung der Verlustmeldung. Wird in der Kautionsbewegung als Teil des Auslösers gespeichert.
+
+| `X-Role`
+| Header, String
+| Nein (nicht erzwungen)
+| Rolle des Aufrufers: `thekendienst` oder `wart`.
+Wird für den Auslösertext der Kautionsbewegung ausgewertet.
+|===
+
+===== Verarbeitung
+
+. Das System prüft, ob ein Gegenstand mit `gegenstandId` existiert.
+  Existiert er nicht → `404 Not Found`.
+. Das System prüft, ob der Gegenstand bereits `ausgemustert` ist.
+  Ist er es bereits → `409 Conflict`.
+. Das System sucht die aktive Ausleihe (Status `in_ausleihe` oder `in_pruefung`) für den Gegenstand.
+  Existiert keine → `404 Not Found` mit aussagekräftiger Fehlermeldung.
+. Das System setzt den Gegenstandsstatus auf `ausgemustert` (atomare Transaktion, Schritte 4–6).
+. Das System setzt den Ausleihe-Status auf `abgeschlossen`.
+. Das System legt eine Kautionsbewegung an:
+  `typ = EINBEHALT`, `betrag = volle eingezahlte Kaution`, `zeitstempel = now()`,
+  `ausloser = "Verlust erklärt durch [X-Role-Wert oder 'unbekannt']"`.
+. Das System antwortet mit HTTP `200 OK` und dem Antwortobjekt.
+
+===== Erfolgsantwort
+
+HTTP `200 OK`
+
+[source,json]
+----
+{
+  "gegenstandId": "g-001",
+  "status": "ausgemustert",
+  "kautionEinbehaltenEur": 28
+}
+----
+
+[cols="1,1,3", options="header"]
+|===
+| Feld | Typ | Beschreibung
+
+| `gegenstandId`
+| String
+| ID des ausgemusterten Gegenstands.
+
+| `status`
+| String
+| Neuer Status des Gegenstands, immer `"ausgemustert"`.
+
+| `kautionEinbehaltenEur`
+| Number
+| Vollständig einbehaltener Kautionsbetrag in Euro.
+|===
+
+===== Fehlerantworten
+
+[cols="1,1,3", options="header"]
+|===
+| HTTP-Status | Fehlercode | Beschreibung
+
+| `400 Bad Request`
+| `UNGUELTIGE_EINGABE`
+| `gegenstandId` fehlt oder ist leer.
+
+| `404 Not Found`
+| `GEGENSTAND_NICHT_GEFUNDEN`
+| Kein Gegenstand mit der angegebenen ID vorhanden.
+
+| `404 Not Found`
+| `KEINE_AKTIVE_AUSLEIHE`
+| Kein aktive Ausleihe (Status `in_ausleihe` oder `in_pruefung`) für diesen Gegenstand.
+
+| `409 Conflict`
+| `BEREITS_AUSGEMUSTERT`
+| Der Gegenstand ist bereits ausgemustert.
+
+| `500 Internal Server Error`
+| `INTERNER_FEHLER`
+| Unerwarteter Fehler; keine Mutation wurde gespeichert.
+|===
+
+---
+
+==== System-Use-Case: CLI leihgut-cli gegenstand verloren
+
+===== Übersicht
+
+[source,shell]
+----
+leihgut-cli gegenstand verloren \
+  --gegenstand-id <ID> \
+  [--begruendung <TEXT>] \
+  [--role <ROLLE>]
+----
+
+===== Parameter
+
+[cols="1,1,1,3", options="header"]
+|===
+| Flag | Typ | Pflicht | Beschreibung
+
+| `--gegenstand-id`
+| String
+| Ja
+| ID des als verloren zu meldenden Gegenstands.
+Fehlt das Flag: Fehlerausgabe auf stderr, Exit-Code 1.
+
+| `--begruendung`
+| String
+| Nein
+| Freitextbegründung. Wird an die API weitergeleitet und im Auslösertext gespeichert.
+
+| `--role`
+| String (`wart` oder `thekendienst`)
+| Nein
+| Wird als `X-Role`-Header an die REST-API übergeben.
+|===
+
+===== Verarbeitung
+
+. Die CLI validiert das Pflichtargument `--gegenstand-id`.
+  Fehlt es: Fehlermeldung auf stderr, Exit-Code 1, kein API-Aufruf.
+. Die CLI sendet `POST /gegenstaende/{gegenstandId}/verloren` an die konfigurierte API-Basisadresse.
+  Der `X-Role`-Header wird gesetzt, wenn `--role` angegeben wurde.
+. Antwortet die API mit `200 OK`: Die CLI gibt eine Erfolgsmeldung auf stdout aus und beendet sich mit Exit-Code 0.
+. Antwortet die API mit `4xx` oder `5xx`: Die CLI gibt die Fehlermeldung auf stderr aus und beendet sich mit Exit-Code 1.
+
+===== Ausgabe (Erfolg, stdout)
+
+[source]
+----
+Gegenstand g-001 wurde als verloren erklärt und ausgemustert.
+Einbehaltene Kaution: 28,00 EUR
+----
+
+===== Ausgabe (Fehler, stderr)
+
+[source]
+----
+Fehler: Keine aktive Ausleihe für Gegenstand g-001 gefunden. (KEINE_AKTIVE_AUSLEIHE)
+----
+
+===== Exit-Codes
+
+[cols="1,3", options="header"]
+|===
+| Code | Bedeutung
+
+| `0`
+| Vorgang erfolgreich abgeschlossen.
+
+| `1`
+| Fehler: ungültige Eingabe, API-Fehler oder Netzwerkfehler.
+|===
+
+---
+
+==== Aktivitätsdiagramm
+
+[plantuml, uc-los-01-activity, svg]
+----
+@startuml
+skinparam defaultFontName "DejaVu Sans"
+skinparam activity {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+  ArrowColor #555555
+  DiamondBackgroundColor #FFFBE6
+  DiamondBorderColor #CCAA00
+  StartColor #2E7D32
+  EndColor #B71C1C
+}
+skinparam note {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+
+start
+
+:Akteur sendet Verlustmeldung\n(gegenstandId, optionale Begründung, Rolle);
+
+if (gegenstandId vorhanden und nicht leer?) then (nein)
+  :Fehler zurückgeben\n400 Bad Request\nExit-Code 1;
+  stop
+endif
+
+if (Gegenstand existiert?) then (nein)
+  :Fehler zurückgeben\n404 Gegenstand nicht gefunden\nExit-Code 1;
+  stop
+endif
+
+if (Gegenstand bereits ausgemustert?) then (ja)
+  :Fehler zurückgeben\n409 Conflict – bereits ausgemustert\nExit-Code 1;
+  stop
+endif
+
+if (Aktive Ausleihe vorhanden?\n(Status in_ausleihe oder in_pruefung)) then (nein)
+  :Fehler zurückgeben\n404 Keine aktive Ausleihe\nExit-Code 1;
+  stop
+endif
+
+note right
+  Ab hier: atomare Transaktion
+end note
+
+fork
+  :Gegenstandsstatus\nauf "ausgemustert" setzen;
+fork again
+  :Ausleihe-Status\nauf "abgeschlossen" setzen;
+fork again
+  :Kautionsbewegung anlegen\nTyp: EINBEHALT\nBetrag: volle Kaution\nZeitstempel: jetzt\nAuslöser: "Verlust erklärt\ndurch [Rolle]";
+end fork
+
+note right
+  Reservierungen und Vormerkungen\nfür die Kategorie bleiben\nunverändert
+end note
+
+:Erfolgsmeldung zurückgeben\n(gegenstandId, Status "ausgemustert",\neinbehaltener Kautionsbetrag);
+
+stop
+@enduml
+----
+
+---
+
+==== Akzeptanzkriterien
+
+===== Szenario 1 – Happy Path via REST (Thekendienst)
+
+[source,gherkin]
+----
+Gegeben ein Gegenstand mit ID "g-001" und Status "in_ausleihe"
+  und eine aktive Ausleihe mit eingezahlter Kaution von 28 EUR
+  und der Aufrufer sendet X-Role: thekendienst
+Wenn POST /gegenstaende/g-001/verloren mit Body {"begruendung": "Gerät nicht zurückgebracht"} gesendet wird
+Dann antwortet das System mit HTTP 200
+  und der Antwortkörper enthält {"gegenstandId": "g-001", "status": "ausgemustert", "kautionEinbehaltenEur": 28}
+  und der Gegenstand hat den Datenbankstatus "ausgemustert"
+  und die Ausleihe hat den Status "abgeschlossen"
+  und eine Kautionsbewegung vom Typ "EINBEHALT" über 28 EUR wurde angelegt
+  und der Auslösertext enthält "thekendienst"
+----
+
+===== Szenario 2 – Happy Path via CLI (Wart)
+
+[source,gherkin]
+----
+Gegeben ein Gegenstand mit ID "g-002" und Status "in_pruefung"
+  und eine aktive Ausleihe mit eingezahlter Kaution von 15 EUR
+Wenn der Befehl ausgeführt wird:
+  leihgut-cli gegenstand verloren --gegenstand-id "g-002" --begruendung "Werkzeug verloren" --role wart
+Dann beendet sich die CLI mit Exit-Code 0
+  und stdout enthält "Gegenstand g-002 wurde als verloren erklärt und ausgemustert"
+  und stdout enthält "15,00 EUR"
+  und der Gegenstand hat den Datenbankstatus "ausgemustert"
+  und eine Kautionsbewegung vom Typ "EINBEHALT" über 15 EUR wurde angelegt
+  und der Auslösertext enthält "wart"
+----
+
+===== Szenario 3 – Keine aktive Ausleihe vorhanden
+
+[source,gherkin]
+----
+Gegeben ein Gegenstand mit ID "g-003" und Status "verfuegbar"
+  und keine aktive Ausleihe für diesen Gegenstand
+Wenn POST /gegenstaende/g-003/verloren gesendet wird
+Dann antwortet das System mit HTTP 404
+  und der Fehlerkörper enthält den Fehlercode "KEINE_AKTIVE_AUSLEIHE"
+  und der Gegenstandsstatus ist unverändert "verfuegbar"
+  und keine Kautionsbewegung wurde angelegt
+----
+
+===== Szenario 4 – Gegenstand bereits ausgemustert
+
+[source,gherkin]
+----
+Gegeben ein Gegenstand mit ID "g-004" und Status "ausgemustert"
+Wenn POST /gegenstaende/g-004/verloren gesendet wird
+Dann antwortet das System mit HTTP 409
+  und der Fehlerkörper enthält den Fehlercode "BEREITS_AUSGEMUSTERT"
+  und keine Kautionsbewegung wurde angelegt
+----
+
+===== Szenario 5 – Pflichtargument fehlt (CLI)
+
+[source,gherkin]
+----
+Wenn der Befehl ausgeführt wird:
+  leihgut-cli gegenstand verloren --begruendung "Kein ID angegeben"
+Dann beendet sich die CLI mit Exit-Code 1
+  und stderr enthält einen Hinweis auf das fehlende Flag "--gegenstand-id"
+  und es wurde kein API-Aufruf durchgeführt
+----
+
+===== Szenario 6 – Transaktion schlägt fehl (Rollback)
+
+[source,gherkin]
+----
+Gegeben ein Gegenstand mit ID "g-005" und einer aktiven Ausleihe
+  und ein simulierter Datenbankfehler beim Anlegen der Kautionsbewegung
+Wenn POST /gegenstaende/g-005/verloren gesendet wird
+Dann antwortet das System mit HTTP 500
+  und der Gegenstandsstatus ist unverändert
+  und die Ausleihe ist unverändert
+  und keine Kautionsbewegung wurde angelegt
+----
+
+---
+
+==== EARS-Anforderungen
+
+[cols="1,1,4", options="header"]
+|===
+| ID | EARS-Typ | Anforderung
+
+| REQ-LOS-01
+| When (Ereignis)
+| *When* ein Thekendienst oder Wart einen Gegenstand mit einer aktiven Ausleihe als verloren erklärt,
+*shall* das System den Gegenstand auf den Status `ausgemustert` setzen, die Ausleihe auf `abgeschlossen` schließen
+und eine Kautionsbewegung vom Typ `EINBEHALT` über den vollen Kautionsbetrag anlegen.
+
+| REQ-LOS-02
+| If (Bedingung)
+| *If* zum Zeitpunkt der Verlusterklärung keine aktive Ausleihe (Status `in_ausleihe` oder `in_pruefung`)
+für den betreffenden Gegenstand existiert,
+*shall* das System die Anfrage ablehnen und einen Fehler `KEINE_AKTIVE_AUSLEIHE` zurückgeben,
+ohne den Systemzustand zu verändern.
+
+| REQ-LOS-03
+| If (Bedingung)
+| *If* der Gegenstand zum Zeitpunkt der Verlusterklärung bereits den Status `ausgemustert` trägt,
+*shall* das System die Anfrage mit dem Fehlercode `BEREITS_AUSGEMUSTERT` ablehnen
+und keine weiteren Mutationen vornehmen.
+
+| REQ-LOS-04
+| While (Zustand)
+| *While* die Verarbeitung einer Verlusterklärung läuft,
+*shall* das System alle Zustandsänderungen (Gegenstandsstatus, Ausleihe-Abschluss, Kautionsbewegung)
+als atomare Transaktion ausführen, sodass bei einem Fehler kein Teilzustand gespeichert wird.
+
+| REQ-LOS-05
+| When (Ereignis)
+| *When* eine Kautionsbewegung vom Typ `EINBEHALT` angelegt wird,
+*shall* das System Zeitstempel, Betrag und einen Auslösertext,
+der die auslösende Rolle enthält, gemäß BR-DEP-05 persistieren.
+
+| REQ-LOS-06
+| When (Ereignis)
+| *When* ein Gegenstand als verloren erklärt wird,
+*shall* das System offene Reservierungen und Vormerkungen,
+die die Kategorie des Gegenstands betreffen, unverändert lassen,
+da diese anderen Gegenständen der gleichen Kategorie gelten.
+|===

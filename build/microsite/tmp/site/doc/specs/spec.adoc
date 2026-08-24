@@ -1,0 +1,68 @@
+:jbake-status: published
+:jbake-order: -1
+:jbake-type: page
+:jbake-menu: Leihgut
+:jbake-title: Spezifikation: Leihgut — Werkzeugverleih einer Bibliothek der Dinge
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+:toc: left
+:toclevels: 3
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== Spezifikation: Leihgut — Werkzeugverleih einer Bibliothek der Dinge
+:toc: left
+:toclevels: 3
+:sectnums:
+:icons: font
+:revnumber: 1.0
+:revdate: 2026-08-24
+
+Diese Spezifikation basiert auf dem PRD (v1.1, 2026-08-24) und den dort
+dokumentierten Klärungen.
+
+include::spec/00-business-rules.adoc[leveloffset=+1]
+
+include::spec/01-entity-model.adoc[leveloffset=+1]
+
+include::spec/02-interface-contract.adoc[leveloffset=+1]
+
+include::spec/03-validation-rules.adoc[leveloffset=+1]
+
+include::spec/04-audit-log.adoc[leveloffset=+1]
+
+=== Use Cases
+
+include::spec/uc-cat-01.adoc[leveloffset=+2]
+
+include::spec/uc-cat-02.adoc[leveloffset=+2]
+
+include::spec/uc-trn-01.adoc[leveloffset=+2]
+
+include::spec/uc-lnd-01.adoc[leveloffset=+2]
+
+include::spec/uc-lnd-02.adoc[leveloffset=+2]
+
+include::spec/uc-ret-01.adoc[leveloffset=+2]
+
+include::spec/uc-ins-01.adoc[leveloffset=+2]
+
+include::spec/uc-los-01.adoc[leveloffset=+2]
+
+include::spec/uc-mnt-01.adoc[leveloffset=+2]
+
+include::spec/uc-rsv-01.adoc[leveloffset=+2]
+
+include::spec/uc-qry-01.adoc[leveloffset=+2]
+
+include::spec/uc-qry-02.adoc[leveloffset=+2]
+
+include::spec/uc-qry-03.adoc[leveloffset=+2]
+
+include::spec/uc-qry-04.adoc[leveloffset=+2]

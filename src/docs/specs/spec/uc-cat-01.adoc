@@ -1,0 +1,295 @@
+== UC-CAT-01: Kategorie anlegen
+
+=== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3"]
+|===
+|Attribut|Wert
+
+|Primary Actor
+|Wart
+
+|Scope
+|Leihgut-System
+
+|Level
+|User Goal
+
+|Trigger
+|Der Wart möchte eine neue Kategorie im Katalog anlegen, weil eine Gegenstandsgruppe (z. B. „Bohrhammer") bisher keiner passenden Kategorie zugeordnet werden kann.
+
+|Stakeholders und Interessen
+a|
+* *Wart:* will die Kategorie schnell und fehlerfrei anlegen, damit Gegenstände sofort zugeordnet werden können.
+* *Thekendienst:* erwartet korrekte Leihdauer und Einweisungspflicht, um Ausleihen regelkonform abzuwickeln.
+* *Mitglied:* will wissen, wie lange es ein Gerät ausleihen darf und ob eine Einweisung nötig ist.
+* *Leihgut-System:* muss die Datenkonsistenz sicherstellen (BR-CAT-01, BR-CAT-02).
+
+|Vorbedingungen
+a|
+* Der Akteur führt die CLI mit der Rolle `wart` aus (`--role wart`).
+* Name, Leihdauer und Wartungsintervall liegen dem Wart vor.
+
+|Success Guarantee (Postconditions)
+a|
+* Eine neue Kategorie ist persistent gespeichert.
+* Die Kategorie besitzt eine eindeutige System-ID (z. B. `kat-42`).
+* Alle zukünftigen Gegenstände dieser Gruppe können der neuen Kategorie zugeordnet werden (BR-CAT-01).
+* Leihdauer, Wartungsintervall und Einweisungspflicht der Kategorie sind abrufbar (BR-CAT-02).
+
+|===
+
+.Haupterfolgsszenario
+. Der Wart ruft `leihgut-cli kategorie anlegen` mit den Pflichtfeldern `--name`, `--leihdauer-tage` und `--wartungsintervall-anzahl` auf; optional gibt er `--einweisungspflichtig` an.
+. Das System prüft, ob der Name noch nicht vergeben ist.
+. Das System validiert alle Felder (Pflichtfelder vorhanden, Datentypen korrekt, Werte > 0, Name ≤ 100 Zeichen).
+. Das System legt die Kategorie an und weist ihr eine eindeutige ID zu.
+. Das System gibt eine Bestätigungsmeldung mit dem Namen und der neuen ID auf der Standardausgabe aus.
+. Der Wart erhält Exit-Code 0.
+
+.Erweiterungen
+[cols="1,3"]
+|===
+|Schritt|Beschreibung
+
+|E1 (nach Schritt 2)
+|*Name bereits vergeben:* Das System gibt eine Fehlermeldung auf stderr aus (`Name bereits vergeben`) und beendet sich mit Exit-Code 1. Die Kategorie wird nicht angelegt.
+
+|E2 (nach Schritt 3)
+|*Pflichtfeld fehlt oder ungültig:* Das System gibt eine Fehlermeldung auf stderr aus, die das betroffene Feld benennt, und beendet sich mit Exit-Code 2. Die Kategorie wird nicht angelegt.
+
+|E3 (nach Schritt 3)
+|*Unbekannte Rolle:* Der Aufruf erfolgt ohne oder mit einer anderen Rolle als `wart`. Das System gibt eine Fehlermeldung aus und beendet sich mit Exit-Code 3. (Rollen werden nicht kryptografisch verifiziert; die Prüfung ist rein deklarativ.)
+
+|===
+
+.Referenzierte Geschäftsregeln
+BR-CAT-01, BR-CAT-02, BR-CAT-04
+
+---
+
+=== System-Use-Case: CLI `leihgut-cli kategorie anlegen`
+
+.Eingabe
+[source,shell]
+----
+leihgut-cli kategorie anlegen \
+  --name "Bohrhammer" \
+  --leihdauer-tage 7 \
+  --wartungsintervall-anzahl 50 \
+  --einweisungspflichtig
+----
+
+[cols="2,1,1,3"]
+|===
+|Parameter|Typ|Pflicht|Beschreibung
+
+|`--name`
+|String
+|Ja
+|Bezeichnung der Kategorie; eindeutig im System, max. 100 Zeichen.
+
+|`--leihdauer-tage`
+|Integer
+|Ja
+|Maximale Leihdauer in Tagen; muss > 0 sein.
+
+|`--wartungsintervall-anzahl`
+|Integer
+|Ja
+|Anzahl der Ausleihen zwischen zwei Wartungsvorgängen; muss > 0 sein.
+
+|`--einweisungspflichtig`
+|Flag (Bool)
+|Nein
+|Wenn gesetzt, ist vor der ersten Ausleihe eine Einweisung erforderlich. Standard: `false`.
+
+|===
+
+.Validierung
+* `--name`: Pflichtfeld; nach Trimmen nicht leer; maximal 100 Zeichen; im System eindeutig (case-insensitive Vergleich).
+* `--leihdauer-tage`: Pflichtfeld; ganzzahliger Wert; muss > 0 sein.
+* `--wartungsintervall-anzahl`: Pflichtfeld; ganzzahliger Wert; muss > 0 sein.
+* `--einweisungspflichtig`: optionales Flag; Abwesenheit entspricht `false`; nimmt keinen Wert entgegen.
+* Unbekannte Flags führen zu Exit-Code 2.
+
+.Verarbeitung
+. CLI parst Argumente und mappt sie auf das interne `KategorieAnlegenKommando`-Objekt.
+. Validierungsregeln werden geprüft (s. o.); bei Verstoß: Abbruch mit Exit-Code 2.
+. Eindeutigkeitsprüfung des Namens gegen den Katalog-Store; bei Kollision: Abbruch mit Exit-Code 1.
+. Neues `Kategorie`-Objekt wird mit den validierten Feldern erzeugt und eine system-generierte ID (UUID oder fortlaufend) zugewiesen.
+. Kategorie wird persistent in den Katalog-Store geschrieben (atomar; kein Teilschreiben).
+. Bestätigungsmeldung wird auf stdout ausgegeben; Exit-Code 0.
+
+.Erfolgsausgabe (stdout)
+[source]
+----
+Kategorie "Bohrhammer" angelegt (ID: kat-42).
+----
+
+.Fehlerausgaben (stderr)
+[cols="1,2,3"]
+|===
+|Exit-Code|Kurzbeschreibung|Beispielnachricht
+
+|0
+|Erfolg
+|_(keine Fehlerausgabe)_
+
+|1
+|Name bereits vergeben
+|`Fehler: Name "Bohrhammer" ist bereits vergeben.`
+
+|2
+|Pflichtfeld fehlt oder ungültig
+|`Fehler: --leihdauer-tage ist ein Pflichtfeld und muss eine positive ganze Zahl sein.`
+
+|3
+|Unzureichende Rolle
+|`Fehler: Diese Aktion erfordert die Rolle "wart".`
+
+|===
+
+---
+
+=== Aktivitätsdiagramm
+
+[plantuml, uc-cat-01-activity, svg]
+----
+@startuml
+skinparam defaultFontName Arial
+skinparam backgroundColor #FAFAFA
+skinparam activityBackgroundColor #E8F4FD
+skinparam activityBorderColor #2980B9
+
+title UC-CAT-01: Kategorie anlegen
+
+start
+
+:Wart ruft CLI auf\n(kategorie anlegen + Argumente);
+
+:CLI parst Argumente;
+
+if (Alle Pflichtfelder vorhanden\nund Werte gültig?) then (nein)
+  :Fehlermeldung auf stderr\n(Pflichtfeld fehlt oder ungültig);
+  :Exit-Code 2;
+  stop
+else (ja)
+endif
+
+if (Rolle == "wart"?) then (nein)
+  :Fehlermeldung auf stderr\n(Unzureichende Rolle);
+  :Exit-Code 3;
+  stop
+else (ja)
+endif
+
+:Eindeutigkeitsprüfung\ndes Namens im Katalog-Store;
+
+if (Name bereits vergeben?) then (ja)
+  :Fehlermeldung auf stderr\n("Name bereits vergeben");
+  :Exit-Code 1;
+  stop
+else (nein)
+endif
+
+:Kategorie-Objekt erzeugen\n(Name, Leihdauer, Wartungsintervall,\nEinweisungspflicht, neue ID);
+
+:Kategorie atomar\nin Katalog-Store schreiben;
+
+:Bestätigung auf stdout\n("Kategorie \"<Name>\" angelegt (ID: <id>).");
+
+:Exit-Code 0;
+
+stop
+@enduml
+----
+
+---
+
+=== Akzeptanzkriterien
+
+[source,gherkin]
+----
+Feature: UC-CAT-01 Kategorie anlegen
+
+  Background:
+    Given der Nutzer führt die CLI mit der Rolle "wart" aus
+
+  Scenario: Neue Kategorie ohne Einweisungspflicht erfolgreich anlegen
+    Given keine Kategorie mit dem Namen "Bohrhammer" existiert
+    When der Wart "leihgut-cli kategorie anlegen --name Bohrhammer --leihdauer-tage 7 --wartungsintervall-anzahl 50" ausführt
+    Then beendet sich der Prozess mit Exit-Code 0
+    And die Ausgabe enthält "Kategorie \"Bohrhammer\" angelegt"
+    And die Ausgabe enthält eine Kategorie-ID
+    And die gespeicherte Kategorie hat leihdauer-tage = 7
+    And die gespeicherte Kategorie hat wartungsintervall-anzahl = 50
+    And die gespeicherte Kategorie hat einweisungspflichtig = false
+
+  Scenario: Neue Kategorie mit Einweisungspflicht erfolgreich anlegen
+    Given keine Kategorie mit dem Namen "Kettensäge" existiert
+    When der Wart "leihgut-cli kategorie anlegen --name Kettensäge --leihdauer-tage 3 --wartungsintervall-anzahl 20 --einweisungspflichtig" ausführt
+    Then beendet sich der Prozess mit Exit-Code 0
+    And die gespeicherte Kategorie hat einweisungspflichtig = true
+
+  Scenario: Name bereits vergeben
+    Given eine Kategorie mit dem Namen "Bohrhammer" existiert bereits
+    When der Wart "leihgut-cli kategorie anlegen --name Bohrhammer --leihdauer-tage 3 --wartungsintervall-anzahl 10" ausführt
+    Then beendet sich der Prozess mit Exit-Code 1
+    And die Fehlerausgabe enthält "Name bereits vergeben"
+    And es existiert weiterhin genau eine Kategorie mit dem Namen "Bohrhammer"
+
+  Scenario: Pflichtfeld --leihdauer-tage fehlt
+    When der Wart "leihgut-cli kategorie anlegen --name Bohrhammer --wartungsintervall-anzahl 50" ausführt
+    Then beendet sich der Prozess mit Exit-Code 2
+    And die Fehlerausgabe enthält "leihdauer-tage"
+
+  Scenario: Pflichtfeld --wartungsintervall-anzahl fehlt
+    When der Wart "leihgut-cli kategorie anlegen --name Bohrhammer --leihdauer-tage 7" ausführt
+    Then beendet sich der Prozess mit Exit-Code 2
+    And die Fehlerausgabe enthält "wartungsintervall-anzahl"
+
+  Scenario: Pflichtfeld --name fehlt
+    When der Wart "leihgut-cli kategorie anlegen --leihdauer-tage 7 --wartungsintervall-anzahl 50" ausführt
+    Then beendet sich der Prozess mit Exit-Code 2
+    And die Fehlerausgabe enthält "name"
+
+  Scenario: Ungültiger Wert für --leihdauer-tage (kein positiver Integer)
+    When der Wart "leihgut-cli kategorie anlegen --name Bohrhammer --leihdauer-tage 0 --wartungsintervall-anzahl 50" ausführt
+    Then beendet sich der Prozess mit Exit-Code 2
+    And die Fehlerausgabe enthält "leihdauer-tage"
+
+  Scenario: Name überschreitet 100 Zeichen
+    When der Wart einen Namen mit 101 Zeichen übergibt
+    Then beendet sich der Prozess mit Exit-Code 2
+    And die Fehlerausgabe enthält "Name"
+
+  Scenario: Aufruf ohne Rolle "wart"
+    Given der Nutzer führt die CLI mit der Rolle "thekendienst" aus
+    When der Nutzer "leihgut-cli kategorie anlegen --name Bohrhammer --leihdauer-tage 7 --wartungsintervall-anzahl 50" ausführt
+    Then beendet sich der Prozess mit Exit-Code 3
+    And die Fehlerausgabe enthält "wart"
+----
+
+---
+
+=== EARS-Anforderungen
+
+.Funktionale Anforderungen
+* *EARS-CAT-01-F1:* When der Wart `leihgut-cli kategorie anlegen` mit den Parametern `--name`, `--leihdauer-tage` und `--wartungsintervall-anzahl` aufruft und alle Pflichtfelder gültig sind und der Name noch nicht vergeben ist, shall das System eine neue Kategorie persistent speichern, ihr eine eindeutige ID zuweisen und eine Bestätigungsmeldung mit Name und ID auf stdout ausgeben.
+
+* *EARS-CAT-01-F2:* If der übergebene Name einer bereits vorhandenen Kategorie entspricht (Vergleich unabhängig von Groß-/Kleinschreibung), then shall das System keine Kategorie anlegen, eine Fehlermeldung auf stderr ausgeben und sich mit Exit-Code 1 beenden.
+
+* *EARS-CAT-01-F3:* If ein Pflichtfeld (`--name`, `--leihdauer-tage` oder `--wartungsintervall-anzahl`) fehlt oder einen ungültigen Wert enthält, then shall das System keine Kategorie anlegen, das betroffene Feld in der Fehlermeldung auf stderr nennen und sich mit Exit-Code 2 beenden.
+
+* *EARS-CAT-01-F4:* When das Flag `--einweisungspflichtig` nicht angegeben wird, shall das System den Wert `false` für die Einweisungspflicht der Kategorie verwenden.
+
+* *EARS-CAT-01-F5:* If der Aufruf ohne die Rolle `wart` erfolgt, then shall das System die Aktion verweigern, eine Fehlermeldung auf stderr ausgeben und sich mit Exit-Code 3 beenden.
+
+.Validierungsanforderungen
+* *EARS-CAT-01-V1:* While das System den Namen validiert, shall es prüfen, ob die Länge nach dem Trimmen von Leerzeichen zwischen 1 und 100 Zeichen liegt.
+
+* *EARS-CAT-01-V2:* While das System `--leihdauer-tage` und `--wartungsintervall-anzahl` validiert, shall es sicherstellen, dass beide Werte ganzzahlig und strikt größer als 0 sind.
+
+.Datenkonsistenzanforderungen
+* *EARS-CAT-01-D1:* When eine Kategorie erfolgreich angelegt wird, shall das System sicherstellen, dass Name, Leihdauer, Wartungsintervall und Einweisungspflicht atomar und konsistent gespeichert werden, sodass kein Teilzustand beobachtbar ist (BR-CAT-01, BR-CAT-02).

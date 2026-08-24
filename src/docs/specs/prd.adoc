@@ -3,8 +3,11 @@
 :toclevels: 3
 :sectnums:
 :icons: font
-:revnumber: 1.0
-:revdate: 2026-08-11
+:revnumber: 1.1
+:revdate: 2026-08-24
+:jbake-type: page
+:jbake-status: published
+:jbake-menu: Leihgut
 
 == Problem
 
@@ -69,6 +72,11 @@ Ein zurückgegebener Gegenstand wird nicht sofort verfügbar.
 Er geht in die Prüfung.
 Der Zustand "verfügbar" ist nicht das Gegenteil von "ausgeliehen".
 
+Keine Mitgliederdaten::
+Das System speichert keine eigenen Mitgliederdaten.
+Es erhält eine extern verwaltete Mitglieds-ID und vertraut ihr ohne weitere Prüfung.
+Einweisungen, Sperren und Leihgrenzen werden anhand dieser ID geführt.
+
 Kein Verkauf und keine Gebühr::
 Die Kaution ist kein Preis, kein Entgelt und kein Ertrag.
 Sie ist ein verwahrter Betrag mit Rückgabeanspruch.
@@ -125,6 +133,7 @@ Die Vergabe von BR-IDs, die Zerlegung in atomare Regeln und die Zuordnung zu Use
 * Ein einweisungspflichtiger Gegenstand geht nur an ein Mitglied mit dokumentierter Einweisung für diese Kategorie.
 * Mit der Ausgabe wird die Kaution hinterlegt und die Rückgabefrist gesetzt: Ausgabedatum plus Leihdauer der Kategorie.
 * Eine Verlängerung um die volle Leihdauer ist einmal je Ausleihe möglich.
+  Sie kann vom Mitglied selbst über die API oder vom Thekendienst an der Theke ausgelöst werden.
 * Eine Verlängerung ist ausgeschlossen, wenn für die Kategorie eine Vormerkung offen ist oder die Ausleihe bereits überfällig ist.
 +
 Begründung: Sonst hält der erste Ausleiher den Gegenstand beliebig lange, und die Vormerkung ist wertlos.
@@ -135,6 +144,7 @@ Begründung: Sonst hält der erste Ausleiher den Gegenstand beliebig lange, und 
   Sie beendet die Ausleihe nicht.
 * Die Theke erfasst bei der Rückgabe Auffälligkeiten, entscheidet aber nicht über die Kaution.
 * Der Wart führt die Prüfung durch und erstellt ein Prüfprotokoll.
+  Das Prüfprotokoll enthält eine Zustandsbeschreibung im Freitext und den Kautionsabzug in Euro.
 +
 Begründung: Gleichbehandlung.
 Wer dem Mitglied gegenübersteht, soll nicht über dessen Geld entscheiden.
@@ -147,9 +157,11 @@ Alles andere wäre Aussage gegen Aussage.
 
 === Kaution
 
-* Die Kaution wird bei der Ausgabe hinterlegt und mit dem Prüfprotokoll ganz oder teilweise freigegeben.
+* Die Kaution wird bei der Ausgabe hinterlegt und mit dem Abschluss des Prüfprotokolls automatisch freigegeben — vollständig abzüglich des festgestellten Abzugs.
 * Ein Abzug ist höchstens so hoch wie die hinterlegte Kaution.
 * Gilt ein Gegenstand als verloren, wird die Kaution vollständig einbehalten und der Gegenstand ausgemustert.
+  Als verloren kann ihn der Wart oder der Thekendienst erklären — wer es zuerst bemerkt.
+  Die Verloren-Erklärung löst den vollständigen Kautionseinbehalt automatisch aus.
   Eine darüber hinausgehende Forderung entsteht außerhalb dieses Systems.
 * Jede Kautionsbewegung — Hinterlegung, Abzug, Freigabe — erzeugt einen Eintrag mit Zeitstempel, Betrag und Auslöser.
 
@@ -165,9 +177,11 @@ Begründung: Nutzung lässt sich zählen, Betriebsstunden kann an der Theke niem
 === Vormerkung
 
 * Eine Vormerkung gilt für eine Kategorie, nicht für einen einzelnen Gegenstand.
+* Ein Mitglied darf mehrere Vormerkungen für dieselbe Kategorie gleichzeitig halten; jede belegt einen eigenen Platz in der Warteschlange.
 * Vormerkungen einer Kategorie bilden eine Warteschlange nach Eingangszeit.
 * Wird ein Gegenstand nach der Prüfung verfügbar und liegt eine Vormerkung vor, wird er für das erste Mitglied der Warteschlange reserviert.
 * Eine Reservierung verfällt drei Kalendertage nach ihrer Entstehung.
+  Der Verfall wird lazy ausgewertet: Das System prüft ihn beim nächsten Zugriff (z. B. Abholversuch), kein Hintergrundprozess läuft dafür.
   Der Gegenstand geht dann an das nächste Mitglied der Warteschlange oder wird verfügbar.
 * Wird ein Gegenstand nach der Prüfung wartungsfällig, bleibt die Warteschlange unverändert bestehen.
   Es entsteht keine Reservierung.
@@ -211,8 +225,8 @@ Der Verein öffnet zweimal pro Woche; ein Ausfall dazwischen ist folgenlos.
 == Rahmenbedingungen
 
 Schnittstellen::
-Eine REST-API für alle Anwendungsfälle.
-Zusätzlich eine CLI für die Aufgaben des Warts.
+Eine REST-API für alle Anwendungsfälle des Thekendiensts und der Mitglieder.
+Zusätzlich eine CLI für die Aufgaben des Warts sowie die Katalogpflege (Gegenstände und Kategorien anlegen und bearbeiten).
 Keine Web-Oberfläche.
 
 Begründung::

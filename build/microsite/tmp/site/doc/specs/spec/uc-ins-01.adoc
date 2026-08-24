@@ -1,0 +1,736 @@
+:jbake-status: draft
+:jbake-order: -1
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: UC-INS-01: Prüfung abschließen
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+:toc: left
+:toclevels: 3
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== UC-INS-01: Prüfung abschließen
+:doctype: article
+:toc: left
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+
+=== UC-INS-01: Prüfung abschließen
+
+==== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Attribut | Inhalt
+
+| *Use-Case-ID*
+| UC-INS-01
+
+| *Name*
+| Prüfung abschließen
+
+| *Primärer Akteur*
+| Wart
+
+| *Stakeholder & Interessen*
+| Wart – möchte den Zustand eines zurückgegebenen Gegenstands dokumentieren und die Ausleihe sauber abschließen. +
+Mitglied (Entleiher) – möchte wissen, wie viel Kaution einbehalten wird. +
+Mitglied (Vormerker) – möchte benachrichtigt werden, sobald ein Gegenstand wieder verfügbar ist. +
+System – muss Datenkonsistenz (Kautionsbewegungen, Nutzungszähler, Vormerkungswarteschlange) wahren.
+
+| *Auslöser*
+| Ein Gegenstand wurde zurückgegeben (Ausleihe im Zustand `zurückgegeben`). Der Wart führt die Prüfung am Gegenstand durch und schließt das Prüfprotokoll in der CLI ab.
+
+| *Vorbedingungen*
+| * Die Ausleihe existiert und befindet sich im Zustand `zurückgegeben`. +
+* Für die Ausleihe wurde eine Kaution hinterlegt. +
+* Der Aufrufer trägt die Rolle `wart` (per `--role wart`; die Rolle wird nicht systemseitig erzwungen). +
+* Der `kautionsabzug` ist ≥ 0 und ≤ hinterlegte Kaution.
+
+| *Nachbedingungen (Erfolg)*
+| * Ein Prüfprotokoll ist persistiert (Zustandsbeschreibung + Kautionsabzug). +
+* Die Ausleihe hat den Status `abgeschlossen`. +
+* Der Nutzungszähler des Gegenstands wurde um 1 erhöht. +
+* Der Gegenstand hat genau einen der Zustände: `verfügbar`, `wartungsfällig` oder `ausgemustert`. +
+* Eine `FREIGABE`-Kautionsbewegung ist mit Zeitstempel, Betrag und Verweis auf das Prüfprotokoll persistiert. +
+* Falls neuer Zustand `verfügbar` und Vormerkungswarteschlange nicht leer: Eine Reservierung für das erste nicht-gesperrte Mitglied wurde erstellt.
+
+| *Nachbedingungen (Misserfolg)*
+| Keine Änderungen werden persistiert; der Zustand des Systems entspricht dem vor dem Aufruf.
+
+| *Minimale Garantien*
+| Jeder Fehler wird als strukturierte Fehlermeldung mit Fehlercode auf `stderr` ausgegeben.
+
+| *Häufigkeit*
+| Mehrmals täglich, abhängig vom Rückgabevolumen der Bibliothek.
+
+| *Kanal*
+| CLI `leihgut-cli`
+|===
+
+===== Haupterfolgsszenario
+
+[cols="1,4", options="header"]
+|===
+| Schritt | Beschreibung
+
+| 1
+| Der Wart führt `leihgut-cli pruefung abschliessen` mit den Pflichtfeldern `--ausleihe-id`, `--zustand`, `--kautionsabzug` und `--neuer-zustand` aus.
+
+| 2
+| Das System validiert alle Eingaben: Ausleihe-ID existiert, Ausleihe ist im Zustand `zurückgegeben`, `kautionsabzug` ≥ 0 und ≤ hinterlegte Kaution, `neuer-zustand` ist ein gültiger Wert. (BR-INS-01, BR-DEP-02)
+
+| 3
+| Das System erstellt das Prüfprotokoll mit Zustandsbeschreibung, Kautionsabzug, Zeitstempel und Verweis auf die Ausleihe. (BR-INS-01)
+
+| 4
+| Das System setzt `Ausleihe.status = abgeschlossen`. (BR-INS-02)
+
+| 5
+| Das System erhöht `Gegenstand.Nutzungszähler` um 1. (BR-MNT-01)
+
+| 6
+| Das System ermittelt den tatsächlichen Folgezustand: Falls `Nutzungszähler` nach dem Inkrement dem `Wartungsintervall` entspricht und der eingegebene Wert nicht `ausgemustert` ist, wird der Zustand zu `wartungsfällig` gezwungen, unabhängig von der Eingabe. Andernfalls gilt der eingegebene Wert. (BR-MNT-02, BR-INS-04)
+
+| 7
+| Das System setzt `Gegenstand.status` auf den ermittelten Folgezustand. (BR-INS-04)
+
+| 8
+| Das System erstellt eine `FREIGABE`-Kautionsbewegung: freigegebener Betrag = hinterlegte Kaution − Kautionsabzug, Zeitstempel = jetzt, Auslöser = Prüfprotokoll-ID. (BR-DEP-01, BR-DEP-05)
+
+| 9
+| Falls der neue Zustand `verfügbar` ist und die Vormerkungswarteschlange nicht leer ist: Das System verarbeitet die Warteschlange laufend (lazy) – gesperrte Mitglieder werden übersprungen (behalten ihre Position), das erste nicht-gesperrte Mitglied erhält eine Reservierung (3 Tage gültig). (BR-RSV-04, BR-RSV-09)
+
+| 10
+| Das System gibt eine strukturierte Erfolgsmeldung mit Prüfprotokoll-ID, neuem Gegenstandszustand und freigegebenem Kautionsbetrag auf `stdout` aus.
+|===
+
+===== Erweiterungen
+
+[cols="1,1,4", options="header"]
+|===
+| ID | Auslöser | Reaktion
+
+| E1
+| Kautionsabzug > hinterlegte Kaution
+| Das System bricht die Verarbeitung nach Schritt 2 ab. Fehlercode `DEP_ABZUG_EXCEEDS_KAUTION`. Keine Änderungen werden persistiert. (BR-DEP-02)
+
+| E2
+| Ausleihe nicht im Zustand `zurückgegeben`
+| Das System bricht die Verarbeitung nach Schritt 2 ab. Fehlercode `INS_AUSLEIHE_WRONG_STATE`. Keine Änderungen werden persistiert.
+
+| E3
+| Wartungsintervall erreicht (`Nutzungszähler` nach Inkrement = `Wartungsintervall`), eingegebener Zustand ist `verfügbar`
+| Das System erzwingt in Schritt 6 den Zustand `wartungsfällig`. Die Vormerkungswarteschlange bleibt erhalten; es wird keine Reservierung erstellt. (BR-MNT-02, BR-RSV-07) Die Ausgabe enthält einen Hinweis auf die Zustandskorrektur.
+
+| E4
+| Eingegebener Zustand ist `ausgemustert`
+| Das System setzt den Zustand auf `ausgemustert` (Schritt 7), auch wenn das Wartungsintervall erreicht ist. Keine Reservierung wird erstellt; die Vormerkungswarteschlange bleibt unverändert.
+
+| E5
+| Neuer Zustand ist `verfügbar`, alle Mitglieder in der Warteschlange sind gesperrt
+| Das System durchläuft in Schritt 9 die gesamte Warteschlange und findet kein nicht-gesperrtes Mitglied. Es wird keine Reservierung erstellt. Die Warteschlange bleibt unverändert. (BR-RSV-09)
+|===
+
+===== Referenzierte Geschäftsregeln
+
+[cols="1,3", options="header"]
+|===
+| Regel-ID | Kurzbeschreibung
+
+| BR-INS-01 | Prüfprotokoll besteht aus Zustandsbeschreibung (Freitext) und Kautionsabzug in EUR.
+| BR-INS-02 | Das Prüfprotokoll schließt die Ausleihe ab.
+| BR-INS-03 | Schäden werden der laufenden Ausleihe zugerechnet, außer sie sind bereits in einem früheren Prüfprotokoll vermerkt.
+| BR-INS-04 | Nach der Prüfung trägt der Gegenstand genau einen der Zustände: `verfügbar`, `wartungsfällig`, `ausgemustert`.
+| BR-DEP-01 | Kaution wird automatisch freigegeben: hinterlegter Betrag − Abzug. Erzeugt Kautionsbewegung vom Typ `FREIGABE`.
+| BR-DEP-02 | Kautionsabzug darf die hinterlegte Kaution nicht überschreiten.
+| BR-DEP-05 | Jede Kautionsbewegung enthält: Zeitstempel, Betrag, Auslöser (Verweis auf Prüfprotokoll-ID).
+| BR-MNT-01 | Jede abgeschlossene Ausleihe erhöht den Nutzungszähler um 1.
+| BR-MNT-02 | Erreicht der Nutzungszähler nach dem Inkrement das Wartungsintervall, wird der Zustand `wartungsfällig` (nicht `verfügbar`).
+| BR-RSV-04 | Wird der Gegenstand `verfügbar` und die Vormerkungswarteschlange ist nicht leer, wird eine Reservierung (3 Tage) für das erste Mitglied erstellt.
+| BR-RSV-07 | Wird der Gegenstand `wartungsfällig`, bleibt die Warteschlange erhalten; es wird keine Reservierung erstellt.
+| BR-RSV-09 | Ist das erste Warteschlangenmitglied gesperrt, wird es übersprungen (behält seine Position); das nächste nicht-gesperrte Mitglied erhält die Reservierung.
+|===
+
+---
+
+==== System-Use-Case: CLI `leihgut-cli pruefung abschliessen`
+
+===== Befehlssignatur
+
+[source,shell]
+----
+leihgut-cli pruefung abschliessen \
+  --ausleihe-id    <STRING>   \   # Pflicht
+  --zustand        <TEXT>     \   # Pflicht, Freitext
+  --kautionsabzug  <DECIMAL>  \   # Pflicht, ≥ 0.00
+  --neuer-zustand  <ENUM>     \   # Pflicht: verfuegbar | wartungsfaellig | ausgemustert
+  [--role          wart]          # Optional; wird nicht systemseitig erzwungen
+----
+
+===== Eingabe
+
+[cols="2,1,1,4", options="header"]
+|===
+| Parameter | Typ | Pflicht | Beschreibung
+
+| `--ausleihe-id`
+| String
+| Ja
+| Eindeutige ID der Ausleihe, z. B. `a-99`.
+
+| `--zustand`
+| Freitext
+| Ja
+| Beschreibung des Zustands des Gegenstands nach der Prüfung. Leerstring ist nicht erlaubt.
+
+| `--kautionsabzug`
+| Dezimalzahl (EUR)
+| Ja
+| Einzubehaltender Betrag der Kaution. Muss ≥ 0,00 und ≤ hinterlegte Kaution sein. Zwei Dezimalstellen.
+
+| `--neuer-zustand`
+| Enum
+| Ja
+| Gewünschter Folgezustand des Gegenstands. Erlaubte Werte: `verfuegbar`, `wartungsfaellig`, `ausgemustert`.
+
+| `--role`
+| String
+| Nein
+| Rollenangabe für Logging-Zwecke. Empfohlener Wert: `wart`.
+|===
+
+===== Validierung
+
+Die Validierung erfolgt vollständig vor jeder Datenbankoperation. Bei erstem Fehler wird die Verarbeitung abgebrochen.
+
+[cols="1,3,2", options="header"]
+|===
+| Reihenfolge | Bedingung | Fehlercode (Exit 1)
+
+| V-01
+| `--ausleihe-id` ist angegeben und nicht leer.
+| `MISSING_PARAMETER`
+
+| V-02
+| `--zustand` ist angegeben und nicht leer.
+| `MISSING_PARAMETER`
+
+| V-03
+| `--kautionsabzug` ist angegeben, numerisch und ≥ 0,00.
+| `INVALID_KAUTIONSABZUG`
+
+| V-04
+| `--neuer-zustand` ist einer der erlaubten Werte.
+| `INVALID_NEUER_ZUSTAND`
+
+| V-05
+| Ausleihe mit `ausleihe-id` existiert im System.
+| `AUSLEIHE_NOT_FOUND`
+
+| V-06
+| `Ausleihe.status == zurückgegeben`.
+| `INS_AUSLEIHE_WRONG_STATE`
+
+| V-07
+| `kautionsabzug` ≤ hinterlegte Kaution der Ausleihe.
+| `DEP_ABZUG_EXCEEDS_KAUTION`
+|===
+
+===== Verarbeitung (geordnet)
+
+Die folgenden Schritte werden transaktional ausgeführt. Bei Fehler in einem Schritt wird die gesamte Transaktion zurückgerollt.
+
+[cols="1,1,4", options="header"]
+|===
+| Schritt | Regel | Aktion
+
+| P-01
+| BR-INS-01
+| Prüfprotokoll erstellen: `{ id, ausleihe_id, zustand, kautionsabzug, erstellt_am }`.
+
+| P-02
+| BR-INS-02
+| `Ausleihe.status ← abgeschlossen`.
+
+| P-03
+| BR-MNT-01
+| `Gegenstand.nutzungszaehler ← nutzungszaehler + 1`.
+
+| P-04
+| BR-MNT-02, BR-INS-04
+| Folgezustand ermitteln: +
+Wenn `nutzungszaehler_neu == wartungsintervall` UND `neuer_zustand ≠ ausgemustert` → tatsächlicher Zustand = `wartungsfällig`. +
+Sonst → tatsächlicher Zustand = eingegebener `neuer-zustand`.
+
+| P-05
+| BR-INS-04
+| `Gegenstand.status ← tatsächlicher Zustand`.
+
+| P-06
+| BR-DEP-01, BR-DEP-05
+| Kautionsbewegung erstellen: +
+`{ typ: FREIGABE, betrag: (hinterlegte_kaution − kautionsabzug), zeitstempel: now(), pruefprotokoll_id }`.
+
+| P-07
+| BR-RSV-04, BR-RSV-07, BR-RSV-09
+| Falls `tatsächlicher Zustand == verfügbar` UND Vormerkungswarteschlange nicht leer: +
+Erstes nicht-gesperrtes Mitglied in der Warteschlange ermitteln (gesperrte überspringen, Position behalten). +
+Falls gefunden: Reservierung für dieses Mitglied erstellen (gültig bis `now() + 3 Tage`).
+|===
+
+===== Erfolgsausgabe (Exit 0)
+
+Ausgabe auf `stdout` als JSON:
+
+[source,json]
+----
+{
+  "status": "ok",
+  "pruefprotokoll_id": "pp-42",
+  "ausleihe_id": "a-99",
+  "gegenstand_id": "g-7",
+  "neuer_zustand": "verfuegbar",
+  "zustand_erzwungen": false,
+  "kautionsabzug": 5.00,
+  "kaution_freigegeben": 45.00,
+  "reservierung_erstellt": true,
+  "reservierung_mitglied_id": "m-12"
+}
+----
+
+Felder:
+
+[cols="2,1,3", options="header"]
+|===
+| Feld | Typ | Beschreibung
+
+| `status`
+| String
+| Immer `"ok"` bei Erfolg.
+
+| `pruefprotokoll_id`
+| String
+| ID des neu erstellten Prüfprotokolls.
+
+| `ausleihe_id`
+| String
+| Übergebene Ausleihe-ID (Bestätigung).
+
+| `gegenstand_id`
+| String
+| ID des geprüften Gegenstands.
+
+| `neuer_zustand`
+| String
+| Tatsächlich gesetzter Folgezustand (kann von Eingabe abweichen, s. BR-MNT-02).
+
+| `zustand_erzwungen`
+| Boolean
+| `true`, falls Zustand aufgrund von BR-MNT-02 auf `wartungsfällig` korrigiert wurde.
+
+| `kautionsabzug`
+| Decimal
+| Einbehaltener Betrag in EUR.
+
+| `kaution_freigegeben`
+| Decimal
+| Freigegebener Betrag in EUR.
+
+| `reservierung_erstellt`
+| Boolean
+| `true`, falls eine Reservierung aus der Vormerkungswarteschlange erzeugt wurde.
+
+| `reservierung_mitglied_id`
+| String / null
+| ID des Mitglieds, das die Reservierung erhalten hat. `null`, wenn keine erstellt wurde.
+|===
+
+===== Fehlerausgaben (Exit 1)
+
+Ausgabe auf `stderr` als JSON:
+
+[source,json]
+----
+{
+  "status": "error",
+  "code": "<FEHLERCODE>",
+  "message": "<Lesbare Fehlerbeschreibung>"
+}
+----
+
+[cols="2,1,3", options="header"]
+|===
+| Fehlercode | HTTP-Analog | Beschreibung
+
+| `MISSING_PARAMETER`
+| 400
+| Ein Pflichtparameter fehlt oder ist leer.
+
+| `INVALID_KAUTIONSABZUG`
+| 400
+| Kautionsabzug ist kein gültiger Dezimalwert oder negativ.
+
+| `INVALID_NEUER_ZUSTAND`
+| 400
+| Ungültiger Wert für `--neuer-zustand`.
+
+| `AUSLEIHE_NOT_FOUND`
+| 404
+| Ausleihe mit der angegebenen ID existiert nicht.
+
+| `INS_AUSLEIHE_WRONG_STATE`
+| 409
+| Ausleihe ist nicht im Zustand `zurückgegeben`.
+
+| `DEP_ABZUG_EXCEEDS_KAUTION`
+| 422
+| Kautionsabzug übersteigt die hinterlegte Kaution.
+
+| `INTERNAL_ERROR`
+| 500
+| Unerwarteter Fehler; keine Änderungen wurden persistiert.
+|===
+
+---
+
+==== Aktivitätsdiagramm
+
+[plantuml, uc-ins-01-activity, svg]
+----
+@startuml
+skinparam ActivityBackgroundColor #F8F9FA
+skinparam ActivityBorderColor #495057
+skinparam ArrowColor #495057
+skinparam ActivityDiamondBackgroundColor #FFF3CD
+skinparam ActivityDiamondBorderColor #856404
+skinparam NoteBackgroundColor #D1ECF1
+skinparam NoteBorderColor #0C5460
+
+title UC-INS-01: Prüfung abschließen
+
+start
+
+:Wart ruft\n`leihgut-cli pruefung abschliessen`\nmit Parametern auf;
+
+:Eingaben validieren\n(V-01 bis V-04);
+
+if (Pflichtparameter\nfehlen oder ungültig?) then (ja)
+  :Fehlerausgabe:\nMISSING_PARAMETER /\nINVALID_KAUTIONSABZUG /\nINVALID_NEUER_ZUSTAND;
+  stop
+else (nein)
+endif
+
+:Ausleihe per ausleihe-id laden;
+
+if (Ausleihe\nexistiert?) then (nein)
+  :Fehlerausgabe:\nAUSLEIHE_NOT_FOUND;
+  stop
+else (ja)
+endif
+
+if (Ausleihe.status\n== zurückgegeben?) then (nein)
+  :Fehlerausgabe:\nINS_AUSLEIHE_WRONG_STATE;
+  stop
+else (ja)
+endif
+
+if (kautionsabzug\n≤ hinterlegte Kaution?) then (nein)
+  :Fehlerausgabe:\nDEP_ABZUG_EXCEEDS_KAUTION;
+  stop
+else (ja)
+endif
+
+note right
+  Ab hier: transaktionale
+  Verarbeitung (P-01 bis P-07)
+end note
+
+:Prüfprotokoll erstellen\n(BR-INS-01);
+
+:Ausleihe.status ← abgeschlossen\n(BR-INS-02);
+
+:Gegenstand.Nutzungszähler\n+= 1 (BR-MNT-01);
+
+if (Nutzungszähler ==\nWartungsintervall?) then (ja)
+  if (neuer-zustand ==\nausgemustert?) then (ja)
+    :Folgezustand ← ausgemustert\n(Eingabe überschreibt MNT-02);
+  else (nein)
+    :Folgezustand ← wartungsfällig\n(BR-MNT-02 erzwingt Korrektur);
+    note right
+      zustand_erzwungen = true
+    end note
+  endif
+else (nein)
+  :Folgezustand ← eingegebener\nneuer-zustand;
+endif
+
+:Gegenstand.status ←\nFolgezustand (BR-INS-04);
+
+:FREIGABE-Kautionsbewegung erstellen\nBetrag = hinterl. Kaution − Abzug\n(BR-DEP-01, BR-DEP-05);
+
+if (Folgezustand\n== verfügbar?) then (ja)
+  if (Vormerkungswarteschlange\nnicht leer?) then (ja)
+    :Nächstes Mitglied\naus Warteschlange lesen;
+    if (Mitglied gesperrt?) then (ja)
+      :Mitglied überspringen\n(Position behalten)\n(BR-RSV-09);
+      if (Weitere Mitglieder\nin Warteschlange?) then (ja)
+        :Nächstes nicht-gesperrtes\nMitglied suchen;
+        if (Nicht-gesperrtes\nMitglied gefunden?) then (ja)
+          :Reservierung erstellen\n(3 Tage gültig)\n(BR-RSV-04);
+        else (nein)
+          :Keine Reservierung\n(alle gesperrt);
+        endif
+      else (nein)
+        :Keine Reservierung\n(alle gesperrt);
+      endif
+    else (nein)
+      :Reservierung erstellen\n(3 Tage gültig)\n(BR-RSV-04);
+    endif
+  else (nein)
+    :Keine Reservierung\n(Warteschlange leer);
+  endif
+else (nein)
+  if (Folgezustand\n== wartungsfällig?) then (ja)
+    :Warteschlange unangetastet\nlassen (BR-RSV-07);
+  else (ausgemustert)
+    :Warteschlange unangetastet\nlassen;
+  endif
+endif
+
+:Erfolgsmeldung ausgeben\n(stdout, JSON);
+
+stop
+@enduml
+----
+
+---
+
+==== Akzeptanzkriterien
+
+===== Szenario 1: Erfolgreiche Prüfung – Gegenstand wird verfügbar
+
+[source,gherkin]
+----
+Feature: UC-INS-01 Prüfung abschließen
+
+  Background:
+    Given der Gegenstand "g-7" hat Nutzungszähler 4 und Wartungsintervall 10
+    And die Ausleihe "a-99" für Gegenstand "g-7" ist im Zustand "zurückgegeben"
+    And für die Ausleihe "a-99" sind 50,00 EUR Kaution hinterlegt
+
+  Scenario: Erfolgreiche Prüfung, Gegenstand wird verfügbar
+    Given keine Vormerkungen für Gegenstand "g-7" existieren
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Kratzer am Gehäuse, funktionsfähig" \
+        --kautionsabzug 5.00 \
+        --neuer-zustand verfuegbar
+      """
+    Then ist der Exit-Code 0
+    And die Ausgabe enthält `"status": "ok"`
+    And eine Prüfprotokoll-ID ist in der Ausgabe enthalten
+    And `"neuer_zustand": "verfuegbar"` ist in der Ausgabe
+    And `"zustand_erzwungen": false` ist in der Ausgabe
+    And `"kaution_freigegeben": 45.00` ist in der Ausgabe
+    And `"reservierung_erstellt": false` ist in der Ausgabe
+    And die Ausleihe "a-99" hat den Status "abgeschlossen"
+    And der Gegenstand "g-7" hat den Status "verfügbar"
+    And der Nutzungszähler von "g-7" ist 5
+    And eine FREIGABE-Kautionsbewegung mit Betrag 45,00 EUR existiert
+----
+
+===== Szenario 2: Wartungsintervall erreicht – Zustand wird erzwungen
+
+[source,gherkin]
+----
+  Scenario: Nutzungszähler erreicht Wartungsintervall – Zustand wird zu wartungsfällig korrigiert
+    Given der Gegenstand "g-7" hat Nutzungszähler 9 und Wartungsintervall 10
+    And die Ausleihe "a-99" ist im Zustand "zurückgegeben"
+    And keine Vormerkungen für Gegenstand "g-7" existieren
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Keine sichtbaren Schäden" \
+        --kautionsabzug 0.00 \
+        --neuer-zustand verfuegbar
+      """
+    Then ist der Exit-Code 0
+    And `"neuer_zustand": "wartungsfaellig"` ist in der Ausgabe
+    And `"zustand_erzwungen": true` ist in der Ausgabe
+    And der Gegenstand "g-7" hat den Status "wartungsfällig"
+    And der Nutzungszähler von "g-7" ist 10
+    And keine Reservierung wurde erstellt
+----
+
+===== Szenario 3: Gegenstand wird ausgemustert
+
+[source,gherkin]
+----
+  Scenario: Gegenstand wird nach Prüfung ausgemustert
+    Given der Gegenstand "g-7" hat Nutzungszähler 9 und Wartungsintervall 10
+    And die Ausleihe "a-99" ist im Zustand "zurückgegeben"
+    And Mitglied "m-3" hat eine Vormerkung für die Kategorie von "g-7"
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Irreparabler Defekt, Gerät nicht mehr verwendbar" \
+        --kautionsabzug 50.00 \
+        --neuer-zustand ausgemustert
+      """
+    Then ist der Exit-Code 0
+    And `"neuer_zustand": "ausgemustert"` ist in der Ausgabe
+    And `"zustand_erzwungen": false` ist in der Ausgabe
+    And der Gegenstand "g-7" hat den Status "ausgemustert"
+    And `"kaution_freigegeben": 0.00` ist in der Ausgabe
+    And keine Reservierung wurde erstellt
+    And die Vormerkung von "m-3" ist unverändert in der Warteschlange
+----
+
+===== Szenario 4: Kautionsabzug übersteigt hinterlegte Kaution
+
+[source,gherkin]
+----
+  Scenario: Kautionsabzug größer als hinterlegte Kaution – Fehler
+    Given die Ausleihe "a-99" ist im Zustand "zurückgegeben"
+    And für die Ausleihe "a-99" sind 50,00 EUR Kaution hinterlegt
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Starke Beschädigung" \
+        --kautionsabzug 75.00 \
+        --neuer-zustand verfuegbar
+      """
+    Then ist der Exit-Code 1
+    And `"code": "DEP_ABZUG_EXCEEDS_KAUTION"` ist in der Fehlerausgabe
+    And kein Prüfprotokoll wurde erstellt
+    And die Ausleihe "a-99" hat weiterhin den Status "zurückgegeben"
+    And der Gegenstand "g-7" ist unverändert
+----
+
+===== Szenario 5: Vormerkung in Warteschlange – Reservierung wird erstellt
+
+[source,gherkin]
+----
+  Scenario: Gegenstand verfügbar, Vormerkung vorhanden – Reservierung wird erstellt
+    Given die Ausleihe "a-99" ist im Zustand "zurückgegeben"
+    And Mitglied "m-12" ist nicht gesperrt und hat eine Vormerkung für die Kategorie von "g-7"
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Gerät einwandfrei" \
+        --kautionsabzug 0.00 \
+        --neuer-zustand verfuegbar
+      """
+    Then ist der Exit-Code 0
+    And `"reservierung_erstellt": true` ist in der Ausgabe
+    And `"reservierung_mitglied_id": "m-12"` ist in der Ausgabe
+    And eine Reservierung für Mitglied "m-12" und Gegenstand "g-7" existiert mit einer Gültigkeit von 3 Tagen
+----
+
+===== Szenario 6: Erstes Warteschlangenmitglied ist gesperrt – wird übersprungen
+
+[source,gherkin]
+----
+  Scenario: Erstes Mitglied in Warteschlange gesperrt – nächstes nicht-gesperrtes erhält Reservierung
+    Given die Ausleihe "a-99" ist im Zustand "zurückgegeben"
+    And Mitglied "m-5" ist gesperrt und steht an Position 1 der Vormerkungswarteschlange für Gegenstand "g-7"
+    And Mitglied "m-8" ist nicht gesperrt und steht an Position 2 der Vormerkungswarteschlange für Gegenstand "g-7"
+    When der Wart den Befehl ausführt:
+      """
+      leihgut-cli pruefung abschliessen \
+        --ausleihe-id "a-99" \
+        --zustand "Gerät einwandfrei" \
+        --kautionsabzug 0.00 \
+        --neuer-zustand verfuegbar
+      """
+    Then ist der Exit-Code 0
+    And `"reservierung_erstellt": true` ist in der Ausgabe
+    And `"reservierung_mitglied_id": "m-8"` ist in der Ausgabe
+    And Mitglied "m-5" behält Position 1 in der Vormerkungswarteschlange
+    And keine Reservierung für Mitglied "m-5" wurde erstellt
+----
+
+===== Szenario 7: BR-INS-03 — Vorbekannter Schaden wird nicht der aktuellen Ausleihe belastet
+
+[source,gherkin]
+----
+  Scenario: BR-INS-03 — Vorbekannter Schaden wird nicht der aktuellen Ausleihe belastet
+    Given Gegenstand "g-001" hat eine frühere abgeschlossene Ausleihe
+    And das Prüfprotokoll dieser früheren Ausleihe dokumentiert "Kratzer auf der Oberseite"
+    And Gegenstand "g-001" wurde erneut ausgeliehen und zurückgegeben (Ausleihe "a-22")
+    When der Wart Prüfprotokoll mit Zustandsbeschreibung "Kratzer auf der Oberseite (vorbekannt, vgl. Ausleihe a-11)" und Abzug 0.00 EUR abschließt
+    Then wird die Ausleihe "a-22" abgeschlossen
+    And der Kautionsabzug beträgt 0.00 EUR
+    And die Kautionsbewegung referenziert das Prüfprotokoll
+----
+
+===== Szenario 8: BR-BLK-03 — Sperre wird durch Prüfungsabschluss aufgehoben
+
+[source,gherkin]
+----
+  Scenario: BR-BLK-03 — Sperre wird durch Prüfungsabschluss aufgehoben
+    Given Mitglied "M-1234" hat zwei überfällige Ausleihen "a-10" und "a-11"
+    And Mitglied "M-1234" ist gesperrt
+    When der Wart Prüfung für Ausleihe "a-10" abschließt
+    Then Ausleihe "a-10" ist abgeschlossen
+    And Mitglied "M-1234" ist noch gesperrt (Ausleihe "a-11" noch offen)
+    When der Wart anschließend Prüfung für Ausleihe "a-11" abschließt
+    Then Ausleihe "a-11" ist abgeschlossen
+    And Mitglied "M-1234" ist nicht mehr gesperrt
+----
+
+---
+
+==== EARS-Anforderungen
+
+[cols="1,2,5", options="header"]
+|===
+| ID | EARS-Typ | Anforderungstext
+
+| EARS-INS-01
+| When
+| *When* der Wart den Befehl `leihgut-cli pruefung abschliessen` mit allen Pflichtparametern aufruft und die Ausleihe im Zustand `zurückgegeben` ist, *shall* das System ein Prüfprotokoll mit Zustandsbeschreibung, Kautionsabzug und Zeitstempel persistieren.
+
+| EARS-INS-02
+| When
+| *When* ein Prüfprotokoll erfolgreich erstellt wurde, *shall* das System den Status der zugehörigen Ausleihe auf `abgeschlossen` setzen und den Nutzungszähler des Gegenstands um 1 erhöhen.
+
+| EARS-INS-03
+| While / If
+| *While* der Kautionsabzug positiv ist: *if* der Abzug die hinterlegte Kaution übersteigt, *shall* das System die Verarbeitung mit Fehlercode `DEP_ABZUG_EXCEEDS_KAUTION` abbrechen und keine Daten persistieren.
+
+| EARS-INS-04
+| When
+| *When* der Nutzungszähler nach dem Inkrement dem Wartungsintervall entspricht und der eingegebene Folgezustand nicht `ausgemustert` ist, *shall* das System den tatsächlichen Folgezustand auf `wartungsfällig` setzen, unabhängig vom eingegebenen Wert, und `zustand_erzwungen: true` in der Ausgabe melden.
+
+| EARS-INS-05
+| When
+| *When* der Folgezustand `verfügbar` ist und die Vormerkungswarteschlange mindestens ein nicht-gesperrtes Mitglied enthält, *shall* das System eine Reservierung für das erste nicht-gesperrte Mitglied mit einer Gültigkeitsdauer von 3 Tagen erstellen.
+
+| EARS-INS-06
+| When
+| *When* das erste Mitglied in der Vormerkungswarteschlange gesperrt ist, *shall* das System dieses Mitglied überspringen, seine Warteschlangenposition unverändert lassen und das nächste nicht-gesperrte Mitglied für eine Reservierung berücksichtigen.
+
+| EARS-INS-07
+| When
+| *When* die Prüfung erfolgreich abgeschlossen ist, *shall* das System eine `FREIGABE`-Kautionsbewegung mit dem freigegebenen Betrag (hinterlegte Kaution minus Kautionsabzug), einem Zeitstempel und dem Verweis auf die Prüfprotokoll-ID persistieren.
+
+| EARS-INS-08
+| If
+| *If* die Ausleihe mit der angegebenen ID nicht existiert oder sich nicht im Zustand `zurückgegeben` befindet, *shall* das System mit dem entsprechenden Fehlercode (`AUSLEIHE_NOT_FOUND` bzw. `INS_AUSLEIHE_WRONG_STATE`) auf `stderr` antworten und den Exit-Code 1 zurückgeben.
+|===

@@ -1,0 +1,433 @@
+:jbake-status: draft
+:jbake-order: -1
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: UC-TRN-01: Einweisung dokumentieren
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+:toc: left
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== UC-TRN-01: Einweisung dokumentieren
+:doctype: article
+:toc: left
+:icons: font
+:source-highlighter: rouge
+
+=== UC-TRN-01: Einweisung dokumentieren
+
+Dieser Use Case beschreibt, wie der Wart eine absolvierte Werkzeugeinweisung für ein Mitglied in einer bestimmten Kategorie im System dokumentiert.
+Erst nach erfolgter Dokumentation darf das Mitglied Gegenstände aus einweisungspflichtigen Kategorien ausleihen (BR-LND-04).
+
+==== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Feld | Inhalt
+
+| *Use-Case-ID*
+| UC-TRN-01
+
+| *Name*
+| Einweisung dokumentieren
+
+| *Primärer Akteur*
+| Wart
+
+| *Weitere Akteure*
+| Keine
+
+| *Auslöser*
+| Der Wart hat ein Mitglied in eine einweisungspflichtige Kategorie eingewiesen und möchte dies im System festhalten.
+
+| *Vorbedingungen*
+a|
+* Der Wart ist an der CLI angemeldet (`--role wart`).
+* Die Kategorie existiert im System und hat `Einweisungspflicht = true`.
+* Das angegebene Datum liegt nicht in der Zukunft.
+
+| *Nachbedingungen (Erfolg)*
+a|
+* Eine Einweisungsakte ist im System vorhanden, die das Mitglied, die Kategorie und das Datum verknüpft.
+* Existierte bereits eine Einweisung für dieselbe Kombination aus Mitglied und Kategorie, wurde das Datum aktualisiert.
+* Das Mitglied darf ab sofort Gegenstände dieser Kategorie ausleihen (sofern BR-LND-04 geprüft wird).
+
+| *Nachbedingungen (Misserfolg)*
+| Der Systemzustand bleibt unverändert.
+
+| *Häufigkeit*
+| Mehrfach täglich während regulärer Öffnungszeiten.
+
+| *Priorität*
+| Hoch — Voraussetzung für BR-LND-04.
+
+| *Referenzierte Regeln*
+| BR-CAT-02, BR-LND-04
+|===
+
+===== Haupterfolgsszenario
+
+. Der Wart ruft `leihgut-cli einweisung dokumentieren` mit den Pflichtparametern `--mitglied-id`, `--kategorie-id` und `--datum` auf.
+. Das System prüft, ob alle Pflichtfelder vorhanden sind.
+. Das System prüft, ob die angegebene Kategorie existiert.
+. Das System prüft, ob die Kategorie `Einweisungspflicht = true` trägt (BR-CAT-02).
+. Das System prüft, ob das Datum im ISO-8601-Format angegeben und nicht in der Zukunft liegt.
+. Das System stellt fest, dass für diese Kombination aus Mitglied und Kategorie noch keine Einweisung vorliegt.
+. Das System legt eine neue Einweisungsakte an und gibt eine Erfolgsmeldung aus.
+. Der Use Case endet erfolgreich.
+
+===== Erweiterungen
+
+*3a — Kategorie nicht gefunden*
+
+[loweralpha]
+. Das System gibt eine Fehlermeldung aus: „Kategorie ‹kategorie-id› nicht gefunden."
+. Das System beendet sich mit Exit-Code 4.
+. Der Use Case endet ohne Zustandsänderung.
+
+*4a — Kategorie nicht einweisungspflichtig*
+
+[loweralpha]
+. Das System gibt eine Fehlermeldung aus: „Kategorie ‹kategorie-id› erfordert keine Einweisung."
+. Das System beendet sich mit Exit-Code 3.
+. Der Use Case endet ohne Zustandsänderung.
+
+*5a — Datum ungültig oder in der Zukunft*
+
+[loweralpha]
+. Das System gibt eine Fehlermeldung aus: „Ungültiges Datum oder Datum liegt in der Zukunft."
+. Das System beendet sich mit Exit-Code 2.
+. Der Use Case endet ohne Zustandsänderung.
+
+*2a — Pflichtfeld fehlt*
+
+[loweralpha]
+. Das System gibt eine Fehlermeldung aus, die das fehlende Feld benennt.
+. Das System beendet sich mit Exit-Code 1.
+. Der Use Case endet ohne Zustandsänderung.
+
+*6a — Einweisung für diese Kombination bereits vorhanden*
+
+[loweralpha]
+. Das System aktualisiert das Datum der bestehenden Einweisungsakte.
+. Das System gibt eine Erfolgsmeldung mit dem Hinweis „Einweisung aktualisiert" aus.
+. Der Use Case endet erfolgreich.
+
+===== Referenzierte Regeln
+
+[cols="1,3", options="header"]
+|===
+| Regel-ID | Beschreibung
+
+| BR-CAT-02
+| Eine Kategorie trägt ein Flag `Einweisungspflicht`. Ist dieses `true`, muss für jedes Mitglied eine Einweisung dokumentiert sein, bevor es Gegenstände dieser Kategorie ausleihen darf.
+
+| BR-LND-04
+| Ein Gegenstand aus einer Kategorie mit `Einweisungspflicht = true` darf nur an ein Mitglied verliehen werden, für das eine dokumentierte Einweisung für genau diese Kategorie vorliegt.
+|===
+
+---
+
+==== System-Use-Case: CLI `leihgut-cli einweisung dokumentieren`
+
+===== Befehlssignatur
+
+[source,shell]
+----
+leihgut-cli einweisung dokumentieren \
+  --mitglied-id  <MITGLIED_ID>  \
+  --kategorie-id <KATEGORIE_ID> \
+  --datum        <DATUM>
+----
+
+===== Eingabe
+
+[cols="1,1,1,3", options="header"]
+|===
+| Parameter | Typ | Pflicht | Beschreibung
+
+| `--mitglied-id`
+| String
+| Ja
+| Externe Mitglied-ID. Wird ohne externe Prüfung vertraut (kein Lookup in externem System).
+
+| `--kategorie-id`
+| String
+| Ja
+| ID der Kategorie, für die die Einweisung gilt. Muss im System existieren.
+
+| `--datum`
+| String (ISO 8601)
+| Ja
+| Datum der Einweisung im Format `YYYY-MM-DD`. Darf nicht in der Zukunft liegen.
+|===
+
+===== Validierung
+
+Die Validierungsschritte werden in der folgenden Reihenfolge ausgeführt.
+Bei einem Fehler wird die Verarbeitung sofort abgebrochen.
+
+[cols="1,2,2", options="header"]
+|===
+| Schritt | Bedingung | Fehler
+
+| V-1
+| Alle drei Parameter sind angegeben.
+| Fehlermeldung mit Name des fehlenden Parameters, Exit-Code 1.
+
+| V-2
+| `--datum` entspricht `YYYY-MM-DD` und ist eine gültige Kalenderdarstellung.
+| „Ungültiges Datumsformat.", Exit-Code 2.
+
+| V-3
+| `--datum` liegt nicht in der Zukunft (≤ heutiges Systemdatum).
+| „Datum liegt in der Zukunft.", Exit-Code 2.
+
+| V-4
+| Kategorie mit `--kategorie-id` existiert im System.
+| „Kategorie ‹id› nicht gefunden.", Exit-Code 4.
+
+| V-5
+| Die gefundene Kategorie hat `Einweisungspflicht = true`.
+| „Kategorie ‹id› erfordert keine Einweisung.", Exit-Code 3.
+|===
+
+===== Verarbeitung
+
+. Suche in der Einweisungs-Tabelle nach einem Datensatz mit `(mitglied_id, kategorie_id)`.
+** *Kein Treffer* — lege einen neuen Datensatz an: `{ mitglied_id, kategorie_id, datum }`.
+** *Treffer vorhanden* — aktualisiere das `datum` des bestehenden Datensatzes.
+. Persistiere die Änderung.
+
+NOTE: Die `mitglied_id` wird blind vertraut. Das System speichert keine weiteren Mitgliedsdaten.
+
+===== Erfolgsausgabe (Exit-Code 0)
+
+*Neuanlage:*
+[source]
+----
+Einweisung dokumentiert: Mitglied M-1234, Kategorie kat-42, Datum 2026-08-24.
+----
+
+*Aktualisierung:*
+[source]
+----
+Einweisung aktualisiert: Mitglied M-1234, Kategorie kat-42, neues Datum 2026-08-24.
+----
+
+===== Fehlerausgaben
+
+[cols="1,1,3", options="header"]
+|===
+| Exit-Code | Bezeichner | Beispiel-Meldung (stderr)
+
+| 1
+| ERR_MISSING_PARAM
+| `Pflichtparameter fehlt: --mitglied-id`
+
+| 2
+| ERR_INVALID_DATE
+| `Ungültiges Datum oder Datum liegt in der Zukunft: 2027-01-01`
+
+| 3
+| ERR_NOT_REQUIRED
+| `Kategorie kat-99 erfordert keine Einweisung.`
+
+| 4
+| ERR_KATEGORIE_NOT_FOUND
+| `Kategorie kat-99 nicht gefunden.`
+|===
+
+---
+
+==== Aktivitätsdiagramm
+
+[plantuml, uc-trn-01-activity, svg]
+----
+@startuml
+skinparam defaultFontName "Liberation Sans"
+skinparam ArrowColor #333333
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam ActivityDiamondBackgroundColor #FFFDE7
+skinparam NoteBackgroundColor #E8F5E9
+skinparam NoteBorderColor #4CAF50
+
+title UC-TRN-01 — Einweisung dokumentieren
+
+start
+
+:Wart ruft CLI-Befehl auf\n(--mitglied-id, --kategorie-id, --datum);
+
+if (Alle Pflichtparameter vorhanden?) then (nein)
+  :Fehlermeldung: Pflichtparameter fehlt;
+  :Exit-Code 1;
+  stop
+else (ja)
+endif
+
+if (Datum gültiges ISO-8601-Format?) then (nein)
+  :Fehlermeldung: Ungültiges Datumsformat;
+  :Exit-Code 2;
+  stop
+else (ja)
+endif
+
+if (Datum <= heute?) then (nein)
+  :Fehlermeldung: Datum liegt in der Zukunft;
+  :Exit-Code 2;
+  stop
+else (ja)
+endif
+
+:Kategorie anhand kategorie-id suchen;
+
+if (Kategorie gefunden?) then (nein)
+  :Fehlermeldung: Kategorie nicht gefunden;
+  :Exit-Code 4;
+  stop
+else (ja)
+endif
+
+if (Kategorie.Einweisungspflicht = true?) then (nein)
+  :Fehlermeldung: Kategorie erfordert keine Einweisung;
+  :Exit-Code 3;
+  stop
+else (ja)
+endif
+
+:Einweisungsakte suchen\n(mitglied_id + kategorie_id);
+
+if (Einweisung bereits vorhanden?) then (ja)
+  :Datum aktualisieren;
+  :Meldung: Einweisung aktualisiert;
+else (nein)
+  :Neue Einweisungsakte anlegen;
+  :Meldung: Einweisung dokumentiert;
+endif
+
+:Exit-Code 0;
+
+stop
+@enduml
+----
+
+---
+
+==== Akzeptanzkriterien
+
+[source,gherkin]
+----
+# language: de
+Funktionalität: UC-TRN-01 Einweisung dokumentieren
+
+  Grundlage:
+    Angenommen die Kategorie "kat-42" existiert und hat Einweisungspflicht=true
+    Und die Kategorie "kat-99" existiert und hat Einweisungspflicht=false
+    Und das heutige Datum ist "2026-08-24"
+
+  Szenario: Neue Einweisung erfolgreich dokumentieren
+    Wenn der Wart den Befehl ausführt:
+      """
+      leihgut-cli einweisung dokumentieren \
+        --mitglied-id "M-1234" \
+        --kategorie-id "kat-42" \
+        --datum "2026-08-24"
+      """
+    Dann endet der Prozess mit Exit-Code 0
+    Und die Standardausgabe enthält "Einweisung dokumentiert"
+    Und die Standardausgabe enthält "M-1234"
+    Und die Standardausgabe enthält "kat-42"
+    Und die Standardausgabe enthält "2026-08-24"
+    Und im System existiert eine Einweisung für Mitglied "M-1234" und Kategorie "kat-42" mit Datum "2026-08-24"
+
+  Szenario: Bestehende Einweisung wird aktualisiert
+    Angenommen für Mitglied "M-1234" und Kategorie "kat-42" existiert bereits eine Einweisung mit Datum "2025-01-10"
+    Wenn der Wart den Befehl ausführt:
+      """
+      leihgut-cli einweisung dokumentieren \
+        --mitglied-id "M-1234" \
+        --kategorie-id "kat-42" \
+        --datum "2026-08-24"
+      """
+    Dann endet der Prozess mit Exit-Code 0
+    Und die Standardausgabe enthält "Einweisung aktualisiert"
+    Und im System existiert genau eine Einweisung für Mitglied "M-1234" und Kategorie "kat-42"
+    Und diese Einweisung hat das Datum "2026-08-24"
+
+  Szenario: Kategorie ist nicht einweisungspflichtig
+    Wenn der Wart den Befehl ausführt:
+      """
+      leihgut-cli einweisung dokumentieren \
+        --mitglied-id "M-1234" \
+        --kategorie-id "kat-99" \
+        --datum "2026-08-24"
+      """
+    Dann endet der Prozess mit Exit-Code 3
+    Und die Fehlerausgabe enthält "erfordert keine Einweisung"
+    Und im System wird keine neue Einweisung angelegt
+
+  Szenario: Datum liegt in der Zukunft
+    Wenn der Wart den Befehl ausführt:
+      """
+      leihgut-cli einweisung dokumentieren \
+        --mitglied-id "M-1234" \
+        --kategorie-id "kat-42" \
+        --datum "2027-01-01"
+      """
+    Dann endet der Prozess mit Exit-Code 2
+    Und die Fehlerausgabe enthält "Zukunft"
+    Und im System wird keine neue Einweisung angelegt
+
+  Szenario: Kategorie nicht gefunden
+    Wenn der Wart den Befehl ausführt:
+      """
+      leihgut-cli einweisung dokumentieren \
+        --mitglied-id "M-1234" \
+        --kategorie-id "kat-000" \
+        --datum "2026-08-24"
+      """
+    Dann endet der Prozess mit Exit-Code 4
+    Und die Fehlerausgabe enthält "nicht gefunden"
+    Und im System wird keine neue Einweisung angelegt
+----
+
+---
+
+==== EARS-Anforderungen
+
+[cols="1,1,4", options="header"]
+|===
+| ID | EARS-Typ | Anforderung
+
+| EARS-TRN-01
+| When
+| *When* der Wart `leihgut-cli einweisung dokumentieren` mit gültigen Parametern für eine einweisungspflichtige Kategorie und einem Datum, das nicht in der Zukunft liegt, aufruft *und* noch keine Einweisung für diese Mitglied-Kategorie-Kombination existiert, *shall* das System eine neue Einweisungsakte persistieren und mit Exit-Code 0 enden.
+
+| EARS-TRN-02
+| When
+| *When* für die übergebene Kombination aus `mitglied_id` und `kategorie_id` bereits eine Einweisung vorhanden ist, *shall* das System das gespeicherte Datum auf den neuen Wert aktualisieren, ohne einen Duplikatdatensatz anzulegen.
+
+| EARS-TRN-03
+| If
+| *If* die per `--kategorie-id` referenzierte Kategorie im System nicht existiert, *shall* das System die Verarbeitung abbrechen, eine Fehlermeldung auf stderr ausgeben und mit Exit-Code 4 enden, ohne den Datenzustand zu verändern.
+
+| EARS-TRN-04
+| If
+| *If* die per `--kategorie-id` referenzierte Kategorie `Einweisungspflicht = false` trägt (BR-CAT-02), *shall* das System die Verarbeitung abbrechen, eine Fehlermeldung auf stderr ausgeben und mit Exit-Code 3 enden.
+
+| EARS-TRN-05
+| If
+| *If* das per `--datum` übergebene Datum syntaktisch kein gültiges ISO-8601-Datum ist oder nach dem aktuellen Systemdatum liegt, *shall* das System die Verarbeitung abbrechen, eine Fehlermeldung auf stderr ausgeben und mit Exit-Code 2 enden.
+
+| EARS-TRN-06
+| While
+| *While* das System eine Einweisungsakte anlegt oder aktualisiert, *shall* die Operation atomar sein, sodass ein teilweiser Schreibvorgang den Datenzustand nicht korrumpiert.
+|===

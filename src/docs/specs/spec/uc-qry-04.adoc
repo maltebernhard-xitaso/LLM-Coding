@@ -1,0 +1,404 @@
+= UC-QRY-04: Vormerkungen eines Mitglieds abfragen
+:description: Spezifikation des Anwendungsfalls "Vormerkungen eines Mitglieds abfragen" im Leihgut-Werkzeugverleih
+:toc: left
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+
+== UC-QRY-04: Vormerkungen eines Mitglieds abfragen
+
+=== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Merkmal | Beschreibung
+
+| *Primary Actor*
+| Sabine (Mitglied) / Thekendienst
+
+| *Scope*
+| Leihgut-System (Werkzeugverleih)
+
+| *Level*
+| User Goal
+
+| *Trigger*
+| Sabine möchte ihren Platz in der Warteschlange für einen Bohrhammer sehen. Der Thekendienst prüft, ob für ein Mitglied eine Reservierung vorliegt, die abgeholt werden kann.
+
+| *Stakeholders und Interessen*
+a|
+* *Sabine (Mitglied)* – möchte wissen, wie weit sie in der Warteschlange vorgerückt ist, ob bereits eine Reservierung auf sie wartet, und bis wann diese verfällt.
+* *Thekendienst* – möchte prüfen, ob für ein erschienenes Mitglied ein reservierter Gegenstand bereitliegt, und den Ablaufzeitraum der Reservierung erkennen.
+* *Verein / Verwaltung* – möchte sicherstellen, dass die Warteschlange transparent und nachvollziehbar ist.
+
+| *Vorbedingungen*
+a|
+* Die Session ist aktiv (Header `X-Role: mitglied` oder `X-Role: thekendienst`).
+* `mitgliedId` ist bekannt und wird als Query-Parameter übergeben.
+
+| *Erfolgsgarantie (Postconditions)*
+a|
+* Die Antwort enthält eine Liste der Vormerkungen des Mitglieds mit Warteschlangenposition und ggf. zugehöriger Reservierung.
+* Der Systemzustand bleibt unverändert (reine Leseoperation, kein Lazy-Expiry-Auslösen, keine Warteschlangenrückkung).
+
+| *Minimale Garantie (Misserfolg)*
+a|
+* Der Systemzustand bleibt unverändert.
+* Eine strukturierte Fehlerantwort mit HTTP-Fehlercode und `fehlercode` wird zurückgegeben.
+|===
+
+==== Haupterfolgsszenario
+
+[cols="^1,4", options="header"]
+|===
+| Schritt | Beschreibung
+
+| 1 | Sabine öffnet die Leihgut-App und ruft ihre Vormerkungen auf. Das Frontend sendet `GET /vormerkungen?mitgliedId={mitgliedId}`.
+| 2 | Das System prüft, ob `mitgliedId` übergeben wurde. +
+     _Wenn nicht → E1: Pflichtparameter fehlt._
+| 3 | Das System fragt alle Vormerkungen des Mitglieds ab. +
+     Keine Vormerkungen vorhanden → HTTP 200 mit leerer Liste (kein 404).
+| 4 | Das System ermittelt für jede Vormerkung die aktuelle `warteschlangenPosition` (1 = nächster in der Warteschlange für diese Kategorie).
+| 5 | Das System lädt für jede Vormerkung die zugehörige Reservierung, sofern vorhanden, und gibt sie unter dem Feld `reservierung` aus. +
+     IMPORTANT: Das System löst keinen Lazy-Expiry-Lauf aus. Eine technisch abgelaufene, aber noch nicht verarbeitete Reservierung wird so angezeigt, wie sie im Datenbankzustand vorliegt.
+| 6 | Das System gibt HTTP 200 mit der Vormerkungliste und Gesamtanzahl zurück.
+| 7 | Sabine sieht, auf Position 2 in der Warteschlange zu stehen, und wartet auf eine Benachrichtigung.
+|===
+
+==== Erweiterungen (Alternativszenarien)
+
+[cols="^1,1,4", options="header"]
+|===
+| ID | Bedingung | Ablauf
+
+| *E1*
+| `mitgliedId` nicht übergeben
+| Das System gibt HTTP 400 / `UNGUELTIGE_ANFRAGE` zurück. Der Vorgang endet.
+
+| *E2*
+| Keine Vormerkungen für das Mitglied vorhanden
+| Das System gibt HTTP 200 mit `"total": 0` und einer leeren Liste zurück. `mitgliedId` wird blind vertraut – keine Existenzprüfung des Mitglieds.
+
+| *E3*
+| Reservierung ist technisch abgelaufen, aber Lazy-Expiry noch nicht verarbeitet
+| Das System gibt die Reservierung so zurück, wie sie in der Datenbank steht, inklusive des technisch überschrittenen `verfaelltAm`. Der Verfall wird nicht durch diesen Endpunkt ausgelöst.
+|===
+
+==== Referenzierte Geschäftsregeln
+
+[cols="1,4", options="header"]
+|===
+| Regel-ID | Beschreibung
+
+| BR-RSV-01 | Eine Vormerkung gilt für eine Kategorie, nicht für einen einzelnen Gegenstand.
+| BR-RSV-02 | Ein Mitglied darf mehrere Vormerkungen für dieselbe Kategorie gleichzeitig halten; jede belegt einen eigenen Platz in der Warteschlange.
+| BR-RSV-03 | Vormerkungen einer Kategorie bilden eine Warteschlange nach Eingangszeit.
+| BR-RSV-04 | Wird ein Gegenstand verfügbar und liegt eine Vormerkung vor, wird er für das erste Mitglied der Warteschlange reserviert.
+| BR-RSV-05 | Eine Reservierung verfällt drei Kalendertage nach ihrer Entstehung. Der Verfall wird lazy ausgewertet – kein Hintergrundprozess.
+| BR-RSV-06 | Bei Verfall geht der Gegenstand an das nächste Mitglied der Warteschlange oder wird verfügbar.
+| BR-RSV-08 | Ein gesperrtes Mitglied darf vormerken, aber nicht abholen.
+|===
+
+'''
+
+=== System-Use-Case: REST GET /vormerkungen
+
+==== Eingabe
+
+[source,http]
+----
+GET /vormerkungen?mitgliedId={mitgliedId} HTTP/1.1
+X-Role: mitglied | thekendienst
+----
+
+.Query-Parameter
+[cols="1,1,1,3", options="header"]
+|===
+| Parameter | Typ | Pflicht | Beschreibung
+
+| `mitgliedId`
+| string
+| ja
+| ID des Mitglieds, dessen Vormerkungen abgefragt werden. Das System vertraut der ID blind; es wird keine Existenzprüfung des Mitglieds durchgeführt.
+|===
+
+==== Validierung
+
+[cols="1,3,1", options="header"]
+|===
+| Prüfung | Bedingung | Fehler
+
+| `mitgliedId` vorhanden
+| `mitgliedId` muss als Query-Parameter übergeben werden und darf nicht leer sein.
+| HTTP 400 / `UNGUELTIGE_ANFRAGE`
+|===
+
+==== Verarbeitung
+
+. `mitgliedId` auf Vorhandensein prüfen (→ Fehler wenn leer oder fehlend).
+. Alle Vormerkungen des Mitglieds aus der Datenbank laden.
+. Für jede Vormerkung:
+  .. Aktuelle `warteschlangenPosition` in der Kategorie ermitteln (nach Eingangszeit, BR-RSV-03).
+  .. Zugehörige Reservierung laden, sofern vorhanden.
+. Ergebnismenge zusammenstellen.
+. `total` als Anzahl der Ergebnisse setzen.
+. HTTP 200 mit JSON-Antwort zurückgeben.
+
+IMPORTANT: Dieser Endpunkt löst *keinen* Lazy-Expiry-Lauf aus (BR-RSV-05). Er schreibt keine Daten. Eine abgelaufene Reservierung kann im Ergebnis erscheinen, wenn sie noch nicht durch einen mutierenden Endpunkt ausgewertet wurde.
+
+==== Erfolgsantwort
+
+[source,http]
+----
+HTTP/1.1 200 OK
+Content-Type: application/json
+----
+
+.Beispiel: Vormerkung ohne Reservierung (Position 2 in der Warteschlange)
+[source,json]
+----
+{
+  "total": 1,
+  "vormerkungen": [
+    {
+      "vormerkungId": "v-77",
+      "kategorieId": "kat-42",
+      "kategorieName": "Bohrhammer",
+      "eingangszeit": "2026-08-20T10:00:00Z",
+      "warteschlangenPosition": 2,
+      "reservierung": null
+    }
+  ]
+}
+----
+
+.Beispiel: Vormerkung mit aktiver Reservierung
+[source,json]
+----
+{
+  "total": 1,
+  "vormerkungen": [
+    {
+      "vormerkungId": "v-77",
+      "kategorieId": "kat-42",
+      "kategorieName": "Bohrhammer",
+      "eingangszeit": "2026-08-20T10:00:00Z",
+      "warteschlangenPosition": 1,
+      "reservierung": {
+        "gegenstandId": "g-001",
+        "inventarnummer": "BH-001",
+        "erstelltAm": "2026-08-24T09:00:00Z",
+        "verfaelltAm": "2026-08-27T09:00:00Z"
+      }
+    }
+  ]
+}
+----
+
+.Felder der Erfolgsantwort
+[cols="1,1,3", options="header"]
+|===
+| Feld | Typ | Beschreibung
+
+| `total`
+| integer
+| Anzahl der zurückgegebenen Vormerkungen.
+
+| `vormerkungen[].vormerkungId`
+| string
+| Systemweite eindeutige ID der Vormerkung.
+
+| `vormerkungen[].kategorieId`
+| string
+| ID der vorgemerkten Kategorie (BR-RSV-01).
+
+| `vormerkungen[].kategorieName`
+| string
+| Anzeigename der vorgemerkten Kategorie.
+
+| `vormerkungen[].eingangszeit`
+| string (ISO 8601, Zeitstempel)
+| Zeitpunkt der Einreichung der Vormerkung. Grundlage der Warteschlangenreihenfolge (BR-RSV-03).
+
+| `vormerkungen[].warteschlangenPosition`
+| integer
+| Aktuelle Position in der Warteschlange für die Kategorie. `1` bedeutet: nächstes Mitglied, das eine Reservierung erhält.
+
+| `vormerkungen[].reservierung`
+| object \| null
+| Zugehörige Reservierung, wenn vorhanden. `null`, wenn noch keine Reservierung entstanden ist.
+
+| `vormerkungen[].reservierung.gegenstandId`
+| string
+| ID des reservierten Gegenstands.
+
+| `vormerkungen[].reservierung.inventarnummer`
+| string
+| Lesbare Kennung des reservierten Gegenstands.
+
+| `vormerkungen[].reservierung.erstelltAm`
+| string (ISO 8601, Zeitstempel)
+| Zeitpunkt der Entstehung der Reservierung.
+
+| `vormerkungen[].reservierung.verfaelltAm`
+| string (ISO 8601, Zeitstempel)
+| Zeitpunkt, nach dem die Reservierung verfällt (BR-RSV-05: erstelltAm + 3 Kalendertage). Kann in der Vergangenheit liegen, wenn Lazy-Expiry noch nicht ausgelöst wurde.
+|===
+
+==== Fehlerantworten
+
+[cols="1,1,3", options="header"]
+|===
+| HTTP-Status | `fehlercode` | Beschreibung
+
+| 400
+| `UNGUELTIGE_ANFRAGE`
+| `mitgliedId` fehlt oder ist leer.
+|===
+
+.Beispiel-Fehlerantwort (400)
+[source,json]
+----
+{
+  "fehlercode": "UNGUELTIGE_ANFRAGE",
+  "nachricht": "Der Parameter 'mitgliedId' ist erforderlich."
+}
+----
+
+'''
+
+=== Aktivitätsdiagramm
+
+[plantuml, uc-qry-04-activity, svg]
+----
+@startuml
+title UC-QRY-04: Vormerkungen eines Mitglieds abfragen
+
+start
+
+:GET /vormerkungen empfangen\n(mitgliedId);
+
+if (mitgliedId vorhanden?) then (nein)
+  :HTTP 400\nUNGUELTIGE_ANFRAGE\n(mitgliedId fehlt);
+  stop
+endif
+
+:Alle Vormerkungen des Mitglieds laden;
+
+if (Vormerkungen vorhanden?) then (nein)
+  note right: Leere Liste ist kein Fehler.\nUnbekannte mitgliedId → leere Liste.
+  :HTTP 200\ntotal: 0, leere Liste;
+  stop
+endif
+
+:Für jede Vormerkung:;
+
+partition "Pro Vormerkung" {
+  :Warteschlangenposition bestimmen\n(nach Eingangszeit in dieser Kategorie);
+
+  if (Reservierung für diese Vormerkung?) then (ja)
+    :Reservierungsdaten laden\n(gegenstandId, inventarnummer,\nerstelltAm, verfaelltAm);
+    note right: Kein Lazy-Expiry-Auslösen!\nAbgelaufene Reservierung wird\nunverändert zurückgegeben.
+  else (nein)
+    :reservierung = null;
+  endif
+}
+
+:Ergebnismenge aufbauen\n(vormerkungId, kategorieId, kategorieName,\neingangszeit, warteschlangenPosition,\nreservierung);
+
+:total = Anzahl Vormerkungen;
+
+:HTTP 200 mit Liste zurückgeben;
+
+stop
+@enduml
+----
+
+'''
+
+=== Akzeptanzkriterien
+
+[source,gherkin]
+----
+# language: de
+Funktionalität: Vormerkungen eines Mitglieds abfragen (UC-QRY-04)
+
+  Grundlage:
+    Angenommen das System enthält die Kategorie "kat-42" mit dem Namen "Bohrhammer"
+    Und das System enthält folgende Mitglieder mit Vormerkungen:
+      | mitgliedId | vormerkungId | kategorieId | eingangszeit             | warteschlangenPosition |
+      | M-01       | v-77         | kat-42      | 2026-08-20T10:00:00Z     | 2                      |
+      | M-02       | v-76         | kat-42      | 2026-08-19T08:00:00Z     | 1                      |
+    Und Mitglied "M-02" hat eine aktive Reservierung für Gegenstand "g-001" (BH-001):
+      | erstelltAm               | verfaelltAm              |
+      | 2026-08-24T09:00:00Z     | 2026-08-27T09:00:00Z     |
+
+  Szenario: Sabine sieht ihre Warteschlangenposition ohne Reservierung
+    Wenn Sabine "GET /vormerkungen?mitgliedId=M-01" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 1
+    Und die Vormerkung "v-77" hat "warteschlangenPosition": 2
+    Und das Feld "reservierung" ist null
+
+  Szenario: Thekendienst sieht eine aktive Reservierung für ein Mitglied
+    Wenn der Thekendienst "GET /vormerkungen?mitgliedId=M-02" aufruft
+    Dann erhält er HTTP 200
+    Und die Antwort enthält "total": 1
+    Und die Vormerkung "v-76" hat "warteschlangenPosition": 1
+    Und das Feld "reservierung" enthält "gegenstandId": "g-001"
+    Und das Feld "reservierung.inventarnummer" lautet "BH-001"
+    Und das Feld "reservierung.verfaelltAm" lautet "2026-08-27T09:00:00Z"
+
+  Szenario: Technisch abgelaufene Reservierung wird ohne Lazy-Expiry zurückgegeben
+    Angenommen das heutige Datum und die Uhrzeit sind "2026-08-28T12:00:00Z"
+    Und die Reservierung für "M-02" hat "verfaelltAm": "2026-08-27T09:00:00Z" (abgelaufen)
+    Und kein mutierender Endpunkt hat seitdem die Reservierung verarbeitet
+    Wenn der Thekendienst "GET /vormerkungen?mitgliedId=M-02" aufruft
+    Dann erhält er HTTP 200
+    Und die Reservierung wird mit dem abgelaufenen "verfaelltAm" zurückgegeben
+    Und der Systemzustand (Reservierung, Warteschlange) bleibt unverändert
+
+  Szenario: Unbekannte mitgliedId liefert eine leere Liste ohne Fehler
+    Wenn Sabine "GET /vormerkungen?mitgliedId=M-unbekannt" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 0
+    Und die Liste "vormerkungen" ist leer
+
+  Szenario: Fehlender Pflichtparameter mitgliedId führt zu Fehler
+    Wenn Sabine "GET /vormerkungen" aufruft ohne Parameter
+    Dann erhält sie HTTP 400
+    Und der Fehlercode lautet "UNGUELTIGE_ANFRAGE"
+----
+
+'''
+
+=== EARS-Anforderungen
+
+[cols="1,1,4", options="header"]
+|===
+| ID | EARS-Typ | Anforderung
+
+| EARS-QRY-04-01
+| Ubiquitous
+| *Shall* das System den Parameter `mitgliedId` als Pflichtfeld behandeln und HTTP 400 zurückgeben, wenn er fehlt oder leer ist.
+
+| EARS-QRY-04-02
+| When
+| *When* die `mitgliedId` im System unbekannt ist oder keine Vormerkungen hat, *shall* das System HTTP 200 mit `"total": 0` und einer leeren Liste zurückgeben, ohne einen Fehlercode zu setzen.
+
+| EARS-QRY-04-03
+| While
+| *While* eine Vormerkung eine zugehörige Reservierung besitzt, *shall* das System das Feld `reservierung` mit `gegenstandId`, `inventarnummer`, `erstelltAm` und `verfaelltAm` befüllen; andernfalls *shall* es `null` zurückgeben.
+
+| EARS-QRY-04-04
+| Ubiquitous
+| *Shall* dieser Endpunkt ausschließlich lesend operieren: Er löst keinen Lazy-Expiry-Lauf aus, rückt die Warteschlange nicht vor und schreibt keine Daten in die Datenbank.
+
+| EARS-QRY-04-05
+| When
+| *When* eine Reservierung technisch abgelaufen ist (aktueller Zeitpunkt nach `verfaelltAm`), aber noch nicht durch einen mutierenden Endpunkt verarbeitet wurde, *shall* das System die Reservierung unverändert zurückgeben, einschließlich des überschrittenen `verfaelltAm`.
+
+| EARS-QRY-04-06
+| Ubiquitous
+| *Shall* die `warteschlangenPosition` für jede Vormerkung dynamisch aus der Reihenfolge aller offenen Vormerkungen derselben Kategorie nach `eingangszeit` (aufsteigend) berechnet werden; Position `1` bedeutet: nächstes Mitglied, das eine Reservierung erhält (BR-RSV-03).
+|===

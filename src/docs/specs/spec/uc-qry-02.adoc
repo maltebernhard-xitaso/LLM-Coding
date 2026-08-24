@@ -1,0 +1,375 @@
+= UC-QRY-02: Gegenstände nach Kategorie durchsuchen
+:description: Spezifikation des Anwendungsfalls "Gegenstände nach Kategorie durchsuchen" im Leihgut-Werkzeugverleih
+:toc: left
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+
+== UC-QRY-02: Gegenstände nach Kategorie durchsuchen
+
+=== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Merkmal | Beschreibung
+
+| *Primary Actor*
+| Sabine (Mitglied)
+
+| *Scope*
+| Leihgut-System (Werkzeugverleih)
+
+| *Level*
+| User Goal
+
+| *Trigger*
+| Sabine möchte vorab prüfen, ob ein bestimmtes Gerät verfügbar ist, bevor sie zum Vereinstresen fährt.
+
+| *Stakeholders und Interessen*
+a|
+* *Sabine (Mitglied)* – möchte sehen, wie viele Gegenstände einer Kategorie verfügbar sind, um unnötige Fahrten zu vermeiden.
+* *Thekendienst* – möchte den Bestand ohne manuelles Suchen einsehen können, um Mitgliederanfragen am Telefon schnell zu beantworten.
+* *Verein / Verwaltung* – möchte sicherstellen, dass der Bestand korrekt und aktuell dargestellt wird.
+
+| *Vorbedingungen*
+a|
+* Die Session ist aktiv (Header `X-Role: mitglied` oder `X-Role: thekendienst`).
+* Das System enthält mindestens eine Kategorie und mindestens einen Gegenstand.
+
+| *Erfolgsgarantie (Postconditions)*
+a|
+* Die Antwort enthält eine gefilterte Liste von Gegenständen mit Inventarnummer, Status, Kautionsbetrag und Kategorieangabe.
+* Der Systemzustand bleibt unverändert (reine Leseoperation).
+
+| *Minimale Garantie (Misserfolg)*
+a|
+* Der Systemzustand bleibt unverändert.
+* Eine strukturierte Fehlerantwort mit HTTP-Fehlercode und `fehlercode` wird zurückgegeben.
+|===
+
+==== Haupterfolgsszenario
+
+[cols="^1,4", options="header"]
+|===
+| Schritt | Beschreibung
+
+| 1 | Sabine öffnet die Leihgut-App und navigiert zur Gegenstandsübersicht. Das Frontend sendet `GET /gegenstaende` mit optionalen Query-Parametern `kategorieId` und `status`.
+| 2 | Das System prüft, ob ein `kategorieId`-Parameter übergeben wurde. +
+     _Wenn ja → Schritt 3; wenn nicht → Schritt 4._
+| 3 | Das System prüft, ob die übergebene `kategorieId` existiert. +
+     _Wenn nicht → E1: Kategorie nicht gefunden._
+| 4 | Das System filtert die Gegenstandsliste anhand der übergebenen Parameter: +
+     – ohne Parameter: alle Gegenstände +
+     – mit `kategorieId`: nur Gegenstände dieser Kategorie +
+     – mit `status`: nur Gegenstände in diesem Status +
+     – mit beiden Parametern: Schnittmenge beider Filter.
+| 5 | Das System gibt HTTP 200 mit der gefilterten Liste und der Gesamtanzahl zurück.
+| 6 | Sabine sieht auf einen Blick, wie viele Bohrhämmer verfügbar sind, und entscheidet, ob sich die Fahrt lohnt.
+|===
+
+==== Erweiterungen (Alternativszenarien)
+
+[cols="^1,1,4", options="header"]
+|===
+| ID | Bedingung | Ablauf
+
+| *E1*
+| `kategorieId` übergeben, aber Kategorie existiert nicht
+| Das System gibt HTTP 404 / `KATEGORIE_NICHT_GEFUNDEN` zurück. Der Vorgang endet. +
+Sabine sieht eine klare Fehlermeldung in der App.
+
+| *E2*
+| `status`-Wert ungültig (außerhalb der erlaubten Enumeration)
+| Das System gibt HTTP 400 / `UNGUELTIGE_ANFRAGE` zurück. Der Vorgang endet.
+
+| *E3*
+| Keine Gegenstände erfüllen die Filterkriterien
+| Das System gibt HTTP 200 mit `"total": 0` und einer leeren Liste zurück. Dies ist kein Fehler.
+|===
+
+==== Referenzierte Geschäftsregeln
+
+[cols="1,4", options="header"]
+|===
+| Regel-ID | Beschreibung
+
+| BR-CAT-01 | Jeder Gegenstand hat eine eindeutige Inventarnummer und gehört zu genau einer Kategorie.
+| BR-CAT-02 | Die Kategorie bestimmt Leihdauer, Wartungsintervall und Einweisungspflicht.
+| BR-CAT-04 | Die Kaution beträgt 20 % des WBW, kaufmännisch gerundet, mindestens 5 € und höchstens 100 €.
+| BR-MNT-04 | Ein wartungsfälliger Gegenstand wird nicht ausgegeben. (Status sichtbar in der Übersicht.)
+|===
+
+'''
+
+=== System-Use-Case: REST GET /gegenstaende
+
+==== Eingabe
+
+[source,http]
+----
+GET /gegenstaende?kategorieId={kategorieId}&status={status} HTTP/1.1
+X-Role: mitglied | thekendienst
+----
+
+.Query-Parameter
+[cols="1,1,1,3", options="header"]
+|===
+| Parameter | Typ | Pflicht | Beschreibung
+
+| `kategorieId`
+| string
+| nein
+| Filtert die Ergebnisliste auf Gegenstände dieser Kategorie. Muss im System bekannt sein, wenn angegeben.
+
+| `status`
+| string (Enum)
+| nein
+| Filtert auf einen bestimmten Gegenstandsstatus. +
+Erlaubte Werte: `verfuegbar`, `reserviert`, `in_ausleihe`, `in_pruefung`, `wartungsfaellig`, `ausgemustert`.
+|===
+
+==== Validierung
+
+[cols="1,3,1", options="header"]
+|===
+| Prüfung | Bedingung | Fehler
+
+| `status`-Enum
+| Wenn `status` übergeben, muss der Wert einem der erlaubten Statuswerte entsprechen (Groß-/Kleinschreibung ignoriert).
+| HTTP 400 / `UNGUELTIGE_ANFRAGE`
+
+| `kategorieId` vorhanden
+| Wenn `kategorieId` übergeben, muss die Kategorie in der Datenbank existieren.
+| HTTP 404 / `KATEGORIE_NICHT_GEFUNDEN`
+|===
+
+==== Verarbeitung
+
+. Wenn `kategorieId` vorhanden: Existenz der Kategorie prüfen (→ Fehler bei Nichtfunden).
+. Wenn `status` vorhanden: Enum-Validierung (→ Fehler bei ungültigem Wert).
+. Gegenstandsliste abfragen und beide Filter als `AND`-Bedingung anwenden; ohne Filter: alle Gegenstände.
+. Ergebnismenge zusammenstellen: pro Gegenstand `gegenstandId`, `inventarnummer`, `status`, `kautionBetragEur`, `kategorie` (id + name).
+. `total` als Anzahl der gefundenen Gegenstände setzen.
+. HTTP 200 mit JSON-Antwort zurückgeben.
+
+==== Erfolgsantwort
+
+[source,http]
+----
+HTTP/1.1 200 OK
+Content-Type: application/json
+----
+
+[source,json]
+----
+{
+  "total": 3,
+  "gegenstaende": [
+    {
+      "gegenstandId": "g-001",
+      "inventarnummer": "BH-001",
+      "status": "verfügbar",
+      "kautionBetragEur": 28,
+      "kategorie": {
+        "id": "kat-42",
+        "name": "Bohrhammer"
+      }
+    }
+  ]
+}
+----
+
+.Felder der Erfolgsantwort
+[cols="1,1,3", options="header"]
+|===
+| Feld | Typ | Beschreibung
+
+| `total`
+| integer
+| Anzahl der zurückgegebenen Gegenstände (Länge der Liste `gegenstaende`).
+
+| `gegenstaende[].gegenstandId`
+| string
+| Systemweite eindeutige ID des Gegenstands.
+
+| `gegenstaende[].inventarnummer`
+| string
+| Lesbare Kennung des Gegenstands (z. B. `BH-001`).
+
+| `gegenstaende[].status`
+| string
+| Aktueller Status des Gegenstands.
+
+| `gegenstaende[].kautionBetragEur`
+| integer
+| Kautionsbetrag in Euro gemäß BR-CAT-04.
+
+| `gegenstaende[].kategorie.id`
+| string
+| ID der zugehörigen Kategorie.
+
+| `gegenstaende[].kategorie.name`
+| string
+| Anzeigename der Kategorie.
+|===
+
+==== Fehlerantworten
+
+[cols="1,1,3", options="header"]
+|===
+| HTTP-Status | `fehlercode` | Beschreibung
+
+| 400
+| `UNGUELTIGE_ANFRAGE`
+| Der übergebene `status`-Wert ist nicht in der erlaubten Enumeration enthalten.
+
+| 404
+| `KATEGORIE_NICHT_GEFUNDEN`
+| Die übergebene `kategorieId` existiert nicht im System. Nur relevant wenn `kategorieId` übergeben wurde.
+|===
+
+.Beispiel-Fehlerantwort (404)
+[source,json]
+----
+{
+  "fehlercode": "KATEGORIE_NICHT_GEFUNDEN",
+  "nachricht": "Kategorie kat-99 nicht gefunden."
+}
+----
+
+'''
+
+=== Aktivitätsdiagramm
+
+[plantuml, uc-qry-02-activity, svg]
+----
+@startuml
+title UC-QRY-02: Gegenstände nach Kategorie durchsuchen
+
+start
+
+:GET /gegenstaende empfangen\n(kategorieId?, status?);
+
+if (kategorieId übergeben?) then (ja)
+  :Kategorie in DB suchen;
+  if (Kategorie vorhanden?) then (nein)
+    :HTTP 404\nKATEGORIE_NICHT_GEFUNDEN;
+    stop
+  endif
+endif
+
+if (status übergeben?) then (ja)
+  :Enum-Validierung;
+  if (status gültig?) then (nein)
+    :HTTP 400\nUNGUELTIGE_ANFRAGE;
+    stop
+  endif
+endif
+
+:Gegenstandsliste abfragen\n(Filter: kategorieId AND/OR status);
+
+:Ergebnismenge aufbauen\n(gegenstandId, inventarnummer, status,\nkautionBetragEur, kategorie);
+
+:total = Anzahl Ergebnisse;
+
+:HTTP 200 mit Liste zurückgeben;
+
+if (total == 0?) then (ja)
+  note right: Leere Liste ist kein Fehler.\nAntwort mit total: 0.
+endif
+
+stop
+@enduml
+----
+
+'''
+
+=== Akzeptanzkriterien
+
+[source,gherkin]
+----
+# language: de
+Funktionalität: Gegenstände nach Kategorie durchsuchen (UC-QRY-02)
+
+  Grundlage:
+    Angenommen das System enthält die Kategorie "kat-42" mit dem Namen "Bohrhammer"
+    Und das System enthält folgende Gegenstände:
+      | gegenstandId | inventarnummer | status      | kategorieId | kautionBetragEur |
+      | g-001        | BH-001         | verfügbar   | kat-42      | 28              |
+      | g-002        | BH-002         | in_ausleihe | kat-42      | 28              |
+      | g-003        | SD-001         | verfügbar   | kat-05      | 15              |
+
+  Szenario: Sabine durchsucht alle Gegenstände ohne Filter
+    Wenn Sabine "GET /gegenstaende" aufruft ohne Parameter
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 3
+    Und die Antwort enthält alle drei Gegenstände
+
+  Szenario: Sabine filtert nach einer vorhandenen Kategorie
+    Wenn Sabine "GET /gegenstaende?kategorieId=kat-42" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 2
+    Und beide zurückgegebenen Gegenstände haben die kategorieId "kat-42"
+
+  Szenario: Sabine filtert nach Status "verfuegbar"
+    Wenn Sabine "GET /gegenstaende?status=verfuegbar" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 2
+    Und alle zurückgegebenen Gegenstände haben den Status "verfügbar"
+
+  Szenario: Sabine kombiniert Kategorie- und Statusfilter
+    Wenn Sabine "GET /gegenstaende?kategorieId=kat-42&status=verfuegbar" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 1
+    Und der einzige Gegenstand hat die inventarnummer "BH-001"
+
+  Szenario: Sabine fragt nach einer nicht vorhandenen Kategorie
+    Wenn Sabine "GET /gegenstaende?kategorieId=kat-99" aufruft
+    Dann erhält sie HTTP 404
+    Und der Fehlercode lautet "KATEGORIE_NICHT_GEFUNDEN"
+    Und die Nachricht enthält "kat-99"
+
+  Szenario: Sabine übergibt einen ungültigen Statuswert
+    Wenn Sabine "GET /gegenstaende?status=kaputt" aufruft
+    Dann erhält sie HTTP 400
+    Und der Fehlercode lautet "UNGUELTIGE_ANFRAGE"
+
+  Szenario: Kein Gegenstand erfüllt die Filterkriterien
+    Wenn Sabine "GET /gegenstaende?kategorieId=kat-42&status=ausgemustert" aufruft
+    Dann erhält sie HTTP 200
+    Und die Antwort enthält "total": 0
+    Und die Liste "gegenstaende" ist leer
+----
+
+'''
+
+=== EARS-Anforderungen
+
+[cols="1,1,4", options="header"]
+|===
+| ID | EARS-Typ | Anforderung
+
+| EARS-QRY-02-01
+| When
+| *When* die Anfrage einen `kategorieId`-Parameter enthält und die Kategorie nicht im System existiert, *shall* das System HTTP 404 mit `fehlercode: KATEGORIE_NICHT_GEFUNDEN` und einer Nachricht zurückgeben, die die nicht gefundene `kategorieId` nennt.
+
+| EARS-QRY-02-02
+| When
+| *When* die Anfrage einen `status`-Parameter enthält, *shall* das System den Wert gegen die Enumeration (`verfuegbar`, `reserviert`, `in_ausleihe`, `in_pruefung`, `wartungsfaellig`, `ausgemustert`) prüfen und bei unbekanntem Wert HTTP 400 zurückgeben.
+
+| EARS-QRY-02-03
+| While
+| *While* sowohl `kategorieId` als auch `status` übergeben sind, *shall* das System nur Gegenstände zurückgeben, die gleichzeitig beide Kriterien erfüllen (logisches AND).
+
+| EARS-QRY-02-04
+| When
+| *When* keine Filterparameter übergeben werden, *shall* das System alle Gegenstände unabhängig von Kategorie und Status zurückgeben.
+
+| EARS-QRY-02-05
+| If
+| *If* kein Gegenstand die Filterkriterien erfüllt, *shall* das System HTTP 200 mit `"total": 0` und einer leeren Liste zurückgeben, ohne einen Fehlercode zu setzen.
+
+| EARS-QRY-02-06
+| Ubiquitous
+| *Shall* jeder zurückgegebene Gegenstand die Felder `gegenstandId`, `inventarnummer`, `status`, `kautionBetragEur` und `kategorie` (mit `id` und `name`) enthalten.
+|===

@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="de">
+<head>
+    
+    <!-- sourceuri: specs/spec/uc-qry-01.html -->
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+    <meta content="jbake" name="generator">
+    <meta content="INDEX, FOLLOW" name="ROBOTS">
+
+    <title>UC-QRY-01: Gegenstand abfragen</title>
+    <meta content="docToolchain" property="og:title">
+    <meta content="build your dev docs the easy way..." property="og:description">
+    <meta content="website" property="og:type">
+    <meta content="docToolchain" property="og:site_name">
+    <meta content="docToolchain" itemprop="name">
+    <meta content="build your dev docs the easy way..." itemprop="description">
+    <meta content="summary" name="twitter:card">
+    <meta content="docToolchain" name="twitter:title">
+    <meta content="build your dev docs the easy way..." name="twitter:description">
+
+    <link as="style"
+        href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        rel="preload">
+    <link href="../../css/main.min.881fe5f7b53609f55ebfb496c7097c3b30b2e8ceb20a54bc6a48350ded67224f.css"
+        integrity=""
+        rel="stylesheet">
+    <link href="../../css/asciidoctor.css" rel="stylesheet">
+    <link href="../../css/prettify.css" rel="stylesheet">
+    <link href="../../css/theme-v4.css" rel="stylesheet">
+
+    <!-- favicon generated with https://www.favicon-generator.org/ -->
+    <link rel="shortcut icon" href="../../favicon.ico">
+    <link rel="apple-touch-icon" sizes="57x57" href="../../apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="../../apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="../../apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="../../apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="../../apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="../../apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="../../apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="../../apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="../../ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <script src="../../js/jquery-3.5.1.min.js"></script>
+    <style>
+    div.bg-light {
+        background-color: rgba(127, 180, 224, 0.3) !important;
+    }
+
+    /* for blog posts */
+    span.blogtag {
+        border-radius: 10px;
+        background-color: #30638E;
+        color: white;
+        padding: 5px 10px;
+    }
+
+    span.blogblogtag a {
+        color: white;
+        padding: 0
+    }
+
+    span.blogtag span {
+        margin-left: 10px;
+        border-radius: 10px;
+        background-color: white;
+        color: #30638E;
+    }
+
+    div.td-toc {
+        height: calc(100vh - 5rem) !important;
+    }
+
+    div#toctitle {
+        display: none
+    }
+
+    #td-section-nav {
+        max-height: calc(100vh - 4rem);
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    .td-page-meta {
+        font-size: smaller;
+        line-height: 1.1;
+    }
+
+    #td-section-nav ul.td-sidebar-nav__section {
+        padding-left: 0;
+    }
+
+    span.navbar-logo {
+        padding-right: 1.5em;
+    }
+
+    .match {
+        font-size: smaller;
+    }
+
+    .admonitionblock td.icon .fa:before {
+        font-size: xxx-large;
+    }
+    </style>
+
+    <style>
+    div.openblock.primary div.content, div.openblock.secondary div.content {
+        border: 1px solid #7a2518;
+        padding: 5px;
+    }
+
+    div.openblock.primary div.content div.content, div.openblock.secondary div.content div.content {
+        border: 0 solid #7a2518;
+        padding: 0;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .switch {
+        border-width: 1px 1px 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+        display: inline-block;
+    }
+
+    .switch--item {
+        padding: 2px 10px;
+        background-color: #ffffff;
+        color: #7a2518;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .switch--item:not(:first-child) {
+        border-width: 0 0 0 1px;
+        border-style: solid;
+        border-color: #7a2518;
+    }
+
+    .switch--item.selected {
+        background-color: #7a2519;
+        color: #ffffff;
+    }
+    </style>
+
+    <!-- copy-n-paste.js -->
+    <style>
+        div.listingblock {
+            position: relative;
+        }
+        div.listingblock > span.icon {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            visibility: hidden;
+            z-index: 2;
+            cursor: pointer;
+        }
+        div.listingblock:hover > span.icon {
+            visibility: visible;
+        }
+        div.listingblock div.content pre {
+            margin: 0;
+        }
+    </style>
+    <style>
+        .td-sidebar-nav__section {
+            padding-left: 9px;
+        }
+        details {
+            margin-left: 10px;
+        }
+        summary {
+            cursor: pointer;
+            padding-left: 10px; /* Erhöhter linker Padding für den Pfeil */
+            list-style: none;
+            position: relative; /* Für absolute Positionierung des Pfeils */
+        }
+        summary::before {
+            content: '>';
+            position: absolute;
+            left: 10px; /* Position des Pfeils */
+            top: 50%;
+            transform: translateY(-50%) translateX(-120%);
+            transition: transform 0.3s;
+        }
+        details[open] > summary::before {
+            transform: translateY(-50%) translateX(-120%) rotate(90deg);
+        }
+    </style>
+
+    <!-- docToolchain v4 theme overlay — self-hosted fonts (no Google CDN) -->
+    <link href="../../css/fonts.css" rel="stylesheet">
+    <link href="../../css/doctoolchain-v4.css" rel="stylesheet">
+
+    <!-- brand customization from docToolchainConfig.groovy (microsite.color* / microsite.font*) -->
+    <!-- dtc:theme-config:start -->
+    
+    
+    <!-- dtc:theme-config:end -->
+    <script>
+        // apply persisted colour scheme before first paint (no flash)
+        (function () {
+            try {
+                var t = localStorage.getItem('dtc-theme');
+                if (!t) {
+                    t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+</head>
+
+<body onload="prettyPrint()" class="td-section">
+<header>
+	
+<nav class="js-navbar-scroll navbar navbar-expand navbar-dark flex-column flex-md-row td-navbar">
+    <a class="navbar-brand" href="../../index.html">
+        <span class="navbar-logo"><img src="../../images/doctoolchain-logo-blue.png" alt="Leihgut" width="32px" /></span><span
+            class="font-weight-bold">Leihgut</span>
+    </a>
+    <div class="td-navbar-nav-scroll ml-md-auto" id="main_navbar">
+        <ul class="navbar-nav mt-2 mt-lg-0">
+    <li class="nav-item mr-4 mb-2 mb-lg-0"><!--img src="../../images/status.png" alt="status" width="16" height="16" onerror="this.style.display='none'"--></li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/prd.html"><span>Leihgut</span></a>
+            </li>
+
+            <li class="nav-item mr-4 mb-2 mb-lg-0">
+                <a class="nav-link active" href="../../specs/spec/00-business-rules.html"><span>specs</span></a>
+            </li>
+
+        </ul>
+    </div>
+    <div class="navbar-nav d-none d-lg-block" >
+    
+        <form action="../../search.html">
+        <input aria-label="Search this site…" autocomplete="off" class="form-control td-search-input"
+               placeholder=" Search this site…" type="search" name="q">
+        </form>
+    
+    </div>
+    <button type="button" class="dtc-theme-toggle" aria-label="Toggle colour scheme" onclick="dtcToggleTheme()">🌙</button>
+</nav>
+
+</header>
+<div class="container-fluid td-outer">
+	<div class="td-main">
+		<div class="row flex-xl-nowrap">
+			<div class="col-12 col-md-3 col-xl-2 td-sidebar d-print-none">
+				<div class="td-sidebar__inner" id="td-sidebar-menu" >
+					
+     
+        <form class="td-sidebar__search d-flex align-items-center d-lg-none" action="../../search.html">
+
+            <input aria-label="Search this site…" name="q" autocomplete="off" class="form-control td-search-input"
+                   placeholder=" Search this site…" type="search">
+
+
+            <button aria-controls="td-docs-nav" aria-expanded="false"
+                    aria-label="Toggle section navigation" class="btn btn-link td-sidebar__toggle d-md-none p-0 ml-3 fas fa-bars" data-target="#td-section-nav"
+                    data-toggle="collapse" type="button">
+            </button>
+        </form>
+    
+
+
+        <nav aria-label="Submenu" class="collapse td-sidebar-nav" id="td-section-nav" >
+
+            <ul class="td-sidebar-nav__section">
+                <li class="td-sidebar-nav__section-title">
+                    <span class="align-left pl-0 pr-2 pt-2 active td-sidebar-link td-sidebar-link__section">specs</span>
+                </li>
+                <li>
+                  <ul>
+                      <li class="collapse show" id="docs">
+                          
+                        <ul class="td-sidebar-nav__section ul-0">
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/00-business-rules.html" title="Business Rules"><span class="arc42-num">01</span> Business Rules</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/01-entity-model.html" title="Entity Model und Zustandsmaschinen"><span class="arc42-num">02</span> Entity Model und Zustandsmaschinen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/02-interface-contract.html" title="Schnittstellenvertrag: Systemweite API-Konventionen"><span class="arc42-num">03</span> Schnittstellenvertrag: Systemweite API-Konventionen</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/03-validation-rules.html" title="Validierungsregeln (Querschnitt)"><span class="arc42-num">04</span> Validierungsregeln (Querschnitt)</a>
+                                
+                            </li>
+                            <li class="td-sidebar-nav__section-title td-sidebar-nav__section without-child">
+                                <a class="align-left pl-0 pr-2 pt-2 td-sidebar-link td-sidebar-link__section "
+                                   href="../../specs/spec/04-audit-log.html" title="Audit-Log"><span class="arc42-num">05</span> Audit-Log</a>
+                                
+                            </li>
+                        </ul>
+                      </li>
+                  </ul>
+                <li>
+        </nav>
+
+				</div>
+			</div>
+			<div class="d-none d-xl-block col-xl-2 td-toc d-print-none">
+				<div class="td-page-meta ml-2 pb-1 pt-2 mb-0">
+					
+
+
+        
+
+        <hr />
+
+        <div id="toc" class="toc">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_uc_qry_01_gegenstand_abfragen">UC-QRY-01: Gegenstand abfragen</a>
+<ul class="sectlevel2">
+<li><a href="#_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</a></li>
+<li><a href="#_system_use_case_rest_get_gegenstaendegegenstandid">System-Use-Case: REST GET /gegenstaende/{gegenstandId}</a></li>
+<li><a href="#_aktivitätsdiagramm">Aktivitätsdiagramm</a></li>
+<li><a href="#_akzeptanzkriterien">Akzeptanzkriterien</a></li>
+<li><a href="#_ears_anforderungen">EARS-Anforderungen</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+
+
+
+
+				</div>
+			</div>
+			<main class="col-12 col-md-9 col-xl-8 pl-md-5" role="main">
+				    <nav aria-label="breadcrumb" class="d-none d-md-block d-print-none">
+        <ol class="breadcrumb spb-1">
+            <!--li aria-current="page" class="breadcrumb-item active">
+                <a href="https://example.docsy.dev/docs/">Documentation</a>
+            </li-->
+
+        </ol>
+    </nav>
+
+
+    <div class="td-content">
+        <p>
+            
+<div class="sect1">
+<h2 id="_uc_qry_01_gegenstand_abfragen">UC-QRY-01: Gegenstand abfragen</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Dieser Use Case beschreibt die Abfrage eines Gegenstands im Leihgut-System — mit optionaler Ausgabefähigkeitsprüfung für ein bestimmtes Mitglied.
+Er ist der wichtigste Abfrage-Use-Case: Thekendienst-Mitarbeiter Karim muss in unter 30 Sekunden wissen, ob ein Gegenstand ausgegeben werden darf.</p>
+</div>
+<div class="sect2">
+<h3 id="_persona_use_case_cockburn_fully_dressed">Persona-Use-Case (Cockburn Fully Dressed)</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Element</th>
+<th class="tableblock halign-left valign-top">Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Use-Case-ID</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-QRY-01</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Name</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand abfragen</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Primärer Akteur</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Thekendienst (Karim) — auch Mitglied als sekundärer Akteur möglich</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Weitere Akteure</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied (liest eigene Ausgabefähigkeit ein), System (Leihgut-Backend)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Stakeholder und Interessen</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">+
+  Thekendienst: Will in unter 30 Sekunden wissen, ob der Gegenstand ausgegeben werden darf.<br>
+  Mitglied: Will prüfen, ob es einen Gegenstand ausleihen kann, bevor es zur Theke geht.<br>
+  Werkstattleitung: Will Wartungsfristen und Nutzungszähler einsehen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Vorbedingungen</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Der Gegenstand existiert im System. Der Aufrufer ist mit Rolle <code>thekendienst</code> oder <code>mitglied</code> authentifiziert.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Auslöser</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Karim scannt die Inventarnummer des Gegenstands vor der Ausgabe.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Minimalgarantie (Misserfolg)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt einen definierten Fehlerstatus zurück; kein Seiteneffekt wird ausgelöst.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Erfolgsgarantie (Nachbedingung)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System gibt den aktuellen Zustand des Gegenstands zurück, ggf. ergänzt um das vollständige Ausgabefähigkeitsergebnis für das angefragte Mitglied. Kein Systemzustand wird verändert.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Haupterfolgsszenario</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Karim öffnet die Ausleihmaske und scannt die Inventarnummer.</p>
+</li>
+<li>
+<p>Die Maske sendet <code>GET /gegenstaende/{gegenstandId}?mitgliedId={mitgliedId}</code> mit Rolle <code>thekendienst</code>.</p>
+</li>
+<li>
+<p>Das System lädt den Gegenstand, prüft alle BR-LND-Bedingungen für das Mitglied.</p>
+</li>
+<li>
+<p>Das System gibt <code>200 OK</code> mit vollständigem <code>ausgabepruefung</code>-Objekt zurück.</p>
+</li>
+<li>
+<p>Karim sieht <code>ausgabefaehig: true</code> und händigt den Gegenstand aus.</p>
+</li>
+</ol>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Erweiterungen (Extensions)</strong></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><strong>2a. mitgliedId fehlt (Basisabfrage):</strong><br>
+  Das System gibt Gegenstandsdaten ohne <code>ausgabepruefung</code> zurück (→ Schritt 4a).</p>
+</div>
+<div class="paragraph">
+<p><strong>3a. Gegenstand nicht gefunden:</strong><br>
+  Das System gibt <code>404 GEGENSTAND_NICHT_GEFUNDEN</code> zurück. Ablauf endet.</p>
+</div>
+<div class="paragraph">
+<p><strong>5a. ausgabefaehig = false:</strong><br>
+  <code>ausschlussGruende</code> listet alle Ablehnungsgründe auf. Karim informiert das Mitglied.</p>
+</div>
+<div class="paragraph">
+<p><strong>5b. Gegenstand ist für dieses Mitglied reserviert:</strong><br>
+  BR-LND-01 wertet den Status <code>reserviert</code> als <code>verfügbar</code> für dieses Mitglied; <code>ausgabefaehig</code> kann weiterhin <code>true</code> sein, wenn alle anderen Bedingungen erfüllt sind.</p>
+</div>
+<div class="paragraph">
+<p><strong>5c. Gegenstand ist für ein anderes Mitglied reserviert:</strong><br>
+  BR-LND-01 schlägt fehl; <code>GEGENSTAND_NICHT_VERFUEGBAR</code> erscheint in <code>ausschlussGruende</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Geprüfte Business Rules</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-01, BR-LND-02, BR-LND-03, BR-LND-04, BR-MNT-04</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Frequenz</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sehr hoch — jede Ausleihe beginnt mit diesem Aufruf; ca. 100 Aufrufe pro Stunde im Normalbetrieb.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect3">
+<h4 id="_haupterfolgsszenario_narrativ">Haupterfolgsszenario (narrativ)</h4>
+<div class="paragraph">
+<p>Karim sucht in der Ausleihmaske nach dem Mitglied und scannt anschließend die Inventarnummer des Gegenstands.
+Die Maske kombiniert beide IDs zu einem einzigen GET-Aufruf an das Backend.
+Das System lädt Gegenstandsstammdaten und Kategorie, prüft sequenziell alle vier BR-LND-Bedingungen sowie BR-MNT-04 und baut das <code>ausgabepruefung</code>-Objekt auf.
+Sind alle Bedingungen erfüllt, erscheint <code>ausgabefaehig: true</code> in der Maske; Karim kann die Ausgabe direkt starten.
+Die Abfrage ist rein lesend — keine Reservierungsfristen werden verlängert, kein Zähler wird fortgeschrieben.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_erweiterungen_tabellarisch">Erweiterungen (tabellarisch)</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Schritt</th>
+<th class="tableblock halign-left valign-top">Erweiterungsbedingung und Reaktion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2a</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>mitgliedId fehlt:</strong> Antwort enthält nur Basisfelder (kein <code>ausgabefaehig</code>, kein <code>ausgabepruefung</code>). Weiter mit Schritt 4.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3a</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Gegenstand nicht gefunden:</strong> <code>404</code> mit Code <code>GEGENSTAND_NICHT_GEFUNDEN</code>. Ablauf endet.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3b</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Mitglied unbekannt (mitgliedId existiert nicht):</strong> Das System vertraut der übergebenen ID; fehlende Daten (z. B. keine Einweisung, kein aktives Konto) führen zu einzelnen <code>false</code>-Feldern in <code>ausgabepruefung</code>, nicht zu einem 404.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5a</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Mehrere Ablehnungsgründe:</strong> <code>ausschlussGruende</code> enthält alle zutreffenden Codes (z. B. <code>["MITGLIED_GESPERRT", "EINWEISUNG_FEHLT"]</code>). Karim erhält vollständige Information auf einen Blick.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5b</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Gegenstand wartungsfällig (BR-MNT-04):</strong> <code>WARTUNG_FAELLIG</code> erscheint in <code>ausschlussGruende</code>; <code>ausgabefaehig: false</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_business_rule_referenzen">Business-Rule-Referenzen</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Regel-ID</th>
+<th class="tableblock halign-left valign-top">Bezeichnung</th>
+<th class="tableblock halign-left valign-top">Auswirkung auf ausgabepruefung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand muss <code>verfügbar</code> oder <code>reserviert</code> für dieses Mitglied sein (inkl. BR-MNT-04)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstandVerfuegbar: false</code> → <code>GEGENSTAND_NICHT_VERFUEGBAR</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied hat weniger als 3 aktive Ausleihen</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ausleihlimitNichtErreicht: false</code> → <code>AUSLEIHLIMIT_ERREICHT</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied ist nicht gesperrt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mitgliedNichtGesperrt: false</code> → <code>MITGLIED_GESPERRT</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied besitzt Einweisung, wenn Kategorie einweisungspflichtig</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>einweisungVorhanden: false</code> → <code>EINWEISUNG_FEHLT</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-MNT-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nutzungszähler hat Wartungsintervall nicht überschritten</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fließt in BR-LND-01 ein → <code>WARTUNG_FAELLIG</code></p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_system_use_case_rest_get_gegenstaendegegenstandid">System-Use-Case: REST GET /gegenstaende/{gegenstandId}</h3>
+<div class="sect3">
+<h4 id="_übersicht">Übersicht</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Methode</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GET</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pfad</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/gegenstaende/{gegenstandId}</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Query-Parameter</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mitgliedId</code> (optional)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Header</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>X-Role: thekendienst | mitglied</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Idempotent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Zustandsänderung</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keine — rein lesende Operation</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_eingabe_und_validierung">Eingabe und Validierung</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 50.0002%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Pflicht</th>
+<th class="tableblock halign-left valign-top">Validierungsregel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstandId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Path-Parameter, String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Muss einem vorhandenen Gegenstand entsprechen; andernfalls <code>404</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mitgliedId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Query-Parameter, String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nein</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wird ohne eigene Existenzprüfung übernommen. Fehlerhafte oder unbekannte IDs führen nicht zu <code>404</code>, sondern zu negativen Einzelprüfungen in <code>ausgabepruefung</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>X-Role</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">HTTP-Header, Enum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ja</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Erlaubte Werte: <code>thekendienst</code>, <code>mitglied</code>. Andere Werte → <code>403</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_variante_a_basisabfrage_ohne_mitgliedid">Variante A: Basisabfrage (ohne mitgliedId)</h4>
+<div class="paragraph">
+<p>Gibt Stammdaten und Kategorieinformationen des Gegenstands zurück. Keine Ausgabefähigkeitsprüfung.</p>
+</div>
+<div class="paragraph">
+<p><strong>Response 200 OK</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "gegenstandId": "g-001",
+  "inventarnummer": "BH-001",
+  "status": "verfügbar",
+  "kategorie": {
+    "id": "kat-42",
+    "name": "Bohrhammer",
+    "leihdauerTage": 7,
+    "einweisungspflichtig": true
+  },
+  "kautionBetragEur": 28,
+  "nutzungszaehler": 12,
+  "wartungsintervallAnzahl": 50
+}</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Feld</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstandId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Interne ID des Gegenstands.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>inventarnummer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Menschenlesbare Inventarnummer (z. B. <code>BH-001</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>status</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Aktueller Zustand: <code>verfügbar</code>, <code>ausgeliehen</code>, <code>reserviert</code>, <code>wartung</code>, <code>ausgemustert</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kategorie.id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ID der Gerätekategorie.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kategorie.name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bezeichnung der Kategorie.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kategorie.leihdauerTage</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximale Leihdauer in Tagen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kategorie.einweisungspflichtig</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> → Einweisung gemäß BR-LND-04 erforderlich.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kautionBetragEur</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Decimal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kaution in Euro.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nutzungszaehler</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Anzahl der bisherigen Ausleihen seit letzter Wartung.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>wartungsintervallAnzahl</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ausleihen bis zur nächsten Pflichtpartung (BR-MNT-04).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_variante_b_ausgabefähigkeitsprüfung_mit_mitgliedid">Variante B: Ausgabefähigkeitsprüfung (mit mitgliedId)</h4>
+<div class="paragraph">
+<p>Führt zusätzlich alle BR-LND-Prüfungen durch und gibt das vollständige <code>ausgabepruefung</code>-Objekt zurück.</p>
+</div>
+<div class="paragraph">
+<p><strong>Response 200 OK</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "gegenstandId": "g-001",
+  "inventarnummer": "BH-001",
+  "status": "verfügbar",
+  "kategorie": {
+    "id": "kat-42",
+    "name": "Bohrhammer",
+    "leihdauerTage": 7,
+    "einweisungspflichtig": true
+  },
+  "kautionBetragEur": 28,
+  "nutzungszaehler": 12,
+  "ausgabefaehig": true,
+  "ausgabepruefung": {
+    "gegenstandVerfuegbar": true,
+    "mitgliedNichtGesperrt": true,
+    "ausleihlimitNichtErreicht": true,
+    "einweisungVorhanden": true,
+    "ausschlussGruende": []
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Beispiel: Ausgabefähig = false (mehrere Gründe)</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "gegenstandId": "g-007",
+  "inventarnummer": "SB-003",
+  "status": "verfügbar",
+  "kategorie": {
+    "id": "kat-17",
+    "name": "Stichsäge",
+    "leihdauerTage": 5,
+    "einweisungspflichtig": true
+  },
+  "kautionBetragEur": 15,
+  "nutzungszaehler": 12,
+  "ausgabefaehig": false,
+  "ausgabepruefung": {
+    "gegenstandVerfuegbar": true,
+    "mitgliedNichtGesperrt": false,
+    "ausleihlimitNichtErreicht": true,
+    "einweisungVorhanden": false,
+    "ausschlussGruende": ["MITGLIED_GESPERRT", "EINWEISUNG_FEHLT"]
+  }
+}</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Feld</th>
+<th class="tableblock halign-left valign-top">Typ</th>
+<th class="tableblock halign-left valign-top">Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ausgabefaehig</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> genau dann, wenn alle vier Einzelprüfungen <code>true</code> sind.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ausgabepruefung.gegenstandVerfuegbar</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-01 + BR-MNT-04: Gegenstand ist <code>verfügbar</code> oder für dieses Mitglied <code>reserviert</code> und nicht wartungsfällig.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ausgabepruefung.mitgliedNichtGesperrt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-03: Mitglied hat keinen aktiven Sperrvermerk.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ausgabepruefung.ausleihlimitNichtErreicht</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-02: Mitglied hat weniger als 3 aktive Ausleihen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ausgabepruefung.einweisungVorhanden</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Boolean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BR-LND-04: Einweisung liegt vor oder Kategorie ist nicht einweisungspflichtig.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ausgabepruefung.ausschlussGruende</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String[]</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Alle zutreffenden Ablehnungscodes. Leer, wenn <code>ausgabefaehig: true</code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_ausschlussgründe_enum_werte">Ausschlussgründe (Enum-Werte)</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Code</th>
+<th class="tableblock halign-left valign-top">Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GEGENSTAND_NICHT_VERFUEGBAR</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gegenstand ist <code>ausgeliehen</code>, <code>wartung</code>, <code>ausgemustert</code> oder für ein anderes Mitglied <code>reserviert</code> (BR-LND-01).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WARTUNG_FAELLIG</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nutzungszähler hat Wartungsintervall erreicht oder überschritten (BR-MNT-04, fließt in BR-LND-01 ein).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MITGLIED_GESPERRT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied hat aktiven Sperrvermerk (BR-LND-03).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AUSLEIHLIMIT_ERREICHT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mitglied hat bereits 3 aktive Ausleihen (BR-LND-02).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EINWEISUNG_FEHLT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Einweisungspflichtige Kategorie, aber keine gültige Einweisung für das Mitglied (BR-LND-04).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_fehlerantworten">Fehlerantworten</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">HTTP-Status</th>
+<th class="tableblock halign-left valign-top">Fehlercode</th>
+<th class="tableblock halign-left valign-top">Bedingung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>404 Not Found</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GEGENSTAND_NICHT_GEFUNDEN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kein Gegenstand mit der angegebenen <code>gegenstandId</code> im System vorhanden.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>403 Forbidden</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ROLLE_NICHT_ERLAUBT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>X-Role</code>-Header fehlt oder enthält einen nicht erlaubten Wert.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>400 Bad Request</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PARAMETER_UNGUELTIG</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gegenstandId</code> hat ein ungültiges Format.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Fehler-Antwortstruktur (Beispiel):</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="json">{
+  "fehlerCode": "GEGENSTAND_NICHT_GEFUNDEN",
+  "nachricht": "Kein Gegenstand mit ID 'g-999' gefunden.",
+  "timestamp": "2025-07-14T09:23:00Z"
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_hinweis_mitgliedid_wird_blind_vertraut">Hinweis: mitgliedId wird blind vertraut</h4>
+<div class="paragraph">
+<p>Eine unbekannte <code>mitgliedId</code> löst keinen <code>404</code> aus.
+Das System wertet fehlende Mitgliedsdaten als negative Einzelprüfungen (z. B. keine Einweisung vorhanden → <code>einweisungVorhanden: false</code>).
+Das verhindert IDOR-Enumeration über den Abfrageendpunkt.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_performanzanforderung">Performanzanforderung</h4>
+<div class="paragraph">
+<p>Das System muss <code>GET /gegenstaende/{gegenstandId}</code> im 95. Perzentil in unter 300 ms beantworten, gemessen unter einer Last von 100 gleichzeitigen Aufrufen bei einem Datenbestand von 400 Gegenständen und 800 Mitgliedern.</p>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_aktivitätsdiagramm">Aktivitätsdiagramm</h3>
+<div class="imageblock">
+<div class="content">
+<img src="../../images/uc-qry-01-activity.svg" alt="uc qry 01 activity" width="1012" height="2287">
+</div>
+</div>
+<hr>
+</div>
+<div class="sect2">
+<h3 id="_akzeptanzkriterien">Akzeptanzkriterien</h3>
+<div class="sect3">
+<h4 id="_szenario_1_gegenstand_nicht_gefunden">Szenario 1: Gegenstand nicht gefunden</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">Feature: UC-QRY-01 Gegenstand abfragen
+
+  Scenario: Gegenstand nicht gefunden
+    Given kein Gegenstand mit ID "g-999" existiert im System
+    When GET /gegenstaende/g-999 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 404
+    And der Antwort-Body enthält "fehlerCode": "GEGENSTAND_NICHT_GEFUNDEN"</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_szenario_2_basisabfrage_ohne_mitgliedid">Szenario 2: Basisabfrage ohne mitgliedId</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Basisabfrage gibt Stammdaten ohne Ausgabepruefung zurück
+    Given Gegenstand "g-001" mit Inventarnummer "BH-001" und Status "verfügbar" existiert
+    When GET /gegenstaende/g-001 ohne mitgliedId mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And der Antwort-Body enthält "gegenstandId": "g-001"
+    And der Antwort-Body enthält "inventarnummer": "BH-001"
+    And der Antwort-Body enthält "status": "verfügbar"
+    And der Antwort-Body enthält kein Feld "ausgabefaehig"
+    And der Antwort-Body enthält kein Feld "ausgabepruefung"</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_szenario_3_ausgabefähig_true_alle_bedingungen_erfüllt">Szenario 3: Ausgabefähig = true (alle Bedingungen erfüllt)</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Ausgabefähigkeitsprüfung erfolgreich — alle BR-LND-Bedingungen erfüllt
+    Given Gegenstand "g-001" hat Status "verfügbar" und nutzungszaehler 12 bei wartungsintervallAnzahl 50
+    And Mitglied "m-042" ist nicht gesperrt
+    And Mitglied "m-042" hat 1 aktive Ausleihe
+    And Kategorie "kat-42" ist einweisungspflichtig
+    And Mitglied "m-042" besitzt eine gültige Einweisung für Kategorie "kat-42"
+    When GET /gegenstaende/g-001?mitgliedId=m-042 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And "ausgabefaehig" ist true
+    And "ausgabepruefung.gegenstandVerfuegbar" ist true
+    And "ausgabepruefung.mitgliedNichtGesperrt" ist true
+    And "ausgabepruefung.ausleihlimitNichtErreicht" ist true
+    And "ausgabepruefung.einweisungVorhanden" ist true
+    And "ausgabepruefung.ausschlussGruende" ist eine leere Liste</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_szenario_4_ausgabefähig_false_mit_mehreren_ablehnungsgründen">Szenario 4: Ausgabefähig = false mit mehreren Ablehnungsgründen</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Ausgabefähigkeitsprüfung schlägt fehl — Mitglied gesperrt und Einweisung fehlt
+    Given Gegenstand "g-007" hat Status "verfügbar"
+    And Mitglied "m-099" ist gesperrt
+    And Kategorie "kat-17" ist einweisungspflichtig
+    And Mitglied "m-099" besitzt keine Einweisung für Kategorie "kat-17"
+    When GET /gegenstaende/g-007?mitgliedId=m-099 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And "ausgabefaehig" ist false
+    And "ausgabepruefung.mitgliedNichtGesperrt" ist false
+    And "ausgabepruefung.einweisungVorhanden" ist false
+    And "ausgabepruefung.ausschlussGruende" enthält "MITGLIED_GESPERRT"
+    And "ausgabepruefung.ausschlussGruende" enthält "EINWEISUNG_FEHLT"</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_szenario_5_gegenstand_reserviert_für_genau_dieses_mitglied_ausgabefaehig_true">Szenario 5: Gegenstand reserviert für genau dieses Mitglied — ausgabefaehig = true</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Reservierter Gegenstand ist ausgabefähig für das reservierende Mitglied
+    Given Gegenstand "g-003" hat Status "reserviert"
+    And die Reservierung von "g-003" gehört Mitglied "m-010"
+    And Mitglied "m-010" ist nicht gesperrt
+    And Mitglied "m-010" hat 0 aktive Ausleihen
+    And Kategorie "kat-05" ist nicht einweisungspflichtig
+    When GET /gegenstaende/g-003?mitgliedId=m-010 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And "ausgabefaehig" ist true
+    And "ausgabepruefung.gegenstandVerfuegbar" ist true
+    And "ausgabepruefung.ausschlussGruende" ist eine leere Liste</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_szenario_6_gegenstand_reserviert_für_ein_anderes_mitglied_ausgabefaehig_false">Szenario 6: Gegenstand reserviert für ein anderes Mitglied — ausgabefaehig = false</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Reservierter Gegenstand ist nicht ausgabefähig für ein fremdes Mitglied
+    Given Gegenstand "g-003" hat Status "reserviert"
+    And die Reservierung von "g-003" gehört Mitglied "m-010"
+    And Mitglied "m-055" ist nicht gesperrt
+    And Mitglied "m-055" hat 0 aktive Ausleihen
+    When GET /gegenstaende/g-003?mitgliedId=m-055 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And "ausgabefaehig" ist false
+    And "ausgabepruefung.gegenstandVerfuegbar" ist false
+    And "ausgabepruefung.ausschlussGruende" enthält "GEGENSTAND_NICHT_VERFUEGBAR"</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_szenario_7_gegenstand_wartungsfällig_ausgabefaehig_false">Szenario 7: Gegenstand wartungsfällig — ausgabefaehig = false</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="gherkin">  Scenario: Wartungsfälliger Gegenstand ist nicht ausgabefähig
+    Given Gegenstand "g-012" hat Status "verfügbar"
+    And nutzungszaehler von "g-012" ist 50 und wartungsintervallAnzahl ist 50
+    And Mitglied "m-020" ist nicht gesperrt und hat 0 aktive Ausleihen
+    When GET /gegenstaende/g-012?mitgliedId=m-020 mit Header "X-Role: thekendienst" aufgerufen wird
+    Then antwortet das System mit HTTP 200
+    And "ausgabefaehig" ist false
+    And "ausgabepruefung.gegenstandVerfuegbar" ist false
+    And "ausgabepruefung.ausschlussGruende" enthält "WARTUNG_FAELLIG"</code></pre>
+</div>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_ears_anforderungen">EARS-Anforderungen</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">ID</th>
+<th class="tableblock halign-left valign-top">EARS-Typ</th>
+<th class="tableblock halign-left valign-top">Anforderung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-01-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> ein Aufrufer <code>GET /gegenstaende/{gegenstandId}</code> ohne <code>mitgliedId</code> sendet, <strong>shall</strong> das System den Gegenstand mit Stammdaten und Kategorie zurückgeben, ohne ein <code>ausgabepruefung</code>-Objekt zu erzeugen.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-01-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> ein Aufrufer <code>GET /gegenstaende/{gegenstandId}?mitgliedId={mitgliedId}</code> sendet und der Gegenstand existiert, <strong>shall</strong> das System alle BR-LND-Bedingungen (BR-LND-01 bis BR-LND-04 sowie BR-MNT-04) in einer einzigen atomaren Prüfung auswerten und das vollständige <code>ausgabepruefung</code>-Objekt zurückgeben.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-01-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>If</strong> der Gegenstand mit der angegebenen <code>gegenstandId</code> nicht im System existiert, <strong>shall</strong> das System mit HTTP 404 und dem Fehlercode <code>GEGENSTAND_NICHT_GEFUNDEN</code> antworten.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-01-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">While</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>While</strong> <code>ausgabefaehig</code> ausgewertet wird, <strong>shall</strong> das System alle zutreffenden Ablehnungsgründe in <code>ausschlussGruende</code> sammeln, sodass die Liste niemals nur einen Grund enthält, wenn mehrere Bedingungen gleichzeitig nicht erfüllt sind.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-01-05</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Shall</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System <strong>shall</strong> <code>GET /gegenstaende/{gegenstandId}</code> im 95. Perzentil in weniger als 300 ms beantworten, gemessen unter einer Last von 100 gleichzeitigen Aufrufen bei einem Datenbestand von 400 Gegenständen und 800 Mitgliedern.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-01-06</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> <code>status</code> des Gegenstands <code>reserviert</code> ist und die Reservierung dem angefragten Mitglied gehört, <strong>shall</strong> das System <code>gegenstandVerfuegbar</code> als <code>true</code> werten (BR-LND-01).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-01-07</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">When</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>When</strong> <code>status</code> des Gegenstands <code>reserviert</code> ist und die Reservierung einem anderen Mitglied gehört, <strong>shall</strong> das System <code>gegenstandVerfuegbar</code> als <code>false</code> werten und <code>GEGENSTAND_NICHT_VERFUEGBAR</code> in <code>ausschlussGruende</code> aufnehmen (BR-LND-01).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EARS-QRY-01-08</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Shall</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Das System <strong>shall</strong> den Endpunkt als rein lesende Operation implementieren; <code>GET /gegenstaende/{gegenstandId}</code> <strong>shall</strong> keinerlei Zustandsänderung auslösen — insbesondere keine Verlängerung von Reservierungsfristen und keine Fortschreibung des Nutzungszählers.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+        </p>
+
+        <style>
+.feedback--answer {
+    display: inline-block;
+}
+
+.feedback--answer-no {
+    margin-left: 1em;
+}
+
+.feedback--response {
+    display: none;
+    margin-top: 1em;
+}
+
+.feedback--response__visible {
+    display: block;
+}
+</style>
+
+<div class="d-print-none">
+    <h2 class="feedback--title">Feedback</h2>
+    <p class="feedback--question">Was this page helpful?</p>
+    <button class="feedback--answer feedback--answer-yes">Yes</button>
+    <button class="feedback--answer feedback--answer-no">No</button>
+    <p class="feedback--response feedback--response-yes">
+        Glad to hear it! Please <a href="?title=Docs%3A+Feedback+for+%27UC-QRY-01%3A+Gegenstand+abfragen%27%20%F0%9F%91%8D&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-qry-01.adoc">tell us
+    how we can improve</a>.
+    </p>
+    <p class="feedback--response feedback--response-no">
+        Sorry to hear that. Please <a href="?title=Docs%3A+Feedback+for+%27UC-QRY-01%3A+Gegenstand+abfragen%27%20%F0%9F%91%8E&body=%0A%0A%5BEnter%20feedback%20here%5D%0A%0A%0A---%0A%23page:specs/spec/uc-qry-01.adoc">tell
+    us how we can improve</a>.
+    </p>
+</div>
+<script>
+    const yesButton = document.querySelector('.feedback--answer-yes');
+    const noButton = document.querySelector('.feedback--answer-no');
+    const yesResponse = document.querySelector('.feedback--response-yes');
+    const noResponse = document.querySelector('.feedback--response-no');
+    const disableButtons = () => {
+        yesButton.disabled = true;
+        noButton.disabled = true;
+    };
+    const sendFeedback = (value) => {
+        if (typeof ga !== 'function') return;
+        const args = {
+            command: 'send',
+            hitType: 'event',
+            category: 'Helpful',
+            action: 'click',
+            label: window.location.pathname,
+            value: value
+        };
+        ga(args.command, args.hitType, args.category, args.action, args.label, args.value);
+    };
+    yesButton.addEventListener('click', () => {
+        yesResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(1);
+    });
+    noButton.addEventListener('click', () => {
+        noResponse.classList.add('feedback--response__visible');
+        disableButtons();
+        sendFeedback(0);
+    });
+</script>
+
+
+        <br>
+
+        <!--div class="text-muted mt-5 pt-3 border-top">Last modified July 3, 2019: <a
+                href="https://github.com/google/docsy-example/commit/d6aa89c8b24089d7e6741030864eff209465e896">Added
+            links to user guide repo (d6aa89c)</a>
+        </div-->
+    </div>
+
+
+			</main>
+
+		</div>
+	</div>
+
+
+	
+    <footer class="bg-dark py-5 row d-print-none">
+        <div class="container-fluid mx-sm-5">
+            <div class="row">
+                <div class="col-6 col-sm-4 text-xs-center order-sm-2">
+
+
+                    <ul class="list-inline mb-0">
+                        
+                        
+                        
+                    </ul>
+
+
+                </div>
+                <div class="col-6 col-sm-4 text-right text-xs-center order-sm-3">
+
+
+                    <ul class="list-inline mb-0">
+
+                        
+
+                        
+
+
+                    </ul>
+
+
+                </div>
+                <div class="col-12 col-sm-4 text-center py-2 order-sm-2">
+
+                        <small class="text-white">built with <a href="https://doctoolchain.org">docToolchain</a></small>
+
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../../js/popper.min.js"></script>
+    <script src="../../js/bootstrap.min.js"></script>
+
+
+    <script src="../../js/main.min.b5fc1b29d2465835844254bd4d804738eaf24c0cec53009b4c6899989be55a47.js"></script>
+    <script src="../../js/blocks.js" ></script>
+    <script src="../../js/prettify.js"></script>
+    <script src="../../js/copy-n-paste.js"></script>
+    <script src="../../js/submenucollapse.js"></script>
+
+    <!-- docToolchain v4 — colour-scheme toggle -->
+    <script>
+        function dtcToggleTheme() {
+            var root = document.documentElement;
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('dtc-theme', next); } catch (e) {}
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = next === 'dark' ? '☀️' : '🌙';
+            });
+        }
+        // sync icon with the theme applied in <head>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.dtc-theme-toggle').forEach(function (b) {
+                b.textContent = dark ? '☀️' : '🌙';
+            });
+        });
+    </script>
+
+
+</body>
+</html>

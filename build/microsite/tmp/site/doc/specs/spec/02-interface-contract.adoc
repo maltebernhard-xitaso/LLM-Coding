@@ -1,0 +1,358 @@
+:jbake-status: published
+:jbake-order: 2
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: Schnittstellenvertrag: Systemweite API-Konventionen
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+:toc: left
+:toclevels: 3
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== Schnittstellenvertrag: Systemweite API-Konventionen
+:doctype: article
+:toc: left
+:toclevels: 3
+:sectnums:
+:icons: font
+:source-highlighter: rouge
+:imagesdir: ../images
+
+=== Zweck dieses Dokuments
+
+Dieser Schnittstellenvertrag legt alle systemweiten Konventionen für die REST-API und die CLI `leihgut-cli` verbindlich fest.
+Alle Anwendungsfälle (UC-Dokumente) verweisen auf dieses Dokument als einzige Quelle der Wahrheit.
+Abweichende Fehlerantwortformate in einzelnen UC-Dateien sind ungültig — hier definierte Formate haben Vorrang.
+
+Das System stellt zwei technische Schnittstellen bereit:
+
+* *REST-API* — für die Rollen Thekendienst und Mitglied
+* *CLI `leihgut-cli`* — für die Rollen Wart und Katalogverwaltung
+
+=== REST-Konventionen
+
+==== Medientyp und Zeichenkodierung
+
+Alle Anfragen und Antworten verwenden JSON mit UTF-8-Kodierung.
+
+[cols="1,2", options="header"]
+|===
+| HTTP-Header | Wert
+
+| `Content-Type`
+| `application/json; charset=UTF-8`
+
+| `Accept`
+| `application/json`
+|===
+
+==== Rollenkennzeichnung
+
+Die Rolle wird über den HTTP-Request-Header `X-Role` übermittelt.
+Der Wert wird vom System entgegengenommen, aber *nicht durchgesetzt* (keine Zugriffskontrolle in Release 1).
+
+Gültige Werte: `thekendienst`, `mitglied`, `wart`, `katalog`
+
+==== Versionierung
+
+In Release 1 ist keine Pfad-Versionierung vorgesehen.
+Ein Pfadpräfix `/api/v1/` wird *nicht* verwendet.
+
+==== Paginierung
+
+In Release 1 ist keine Paginierung erforderlich (maximal ~400 Gegenstände, ~800 Mitglieder).
+Alle Listenendpunkte liefern vollständige Ergebnisse zurück.
+Listenанtworten enthalten stets ein Feld `total` mit der Gesamtanzahl der Einträge.
+
+=== Fehlerantwortformat
+
+==== Standardformat
+
+Alle REST-Fehlerantworten verwenden ausnahmslos folgendes JSON-Format:
+
+[source,json]
+----
+{
+  "fehlercode": "ITEM_NOT_FOUND",
+  "nachricht": "Gegenstand g-001 nicht gefunden."
+}
+----
+
+[cols="1,3", options="header"]
+|===
+| Feld | Beschreibung
+
+| `fehlercode`
+| Maschinenlesbarer Bezeichner aus dem Fehlercodeкatalog (Abschnitt <<_fehlercodes>>)
+
+| `nachricht`
+| Deutschsprachige Fehlermeldung für den Anwender; enthält ggf. betroffene IDs
+|===
+
+==== HTTP-Statuscodes
+
+[cols="1,1,3", options="header"]
+|===
+| HTTP-Status | Bedeutung | Auslöser
+
+| `200 OK`
+| Erfolg
+| Anfrage erfolgreich verarbeitet
+
+| `201 Created`
+| Erstellt
+| Ressource erfolgreich angelegt
+
+| `400 Bad Request`
+| Validierungsfehler
+| Pflichtfeld fehlt, Feldwert ungültig, unbekannte Rolle
+
+| `404 Not Found`
+| Entität nicht gefunden
+| Angefordertes Objekt existiert nicht
+
+| `409 Conflict`
+| Geschäftsregelverstoß
+| Gegenstand nicht verfügbar, Mitglied gesperrt u. ä.
+
+| `500 Internal Server Error`
+| Unerwarteter Fehler
+| Technischer Fehler ohne fachliche Ursache
+|===
+
+=== Fehlercodes
+
+Nachfolgend der vollständige Fehlercodeкatalog, gruppiert nach HTTP-Statuscodes.
+
+==== 400 Bad Request
+
+[cols="2,3", options="header"]
+|===
+| Fehlercode | Bedeutung
+
+| `PFLICHTFELD_FEHLT`
+| Ein für die Operation erforderliches Feld fehlt im Request-Body oder in den Query-Parametern.
+
+| `UNGUELTIGE_EINGABE`
+| Ein Feldwert hat den falschen Typ, liegt außerhalb des erlaubten Wertebereichs oder verletzt ein Formatkonstraint.
+
+| `UNBEKANNTE_ROLLE`
+| Der Wert des `X-Role`-Headers ist keiner bekannten Rolle zugeordnet.
+|===
+
+==== 404 Not Found
+
+[cols="2,3", options="header"]
+|===
+| Fehlercode | Bedeutung
+
+| `GEGENSTAND_NICHT_GEFUNDEN`
+| Der angegebene Gegenstand existiert nicht im System.
+
+| `KATEGORIE_NICHT_GEFUNDEN`
+| Die angegebene Kategorie existiert nicht im System.
+
+| `AUSLEIHE_NICHT_GEFUNDEN`
+| Die angegebene Ausleihe existiert nicht im System.
+
+| `VORMERKUNG_NICHT_GEFUNDEN`
+| Die angegebene Vormerkung existiert nicht im System.
+
+| `EINWEISUNG_NICHT_GEFUNDEN`
+| Die angegebene Einweisungsdokumentation existiert nicht im System.
+|===
+
+==== 409 Conflict
+
+[cols="2,3", options="header"]
+|===
+| Fehlercode | Bedeutung
+
+| `GEGENSTAND_NICHT_VERFUEGBAR`
+| Der Gegenstand befindet sich nicht im Zustand `verfügbar` oder ist nicht für dieses Mitglied vorgemerkt.
+
+| `GEGENSTAND_FUER_ANDERES_MITGLIED_RESERVIERT`
+| Der Gegenstand ist für ein anderes Mitglied vorgemerkt und kann nicht ausgeliehen werden.
+
+| `GEGENSTAND_WARTUNGSFAELLIG`
+| Der Gegenstand befindet sich im Zustand `wartungsfällig` und kann nicht ausgeliehen werden.
+
+| `GEGENSTAND_AUSGEMUSTERT`
+| Der Gegenstand wurde ausgemustert und steht nicht mehr zur Verfügung.
+
+| `MITGLIED_GESPERRT`
+| Das Mitglied ist gesperrt und darf keine Gegenstände ausleihen.
+
+| `AUSLEIHLIMIT_ERREICHT`
+| Das Mitglied hat bereits 3 aktive Ausleihen; weitere Ausleihen sind nicht möglich.
+
+| `EINWEISUNG_FEHLT`
+| Für den Gegenstand dieser Kategorie ist eine Einweisung erforderlich, die für das Mitglied nicht dokumentiert ist.
+
+| `BEREITS_VERLAENGERT`
+| Die Ausleihe wurde bereits einmal verlängert; eine weitere Verlängerung ist nicht möglich.
+
+| `OFFENE_VORMERKUNG`
+| Es besteht mindestens eine offene Vormerkung für diesen Gegenstand; eine Verlängerung ist daher nicht möglich.
+
+| `AUSLEIHE_UEBERFAELLIG`
+| Die Ausleihe ist überfällig; die angeforderte Operation ist in diesem Zustand nicht erlaubt.
+
+| `AUSLEIHE_NICHT_AKTIV`
+| Die Ausleihe befindet sich nicht im Zustand `aktiv`; die Operation setzt diesen Zustand voraus.
+
+| `AUSLEIHE_NICHT_ZURUECKGEGEBEN`
+| Die Ausleihe befindet sich nicht im Zustand `zurückgegeben`; die Operation setzt diesen Zustand voraus.
+
+| `ABZUG_UEBERSCHREITET_KAUTION`
+| Der angegebene Schadensabzug übersteigt die hinterlegte Kaution des Gegenstands.
+
+| `GEGENSTAND_KEINE_AKTIVE_AUSLEIHE`
+| Der Gegenstand kann nicht als verloren gemeldet werden, da keine aktive Ausleihe vorliegt.
+
+| `INVENTARNUMMER_BEREITS_VERGEBEN`
+| Die angegebene Inventarnummer ist bereits einem anderen Gegenstand zugeordnet.
+
+| `KATEGORIENAME_BEREITS_VERGEBEN`
+| Der angegebene Kategoriename ist bereits vergeben.
+
+| `WARTUNGSINTERVALL_NICHT_ERREICHT`
+| Der Gegenstand befindet sich nicht im Zustand `wartungsfällig`; eine Wartungsquittierung ist nicht möglich.
+|===
+
+=== Datum- und Zeitformat
+
+Alle Datums- und Zeitangaben folgen ISO 8601.
+
+[cols="1,2,2", options="header"]
+|===
+| Art | Format | Beispiel
+
+| Datum (ohne Uhrzeit)
+| `YYYY-MM-DD`
+| `2026-08-24`
+
+| Zeitstempel
+| `YYYY-MM-DDTHH:MM:SSZ`
+| `2026-08-24T10:15:00Z`
+|===
+
+* Alle Zeitstempel werden in *UTC* gespeichert und übertragen.
+* Datumsfelder ohne Uhrzeit repräsentieren den Tag in der Ortszeit des Verleihers (Europa/Berlin); die Umrechnung erfolgt serverseitig.
+* Clients senden und empfangen ausschließlich die oben definierten Formate; andere Darstellungen sind unzulässig.
+
+=== Geldbeträge
+
+==== Genauigkeit und Währung
+
+Alle Geldbeträge werden in Euro angegeben, mit genau zwei Dezimalstellen.
+
+[source,json]
+----
+{ "kaution": "28.00" }
+----
+
+Beträge werden als Dezimalzahl (nicht als Integer-Cent-Wert) übertragen.
+
+==== Kautionsformel
+
+Die Kaution eines Gegenstands ergibt sich aus dem Wiederbeschaffungswert (WBW) gemäß folgender Formel:
+
+[source]
+----
+kaution = max(5, min(100, round(wbw × 0.20)))
+----
+
+* *Rundungsregel:* kaufmännisch (½ rundet auf)
+* *Untergrenze:* 5,00 EUR
+* *Obergrenze:* 100,00 EUR
+
+.Beispiele
+[cols="1,1", options="header"]
+|===
+| WBW | Kaution
+
+| 25,00 EUR
+| 5,00 EUR (Untergrenze greift)
+
+| 140,00 EUR
+| 28,00 EUR
+
+| 600,00 EUR
+| 100,00 EUR (Obergrenze greift)
+|===
+
+=== CLI-Konventionen
+
+==== Rollenkennzeichnung
+
+Die Rolle wird über das Flag `--role` übergeben.
+Der Wert wird entgegengenommen, aber *nicht durchgesetzt* (keine Zugriffskontrolle in Release 1).
+
+Gültige Werte: `thekendienst`, `mitglied`, `wart`, `katalog`
+
+==== Ausgabe
+
+[cols="1,3", options="header"]
+|===
+| Kanal | Inhalt
+
+| `stdout`
+| Deutschsprachige Erfolgsmeldung; enthält stets die betroffene ID zur späteren Referenz.
+
+| `stderr`
+| Deutschsprachige Fehlermeldung; immer begleitet von einem Exit-Code ≠ 0.
+|===
+
+==== Exit-Codes
+
+[cols="1,2,3", options="header"]
+|===
+| Exit-Code | Kategorie | Entsprechung REST
+
+| `0`
+| Erfolg
+| — (kein Fehler)
+
+| `1`
+| Geschäftsregelverstoß
+| HTTP 409 Conflict
+
+| `2`
+| Validierungsfehler
+| HTTP 400 Bad Request
+
+| `3`
+| Entität nicht gefunden
+| HTTP 404 Not Found
+
+| `4`
+| Unerwarteter Fehler
+| HTTP 500 Internal Server Error
+|===
+
+Die Fehlercodes aus Abschnitt <<_fehlercodes>> gelten semantisch auch für die CLI; sie werden als Teil der Fehlermeldung auf `stderr` ausgegeben.
+
+=== ID-Format
+
+==== Generierte IDs (server-seitig)
+
+Alle vom System erzeugten IDs sind opake Zeichenketten.
+Clients dürfen kein bestimmtes Format voraussetzen.
+IDs sind stabil und ändern sich nach der Erstellung nicht.
+
+==== MitgliedId (client-seitig)
+
+Die `MitgliedId` ist eine opake Zeichenkette, die vom Client bereitgestellt wird.
+Das System prüft die `MitgliedId` *nicht* gegen ein externes Mitgliederverzeichnis — sie wird blind vertraut.
+
+==== Darstellung in Antworten
+
+Jede erfolgreiche Erstellungsantwort (HTTP 201 / CLI Exit 0) enthält die zugewiesene ID, damit Clients darauf Folgeoperationen aufbauen können.

@@ -1,0 +1,624 @@
+:jbake-status: draft
+:jbake-order: -1
+:jbake-type: page_toc
+:jbake-menu: specs
+:jbake-title: UC-LND-01: Gegenstand ausleihen
+
+ifndef::dtc-magic-toc[]
+:dtc-magic-toc:
+:toc: left
+:toclevels: 3
+
+
+:toc: left
+
+++++
+<!-- endtoc -->
+++++
+endif::[]
+== UC-LND-01: Gegenstand ausleihen
+:description: Spezifikation des Anwendungsfalls "Gegenstand ausleihen" im Leihgut-Werkzeugverleih
+:toc: left
+:toclevels: 3
+:icons: font
+:source-highlighter: rouge
+
+=== UC-LND-01: Gegenstand ausleihen
+
+==== Persona-Use-Case (Cockburn Fully Dressed)
+
+[cols="1,3", options="header"]
+|===
+| Merkmal | Beschreibung
+
+| *Primary Actor*
+| Thekendienst (Mitarbeiterin am Verleihtresen)
+
+| *Scope*
+| Leihgut-System (Werkzeugverleih)
+
+| *Level*
+| User Goal
+
+| *Trigger*
+| Ein Mitglied erscheint am Tresen und möchte einen Gegenstand ausleihen.
+
+| *Stakeholders und Interessen*
+a|
+* *Thekendienst* – möchte den Ausleihvorgang schnell und fehlerfrei abwickeln, ohne Regelwerk auswendig kennen zu müssen.
+* *Mitglied* – möchte den gewünschten Gegenstand sofort mitnehmen und wissen, bis wann er zurückzugeben ist.
+* *Verein / Verwaltung* – möchte sicherstellen, dass nur berechtigte Mitglieder ausleihen, Kaution korrekt erfasst wird und der Bestand jederzeit nachvollziehbar ist.
+* *Wart* – möchte, dass wartungsfällige Gegenstände nicht verliehen werden und der Nutzungszähler gepflegt wird.
+
+| *Vorbedingungen*
+a|
+* Die Thekendienst-Session ist aktiv (Header `X-Role: thekendienst`).
+* `gegenstandId` und `mitgliedId` sind bekannt (z. B. per Barcode-Scan).
+* Die Systemzeit ist korrekt gesetzt (Grundlage für Rückgabefrist und Reservierungsablauf).
+
+| *Erfolgsgarantie (Postconditions)*
+a|
+* Eine neue `Ausleihe` mit Status `aktiv` ist persistiert.
+* `Gegenstand.zustand` wurde auf `in_ausleihe` gesetzt.
+* `Gegenstand.nutzungszaehler` wurde um 1 erhöht.
+* `Rückgabefrist` = Ausleihtagesdatum + `Kategorie.leihdauer` (Tage) ist gespeichert.
+* `KautionBetrag` (20 % des WBW, min 5 €, max 100 €) ist in der Ausleihe vermerkt.
+* Eine `Kautionsbewegung` vom Typ `HINTERLEGUNG` mit Zeitstempel, Betrag und `trigger=ausleihe` ist angelegt.
+* Falls eine aktive `Reservierung` für dieses Mitglied bestand, wurde sie gelöscht.
+
+| *Minimale Garantie (Misserfolg)*
+a|
+* Der Zustand von `Gegenstand` und `Mitglied` bleibt unverändert.
+* Keine Ausleihe, keine Kautionsbewegung wird angelegt.
+* Eine strukturierte Fehlerantwort mit HTTP-Fehlercode und `errorCode` wird zurückgegeben.
+|===
+
+===== Haupterfolgsszenario
+
+[cols="^1,4", options="header"]
+|===
+| Schritt | Beschreibung
+
+| 1 | Die Thekendienst scannt Gegenstand und Mitgliedsausweis; das Frontend sendet `POST /ausleihen` mit `gegenstandId` und `mitgliedId`.
+| 2 | Das System prüft, ob die angegebene `gegenstandId` existiert. +
+     _Wenn nicht → E0: Gegenstand nicht gefunden._
+| 3 | Das System prüft die Ablaufzeit der aktuellen Reservierung des Gegenstands (Lazy Expiry): Ist die Reservierung älter als 3 Tage, wird sie als abgelaufen markiert und die Reservierungswarteschlange wird vorgerückt; danach wird der Zustand neu ausgewertet.
+| 4 | Das System prüft den Zustand des Gegenstands (BR-LND-01): +
+     Erlaubt sind `verfügbar` und `reserviert` – ausschließlich wenn die Reservierung für *dieses* Mitglied gilt. +
+     _Wenn reserviert für ein anderes Mitglied → E1a: Gegenstand für anderes Mitglied reserviert._ +
+     _Wenn anderer Zustand → E1b: Gegenstand nicht verfügbar._
+| 5 | Das System prüft, ob das Mitglied gesperrt ist (BR-LND-03): mindestens eine `Ausleihe` mit Status `aktiv` und überschrittener Rückgabefrist. +
+     _Wenn gesperrt → E2: Mitglied gesperrt._
+| 6 | Das System prüft, ob das Mitglied bereits 3 aktive Ausleihen hat (BR-LND-02). +
+     _Wenn Limit erreicht → E3: Ausleihlimit erreicht._
+| 7 | Das System prüft, ob für die Kategorie des Gegenstands `einweisungspflicht = true` gilt und ob eine dokumentierte `Einweisung` für dieses Mitglied und diese Kategorie vorliegt (BR-LND-04). +
+     _Wenn Einweisung fehlt → E4: Einweisung fehlt._
+| 8 | Das System berechnet `kautionBetragEur` = `max(5, min(100, round(wbw * 0.20)))`.
+| 9 | Das System setzt `rückgabefrist` = heute + `Kategorie.leihdauer` Tage (BR-LND-05).
+| 10 | Das System legt die `Ausleihe` (Status `aktiv`) an, setzt `Gegenstand.zustand` auf `in_ausleihe` und erhöht `nutzungszaehler` um 1.
+| 11 | Das System legt eine `Kautionsbewegung` (HINTERLEGUNG, Betrag, Zeitstempel, trigger=`ausleihe`) an (BR-DEP-05).
+| 12 | Falls eine Reservierung für dieses Mitglied bestand, wird sie gelöscht.
+| 13 | Das System antwortet mit HTTP 201 und gibt `ausleihId`, `rueckgabefrist` und `kautionBetragEur` zurück.
+| 14 | Die Thekendienst übergibt den Gegenstand und informiert das Mitglied über Rückgabefrist und Kaution.
+|===
+
+===== Erweiterungen (Alternativszenarien)
+
+[cols="^1,1,4", options="header"]
+|===
+| ID | Bedingung | Ablauf
+
+| *E0*
+| Gegenstand nicht gefunden
+| Das System gibt HTTP 404 / `ITEM_NOT_FOUND` zurück. Der Vorgang endet.
+
+| *E1a*
+| Gegenstand ist `reserviert` für ein anderes Mitglied
+| Das System gibt HTTP 409 / `ITEM_RESERVED_FOR_OTHER` zurück. Der Vorgang endet. +
+Die Thekendienst informiert das Mitglied, dass der Gegenstand vorgemerkt ist.
+
+| *E1b*
+| Gegenstand in unerlaubtem Zustand (`in_ausleihe`, `in_pruefung`, `wartungsfällig`, `ausgemustert`)
+| Das System gibt HTTP 409 / `ITEM_NOT_AVAILABLE` zurück. Der Vorgang endet.
+
+| *E2*
+| Mitglied hat eine aktive Ausleihe mit überschrittener Rückgabefrist (Sperre aktiv)
+| Das System gibt HTTP 409 / `MEMBER_LOCKED` zurück. Der Vorgang endet. +
+Die Thekendienst klärt mit dem Mitglied die Rückgabe der überfälligen Gegenstände.
+
+| *E3*
+| Mitglied hat bereits 3 aktive Ausleihen
+| Das System gibt HTTP 409 / `MAX_LOANS_REACHED` zurück. Der Vorgang endet. +
+Die Thekendienst informiert das Mitglied über das Ausleihlimit.
+
+| *E4*
+| Einweisungspflicht ist aktiv, aber keine Einweisung dokumentiert
+| Das System gibt HTTP 409 / `MISSING_BRIEFING` zurück. Der Vorgang endet. +
+Die Thekendienst leitet eine Einweisung ein oder vermerkt sie nach.
+
+| *E5*
+| Gegenstand hat Zustand `wartungsfällig`
+| Bereits durch BR-LND-01 abgedeckt (→ E1b). Kein gesonderter Pfad erforderlich. +
+Zusätzlicher Hinweis im Fehler-Payload empfohlen: `"hint": "Gegenstand wartungsfällig"`.
+|===
+
+===== Referenzierte Geschäftsregeln
+
+[cols="1,4", options="header"]
+|===
+| Regel-ID | Beschreibung
+
+| BR-LND-01 | Ausleihe nur wenn Zustand `verfügbar` oder `reserviert` für dieses Mitglied.
+| BR-LND-02 | Mitglied darf maximal 3 gleichzeitig aktive Ausleihen halten.
+| BR-LND-03 | Gesperrte Mitglieder (mind. eine überfällige Ausleihe) dürfen nicht ausleihen. (→ BR-BLK-01/02)
+| BR-LND-04 | Gegenstände mit `einweisungspflicht = true` erfordern eine dokumentierte Einweisung.
+| BR-LND-05 | Bei Übergabe: KautionBetrag erfassen, Rückgabefrist = heute + Leihdauer setzen.
+| BR-MNT-04 | Wartungsfällige Gegenstände dürfen nicht verliehen werden (via BR-LND-01 abgedeckt).
+| BR-DEP-05 | Kautionsbewegung (HINTERLEGUNG) mit Zeitstempel, Betrag und `trigger=ausleihe` anlegen.
+|===
+
+'''
+
+==== System-Use-Case: REST POST /ausleihen
+
+===== Eingabe
+
+[source,http]
+----
+POST /ausleihen HTTP/1.1
+X-Role: thekendienst
+Content-Type: application/json
+----
+
+[source,json]
+----
+{
+  "gegenstandId": "g-001",
+  "mitgliedId":   "M-1234"
+}
+----
+
+.JSON-Schema (Eingabe)
+[cols="1,1,1,3", options="header"]
+|===
+| Feld | Typ | Pflicht | Beschreibung
+
+| `gegenstandId`
+| string
+| ja
+| Eindeutige ID des auszuleihenden Gegenstands. Muss im System bekannt sein.
+
+| `mitgliedId`
+| string
+| ja
+| Eindeutige ID des ausleihenden Mitglieds. Wird vom System blind vertraut (keine eigene Authentifizierung).
+|===
+
+===== Validierung
+
+[cols="1,3,1", options="header"]
+|===
+| Prüfung | Bedingung | Fehler
+
+| Pflichtfelder
+| `gegenstandId` und `mitgliedId` müssen vorhanden und nicht leer sein.
+| HTTP 400 / `INVALID_REQUEST`
+
+| Gegenstand vorhanden
+| `gegenstandId` muss in der Datenbank existieren.
+| HTTP 404 / `ITEM_NOT_FOUND`
+
+| Mitglied vorhanden
+| `mitgliedId` muss in der Datenbank existieren.
+| HTTP 404 / `MEMBER_NOT_FOUND`
+|===
+
+===== Verarbeitung (geordnete Schritte)
+
+Die folgenden Schritte werden in genau dieser Reihenfolge ausgeführt. Bei jedem Fehler wird sofort eine Fehlerantwort zurückgegeben; alle nachfolgenden Schritte entfallen.
+
+[cols="^1,3,2", options="header"]
+|===
+| Schritt | Aktion | Fehler (falls negativ)
+
+| 1
+| Gegenstand anhand `gegenstandId` laden.
+| HTTP 404 / `ITEM_NOT_FOUND`
+
+| 2
+| Mitglied anhand `mitgliedId` laden.
+| HTTP 404 / `MEMBER_NOT_FOUND`
+
+| 3
+| *Lazy Expiry:* Aktuelle Reservierung des Gegenstands prüfen. Ist sie älter als 3 Tage, Reservierung als `abgelaufen` markieren; Warteschlange vorrücken; Zustand des Gegenstands neu laden.
+| –
+
+| 4
+| Zustand des Gegenstands prüfen (BR-LND-01): +
+  – `verfügbar` → weiter. +
+  – `reserviert` für *dieses* Mitglied → weiter (Reservierung wird in Schritt 10 konsumiert). +
+  – `reserviert` für *anderes* Mitglied → Abbruch. +
+  – Jeder andere Zustand → Abbruch.
+| HTTP 409 / `ITEM_RESERVED_FOR_OTHER` +
+HTTP 409 / `ITEM_NOT_AVAILABLE`
+
+| 5
+| Sperre des Mitglieds prüfen (BR-LND-03): Existiert mind. eine `Ausleihe` des Mitglieds mit Status `aktiv` und `rückgabefrist < heute`?
+| HTTP 409 / `MEMBER_LOCKED`
+
+| 6
+| Ausleihlimit prüfen (BR-LND-02): Anzahl der Ausleihen des Mitglieds mit Status `aktiv` ≥ 3?
+| HTTP 409 / `MAX_LOANS_REACHED`
+
+| 7
+| Einweisungspflicht prüfen (BR-LND-04): Ist `Kategorie.einweisungspflicht = true` und existiert *keine* gültige `Einweisung` für `(mitgliedId, kategorieId)`?
+| HTTP 409 / `MISSING_BRIEFING`
+
+| 8
+| `kautionBetragEur` berechnen: `max(5, min(100, round(gegenstand.wbw * 0.20)))`.
+| –
+
+| 9
+| `rückgabefrist` berechnen: `heute + kategorie.leihdauer` (Tage) (BR-LND-05).
+| –
+
+| 10
+| `Ausleihe` anlegen: Status `aktiv`, `ausleihDatum = heute`, `rückgabefrist`, `kautionBetragEur`, `gegenstandId`, `mitgliedId`.
+| HTTP 500 / `INTERNAL_ERROR`
+
+| 11
+| `Gegenstand.zustand` auf `in_ausleihe` setzen; `Gegenstand.nutzungszaehler` um 1 erhöhen.
+| HTTP 500 / `INTERNAL_ERROR`
+
+| 12
+| `Kautionsbewegung` anlegen: Typ `HINTERLEGUNG`, `betragEur = kautionBetragEur`, `zeitstempel = now()`, `trigger = ausleihe`, `ausleihId` (BR-DEP-05).
+| HTTP 500 / `INTERNAL_ERROR`
+
+| 13
+| Falls aktive Reservierung für dieses Mitglied bestand: Reservierung löschen.
+| –
+
+| 14
+| HTTP 201 mit Antwort-Payload zurückgeben.
+| –
+|===
+
+===== Erfolgsantwort
+
+[source,http]
+----
+HTTP/1.1 201 Created
+Content-Type: application/json
+----
+
+[source,json]
+----
+{
+  "ausleihId":        "a-99",
+  "rueckgabefrist":  "2026-08-31",
+  "kautionBetragEur": 28
+}
+----
+
+.JSON-Schema (Antwort 201)
+[cols="1,1,3", options="header"]
+|===
+| Feld | Typ | Beschreibung
+
+| `ausleihId`
+| string
+| Eindeutige ID der neu angelegten Ausleihe.
+
+| `rueckgabefrist`
+| string (ISO 8601 Datum)
+| Datum, bis zu dem der Gegenstand zurückgegeben werden muss (`YYYY-MM-DD`).
+
+| `kautionBetragEur`
+| number
+| Hinterlegter Kautionsbetrag in Euro (gerundet auf ganze Euros).
+|===
+
+===== Fehlerantworten
+
+[source,json]
+----
+{
+  "errorCode":  "ITEM_NOT_AVAILABLE",
+  "message":    "Der Gegenstand ist derzeit nicht ausleihbar.",
+  "timestamp":  "2026-08-01T09:15:00Z"
+}
+----
+
+[cols="^1,2,4", options="header"]
+|===
+| HTTP | errorCode | Beschreibung
+
+| 400
+| `INVALID_REQUEST`
+| Pflichtfelder fehlen oder sind leer.
+
+| 404
+| `ITEM_NOT_FOUND`
+| Kein Gegenstand mit dieser ID vorhanden.
+
+| 404
+| `MEMBER_NOT_FOUND`
+| Kein Mitglied mit dieser ID vorhanden.
+
+| 409
+| `ITEM_NOT_AVAILABLE`
+| Gegenstand ist nicht in einem ausleihbaren Zustand (`in_ausleihe`, `in_pruefung`, `wartungsfällig`, `ausgemustert`).
+
+| 409
+| `ITEM_RESERVED_FOR_OTHER`
+| Der Gegenstand ist aktuell für ein anderes Mitglied reserviert.
+
+| 409
+| `MEMBER_LOCKED`
+| Das Mitglied ist gesperrt, weil mindestens eine Ausleihe überfällig ist.
+
+| 409
+| `MAX_LOANS_REACHED`
+| Das Mitglied hat bereits 3 aktive Ausleihen (Limit erreicht).
+
+| 409
+| `MISSING_BRIEFING`
+| Für die Kategorie des Gegenstands ist eine Einweisung Pflicht; für dieses Mitglied liegt keine vor.
+
+| 500
+| `INTERNAL_ERROR`
+| Unerwarteter Systemfehler beim Persistieren des Vorgangs.
+|===
+
+'''
+
+==== Aktivitätsdiagramm
+
+[plantuml, uc-lnd-01-activity, svg]
+----
+@startuml uc-lnd-01-activity
+skinparam defaultTextAlignment center
+skinparam ArrowColor #444444
+skinparam ActivityBackgroundColor #FAFAFA
+skinparam ActivityBorderColor #666666
+skinparam DecisionBorderColor #446688
+skinparam DecisionBackgroundColor #D6E8F5
+
+title UC-LND-01: Gegenstand ausleihen – Aktivitätsdiagramm
+
+start
+
+:POST /ausleihen empfangen\n(gegenstandId, mitgliedId);
+
+:Gegenstand laden;
+
+if (Gegenstand gefunden?) then (nein)
+  #FF9999:HTTP 404\nITEM_NOT_FOUND;
+  stop
+endif
+
+:Mitglied laden;
+
+if (Mitglied gefunden?) then (nein)
+  #FF9999:HTTP 404\nMEMBER_NOT_FOUND;
+  stop
+endif
+
+:Aktuelle Reservierung des Gegenstands prüfen\n(Lazy Expiry);
+
+if (Reservierung vorhanden\nund älter als 3 Tage?) then (ja)
+  :Reservierung als abgelaufen markieren;
+  :Warteschlange vorrücken;
+  :Zustand des Gegenstands neu laden;
+endif
+
+:Zustand des Gegenstands prüfen\n(BR-LND-01);
+
+if (Zustand = verfügbar?) then (ja)
+  :Fortfahren (kein Reservierungskonflikt);
+elseif (Zustand = reserviert?) then (ja)
+  if (Reservierung für\ndieses Mitglied?) then (ja)
+    :Fortfahren\n(Reservierung wird konsumiert);
+  else (nein)
+    #FF9999:HTTP 409\nITEM_RESERVED_FOR_OTHER;
+    stop
+  endif
+else (anderer Zustand)
+  #FF9999:HTTP 409\nITEM_NOT_AVAILABLE;
+  stop
+endif
+
+:Sperre des Mitglieds prüfen\n(BR-LND-03);
+
+if (Mitglied gesperrt?\n(aktive Ausleihe überfällig)) then (ja)
+  #FF9999:HTTP 409\nMEMBER_LOCKED;
+  stop
+endif
+
+:Ausleihlimit prüfen\n(BR-LND-02);
+
+if (Aktive Ausleihen ≥ 3?) then (ja)
+  #FF9999:HTTP 409\nMAX_LOANS_REACHED;
+  stop
+endif
+
+:Einweisungspflicht prüfen\n(BR-LND-04);
+
+if (Einweisungspflicht aktiv\nfür diese Kategorie?) then (ja)
+  if (Einweisung für Mitglied\ndokumentiert?) then (nein)
+    #FF9999:HTTP 409\nMISSING_BRIEFING;
+    stop
+  endif
+endif
+
+:Kautionsbetrag berechnen\nmax(5, min(100, round(WBW × 0,20)));
+
+:Rückgabefrist berechnen\nheute + Kategorie.Leihdauer;
+
+:Ausleihe anlegen\n(Status = aktiv, Datum, Frist, Kaution);
+
+:Gegenstand.zustand → in_ausleihe\nGegenstand.nutzungszaehler + 1;
+
+:Kautionsbewegung anlegen\n(HINTERLEGUNG, Betrag, Zeitstempel, trigger=ausleihe)\n(BR-DEP-05);
+
+if (Reservierung für\ndieses Mitglied bestand?) then (ja)
+  :Reservierung löschen;
+endif
+
+#99FF99:HTTP 201\n{ ausleihId, rueckgabefrist, kautionBetragEur };
+
+stop
+
+@enduml
+----
+
+'''
+
+==== Akzeptanzkriterien
+
+[source,gherkin]
+----
+# language: de
+Funktionalität: UC-LND-01 Gegenstand ausleihen
+
+  Hintergrund:
+    Gegeben sei ein Gegenstand "g-hammer-01" der Kategorie "Hammer" (Leihdauer 7 Tage, WBW 140 EUR, einweisungspflicht = false)
+    Und ein Mitglied "M-0042" ohne Sperre und mit 0 aktiven Ausleihen
+
+  Szenario: Erfolgreiche Ausleihe eines verfügbaren Gegenstands
+    Gegeben sei "g-hammer-01" hat den Zustand "verfügbar"
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 201
+    Und die Antwort enthält ein Feld "ausleihId"
+    Und die Antwort enthält "rueckgabefrist" gleich heute plus 7 Tage
+    Und die Antwort enthält "kautionBetragEur" gleich 28
+    Und "g-hammer-01" hat den Zustand "in_ausleihe"
+    Und eine Kautionsbewegung "HINTERLEGUNG" über 28 EUR mit trigger "ausleihe" ist gespeichert
+
+  Szenario: Erfolgreiche Ausleihe mit bestehender Reservierung für dieses Mitglied
+    Gegeben sei "g-hammer-01" hat den Zustand "reserviert" für Mitglied "M-0042" seit 1 Tag
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 201
+    Und die Reservierung für "M-0042" auf "g-hammer-01" wurde gelöscht
+
+  Szenario: Ablehnung – Gegenstand für anderes Mitglied reserviert
+    Gegeben sei "g-hammer-01" hat den Zustand "reserviert" für Mitglied "M-9999" seit 1 Tag
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 409
+    Und der errorCode ist "ITEM_RESERVED_FOR_OTHER"
+    Und "g-hammer-01" hat weiterhin den Zustand "reserviert"
+
+  Szenario: Ablehnung – Mitglied ist gesperrt
+    Gegeben sei Mitglied "M-0042" hat eine aktive Ausleihe mit überschrittener Rückgabefrist
+    Und "g-hammer-01" hat den Zustand "verfügbar"
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 409
+    Und der errorCode ist "MEMBER_LOCKED"
+
+  Szenario: Ablehnung – Ausleihlimit von 3 erreicht
+    Gegeben sei Mitglied "M-0042" hat bereits 3 aktive Ausleihen
+    Und "g-hammer-01" hat den Zustand "verfügbar"
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 409
+    Und der errorCode ist "MAX_LOANS_REACHED"
+
+  Szenario: Ablehnung – fehlende Einweisung bei einweisungspflichtiger Kategorie
+    Gegeben sei ein Gegenstand "g-kreissaege-01" der Kategorie "Kreissäge" (einweisungspflicht = true)
+    Und "g-kreissaege-01" hat den Zustand "verfügbar"
+    Und für Mitglied "M-0042" liegt keine Einweisung in Kategorie "Kreissäge" vor
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-kreissaege-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 409
+    Und der errorCode ist "MISSING_BRIEFING"
+
+  Szenario: Ablehnung – Gegenstand nicht gefunden
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-unbekannt" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 404
+    Und der errorCode ist "ITEM_NOT_FOUND"
+
+  Szenario: Erfolgreiche Ausleihe nach Ablauf einer abgelaufenen Reservierung (Lazy Expiry)
+    Gegeben sei "g-hammer-01" hat den Zustand "reserviert" für Mitglied "M-9999" seit 4 Tagen
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann markiert das System die Reservierung von "M-9999" als abgelaufen
+    Und "g-hammer-01" wird als "verfügbar" behandelt
+    Und das System antwortet mit HTTP 201
+
+  Szenario: Erfolgreiche Ausleihe mit Einweisung für einweisungspflichtige Kategorie
+    Gegeben sei ein Gegenstand "g-kreissaege-01" der Kategorie "Kreissäge" (einweisungspflicht = true)
+    Und "g-kreissaege-01" hat den Zustand "verfügbar"
+    Und für Mitglied "M-0042" liegt eine dokumentierte Einweisung in Kategorie "Kreissäge" vor
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-kreissaege-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 201
+
+  Szenario: Prüfungsreihenfolge – Sperre vor Limit (Sperre hat höhere Priorität)
+    Gegeben sei Mitglied "M-0042" hat eine aktive Ausleihe mit überschrittener Rückgabefrist
+    Und Mitglied "M-0042" hat bereits 3 aktive Ausleihen
+    Und "g-hammer-01" hat den Zustand "verfügbar"
+    Wenn die Thekendienst "POST /ausleihen" mit gegenstandId "g-hammer-01" und mitgliedId "M-0042" sendet
+    Dann antwortet das System mit HTTP 409
+    Und der errorCode ist "MEMBER_LOCKED"
+
+  Scenario: BR-RSV-05/06 — Abgelaufene Reservierung verfällt und geht an nächstes Warteschlangen-Mitglied
+    Given Gegenstand "g-001" ist für Mitglied "M-1234" seit 4 Tagen reserviert (abgelaufen)
+    And Mitglied "M-5678" ist als nächstes in der Warteschlange für Kategorie "kat-42"
+    When Thekendienst versucht Gegenstand "g-001" für Mitglied "M-5678" auszuleihen
+    Then wird die Reservierung von "M-1234" als verfallen markiert
+    And Gegenstand "g-001" wird für Mitglied "M-5678" reserviert
+    And die Ausleihe für "M-5678" wird erfolgreich erstellt
+
+  Scenario: BR-RSV-05/06 — Verfallene Reservierung ohne Nachfolger gibt Gegenstand frei
+    Given Gegenstand "g-001" ist für Mitglied "M-1234" seit 4 Tagen reserviert (abgelaufen)
+    And es gibt keine weiteren Vormerkungen für Kategorie "kat-42"
+    When Thekendienst versucht Gegenstand "g-001" für Mitglied "M-9999" (kein Warteschlangen-Mitglied) auszuleihen
+    Then wird die Reservierung von "M-1234" als verfallen markiert
+    And Gegenstand "g-001" ist jetzt verfügbar
+    And die Ausleihe für "M-9999" wird erfolgreich erstellt
+----
+
+'''
+
+==== EARS-Anforderungen
+
+[cols="1,1,4", options="header"]
+|===
+| ID | Typ | EARS-Anforderung
+
+| EARS-LND-01
+| When
+| *When* die Thekendienst `POST /ausleihen` mit einer gültigen `gegenstandId` und `mitgliedId` aufruft und alle Prüfbedingungen (BR-LND-01 bis BR-LND-04) erfüllt sind, *shall* das System eine neue Ausleihe mit Status `aktiv` anlegen und HTTP 201 zurückgeben.
+
+| EARS-LND-02
+| When
+| *When* der Zustand eines Gegenstands zum Zeitpunkt der Ausleihprüfung weder `verfügbar` noch `reserviert` für das anfragende Mitglied ist, *shall* das System die Ausleihe ablehnen und HTTP 409 / `ITEM_NOT_AVAILABLE` zurückgeben, ohne Daten zu verändern.
+
+| EARS-LND-03
+| When
+| *When* ein Mitglied zum Zeitpunkt der Ausleihprüfung mindestens eine Ausleihe mit Status `aktiv` und `rückgabefrist < heute` besitzt, *shall* das System die Ausleihe ablehnen und HTTP 409 / `MEMBER_LOCKED` zurückgeben.
+
+| EARS-LND-04
+| While
+| *While* ein Mitglied 3 aktive Ausleihen (Status `aktiv`) hält, *shall* das System jede weitere Ausleiheanfrage dieses Mitglieds mit HTTP 409 / `MAX_LOANS_REACHED` ablehnen.
+
+| EARS-LND-05
+| If
+| *If* die Kategorie eines Gegenstands `einweisungspflicht = true` hat und für das anfragende Mitglied keine dokumentierte Einweisung für diese Kategorie vorliegt, *shall* das System die Ausleihe ablehnen und HTTP 409 / `MISSING_BRIEFING` zurückgeben.
+
+| EARS-LND-06
+| When
+| *When* eine neue Ausleihe erfolgreich angelegt wird, *shall* das System gleichzeitig eine `Kautionsbewegung` vom Typ `HINTERLEGUNG` mit dem berechneten Kautionsbetrag, einem Zeitstempel und `trigger = ausleihe` persistieren (BR-DEP-05).
+
+| EARS-LND-07
+| When
+| *When* zum Zeitpunkt der Ausleihprüfung eine Reservierung für den Gegenstand existiert und diese älter als 3 Tage ist, *shall* das System die Reservierung als abgelaufen markieren, die Warteschlange vorrücken und den aktuellen Zustand des Gegenstands neu auswerten, bevor weitere Prüfungen erfolgen.
+
+| EARS-LND-08
+| When
+| *When* die Ausleihe erfolgreich abgeschlossen wird und für den Gegenstand eine aktive Reservierung zugunsten des ausleihenden Mitglieds bestand, *shall* das System diese Reservierung löschen.
+
+| EARS-LND-09
+| When
+| *When* das System den Kautionsbetrag berechnet, *shall* es den Wert `max(5, min(100, round(WBW × 0,20)))` verwenden, wobei der resultierende Betrag auf ganze Euro gerundet wird.
+
+| EARS-LND-10
+| If
+| *If* `gegenstandId` oder `mitgliedId` im Request-Body fehlen oder leer sind, *shall* das System die Verarbeitung sofort abbrechen und HTTP 400 / `INVALID_REQUEST` zurückgeben.
+|===
