@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.105s</div>
+<div class="counter">0.145s</div>
 <p>duration</p>
 </div>
 </td>
@@ -79,37 +79,37 @@
 </thead>
 <tr>
 <td class="success">wartungAbschliessen creates Reservierung with verfaelltAm = now + 3 days</td>
-<td class="success">0.011s</td>
+<td class="success">0.021s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">wartungAbschliessen resets nutzungszaehler and sets status verfuegbar when queue is empty</td>
-<td class="success">0.013s</td>
+<td class="success">0.008s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">wartungAbschliessen sets status reserviert and creates Reservierung when non-blocked member in queue</td>
-<td class="success">0.054s</td>
+<td class="success">0.053s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">wartungAbschliessen sets verfuegbar when all queue members are blocked</td>
-<td class="success">0.011s</td>
+<td class="success">0.013s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">wartungAbschliessen skips blocked member and assigns to next non-blocked member</td>
-<td class="success">0.011s</td>
+<td class="success">0.033s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">wartungAbschliessen throws GegenstandNichtGefunden when Gegenstand does not exist</td>
-<td class="success">0.002s</td>
+<td class="success">0.007s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">wartungAbschliessen throws GegenstandNichtWartungsfaellig when status is not wartungsfaellig</td>
-<td class="success">0.003s</td>
+<td class="success">0.010s</td>
 <td class="success">passed</td>
 </tr>
 </table>
@@ -117,79 +117,79 @@
 <div id="tab1" class="tab">
 <h2>Standard output</h2>
 <span class="code">
-<pre>12:18:02.869 [Test worker @coroutine#13] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for KatalogRepository name=#326
-12:18:02.869 [Test worker @coroutine#13] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for AusleihRepository name=#327
-12:18:02.869 [Test worker @coroutine#13] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for VormerkungRepository name=#328
-12:18:02.869 [Test worker @coroutine#13] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for AuditService name=#329
-12:18:02.880 [pool-1-thread-1 @coroutine#187] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#330
-12:18:02.880 [pool-1-thread-1 @coroutine#187] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #328#331
-12:18:02.883 [pool-1-thread-1 @coroutine#187] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#332
-12:18:02.886 [pool-1-thread-1 @coroutine#187] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=wartungsfaellig, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).findGegenstandById(07d3e22f-5cfa-44b2-b80f-1d5f4a938482)
-12:18:02.886 [pool-1-thread-1 @coroutine#187] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on VormerkungRepository(#328).findQueueByKategorie(2eb75d7e-da9c-4d7a-a05f-bee203eb4262)
-12:18:02.887 [pool-1-thread-1 @coroutine#187] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).updateGegenstand(Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262))
-12:18:02.887 [pool-1-thread-1 @coroutine#187] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #329#333
-12:18:02.888 [pool-1-thread-1 @coroutine#187] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #329#333) on AuditService(#329).logStatusChange(WARTUNG_ABGESCHLOSSEN, 07d3e22f-5cfa-44b2-b80f-1d5f4a938482, wartungsfaellig, verfuegbar, WARTUNG)
-12:18:02.897 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#334
-12:18:02.899 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #328#335
-12:18:02.900 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #327#336
-12:18:02.903 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #328#337
-12:18:02.905 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Unit name=child of #328#338
-12:18:02.906 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#339
-12:18:02.938 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=wartungsfaellig, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).findGegenstandById(07d3e22f-5cfa-44b2-b80f-1d5f4a938482)
-12:18:02.939 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Vormerkung(id=011e13bb-f08a-486e-a777-0021f0948a85, mitgliedId=M-001, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262, eingangszeit=2025-06-01T10:00:00Z)] on VormerkungRepository(#328).findQueueByKategorie(2eb75d7e-da9c-4d7a-a05f-bee203eb4262)
-12:18:02.939 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on AusleihRepository(#327).findOverdueByMitglied(M-001, 2025-06-01)
-12:18:02.940 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Reservierung(id=b4e3697c-65ff-4929-a1a6-a2be9bbd9112, gegenstandId=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, mitgliedId=M-001, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z) on VormerkungRepository(#328).saveReservierung(Reservierung(id=b4e3697c-65ff-4929-a1a6-a2be9bbd9112, gegenstandId=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, mitgliedId=M-001, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z))
-12:18:02.940 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering kotlin.Unit on VormerkungRepository(#328).deleteVormerkung(011e13bb-f08a-486e-a777-0021f0948a85)
-12:18:02.940 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).updateGegenstand(Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262))
-12:18:02.940 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #329#340
-12:18:02.941 [pool-1-thread-1 @coroutine#188] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #329#340) on AuditService(#329).logStatusChange(WARTUNG_ABGESCHLOSSEN, 07d3e22f-5cfa-44b2-b80f-1d5f4a938482, wartungsfaellig, reserviert, WARTUNG)
-12:18:02.952 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#341
-12:18:02.953 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #328#342
-12:18:02.954 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #327#343
-12:18:02.954 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=#344
-12:18:02.954 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #327#345
-12:18:02.955 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #328#346
-12:18:02.956 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Unit name=child of #328#347
-12:18:02.956 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#348
-12:18:02.957 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=wartungsfaellig, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).findGegenstandById(07d3e22f-5cfa-44b2-b80f-1d5f4a938482)
-12:18:02.957 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Vormerkung(id=3a247121-3f96-4c70-b09f-7b3445413a2e, mitgliedId=M-BLOCKED, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262, eingangszeit=2025-06-01T09:58:20Z), Vormerkung(id=6fc0084d-f3f7-4831-88fb-afb038cba380, mitgliedId=M-002, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262, eingangszeit=2025-06-01T10:00:00Z)] on VormerkungRepository(#328).findQueueByKategorie(2eb75d7e-da9c-4d7a-a05f-bee203eb4262)
-12:18:02.957 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Ausleihe(#344)] on AusleihRepository(#327).findOverdueByMitglied(M-BLOCKED, 2025-06-01)
-12:18:02.957 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on AusleihRepository(#327).findOverdueByMitglied(M-002, 2025-06-01)
-12:18:02.957 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Reservierung(id=ca0e7ae0-efb9-4c0b-8346-29bfce89a717, gegenstandId=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, mitgliedId=M-002, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z) on VormerkungRepository(#328).saveReservierung(Reservierung(id=ca0e7ae0-efb9-4c0b-8346-29bfce89a717, gegenstandId=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, mitgliedId=M-002, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z))
-12:18:02.957 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering kotlin.Unit on VormerkungRepository(#328).deleteVormerkung(6fc0084d-f3f7-4831-88fb-afb038cba380)
-12:18:02.958 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).updateGegenstand(Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262))
-12:18:02.958 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #329#349
-12:18:02.958 [pool-1-thread-1 @coroutine#189] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #329#349) on AuditService(#329).logStatusChange(WARTUNG_ABGESCHLOSSEN, 07d3e22f-5cfa-44b2-b80f-1d5f4a938482, wartungsfaellig, reserviert, WARTUNG)
-12:18:02.967 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#350
-12:18:02.968 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #328#351
-12:18:02.969 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #327#352
-12:18:02.969 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=#353
-12:18:02.970 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#354
-12:18:02.970 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=wartungsfaellig, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).findGegenstandById(07d3e22f-5cfa-44b2-b80f-1d5f4a938482)
-12:18:02.970 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Vormerkung(id=72c5a426-0a9d-46d4-a470-3339d47251fd, mitgliedId=M-BLOCKED, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262, eingangszeit=2025-06-01T10:00:00Z)] on VormerkungRepository(#328).findQueueByKategorie(2eb75d7e-da9c-4d7a-a05f-bee203eb4262)
-12:18:02.971 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Ausleihe(#353)] on AusleihRepository(#327).findOverdueByMitglied(M-BLOCKED, 2025-06-01)
-12:18:02.972 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).updateGegenstand(Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262))
-12:18:02.973 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #329#355
-12:18:02.973 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #329#355) on AuditService(#329).logStatusChange(WARTUNG_ABGESCHLOSSEN, 07d3e22f-5cfa-44b2-b80f-1d5f4a938482, wartungsfaellig, verfuegbar, WARTUNG)
-12:18:02.974 [pool-1-thread-1 @coroutine#190] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #328#356
-12:18:02.977 [pool-1-thread-1 @coroutine#191] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#357
-12:18:02.977 [pool-1-thread-1 @coroutine#191] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#326).findGegenstandById(07d3e22f-5cfa-44b2-b80f-1d5f4a938482)
-12:18:02.981 [pool-1-thread-1 @coroutine#192] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#358
-12:18:02.981 [pool-1-thread-1 @coroutine#192] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).findGegenstandById(07d3e22f-5cfa-44b2-b80f-1d5f4a938482)
-12:18:02.987 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#359
-12:18:02.988 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #328#360
-12:18:02.989 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #327#361
-12:18:02.991 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #328#362
-12:18:02.991 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Unit name=child of #328#363
-12:18:02.992 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #326#364
-12:18:02.992 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=wartungsfaellig, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).findGegenstandById(07d3e22f-5cfa-44b2-b80f-1d5f4a938482)
-12:18:02.993 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Vormerkung(id=b0a4cb32-0173-4bb6-9c09-69659e114c9f, mitgliedId=M-001, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262, eingangszeit=2025-06-01T10:00:00Z)] on VormerkungRepository(#328).findQueueByKategorie(2eb75d7e-da9c-4d7a-a05f-bee203eb4262)
-12:18:02.993 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on AusleihRepository(#327).findOverdueByMitglied(M-001, 2025-06-01)
-12:18:02.993 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Reservierung(id=f23e2faf-115a-4353-9571-2a292126e2de, gegenstandId=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, mitgliedId=M-001, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z) on VormerkungRepository(#328).saveReservierung(Reservierung(id=f23e2faf-115a-4353-9571-2a292126e2de, gegenstandId=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, mitgliedId=M-001, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z))
-12:18:02.993 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering kotlin.Unit on VormerkungRepository(#328).deleteVormerkung(b0a4cb32-0173-4bb6-9c09-69659e114c9f)
-12:18:02.993 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262) on KatalogRepository(#326).updateGegenstand(Gegenstand(id=07d3e22f-5cfa-44b2-b80f-1d5f4a938482, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=2eb75d7e-da9c-4d7a-a05f-bee203eb4262))
-12:18:02.995 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #329#365
-12:18:02.996 [pool-1-thread-1 @coroutine#193] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #329#365) on AuditService(#329).logStatusChange(WARTUNG_ABGESCHLOSSEN, 07d3e22f-5cfa-44b2-b80f-1d5f4a938482, wartungsfaellig, reserviert, WARTUNG)
+<pre>12:27:05.699 [Test worker @coroutine#15] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for KatalogRepository name=#364
+12:27:05.700 [Test worker @coroutine#15] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for AusleihRepository name=#365
+12:27:05.700 [Test worker @coroutine#15] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for VormerkungRepository name=#366
+12:27:05.700 [Test worker @coroutine#15] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for AuditService name=#367
+12:27:05.708 [pool-1-thread-1 @coroutine#359] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#368
+12:27:05.709 [pool-1-thread-1 @coroutine#359] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #366#369
+12:27:05.710 [pool-1-thread-1 @coroutine#359] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#370
+12:27:05.710 [pool-1-thread-1 @coroutine#359] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=wartungsfaellig, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).findGegenstandById(7f6687d2-51cd-4599-96a6-352042526cfa)
+12:27:05.711 [pool-1-thread-1 @coroutine#359] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on VormerkungRepository(#366).findQueueByKategorie(ddb4de8b-e501-45d6-bf89-7ac9e88489c4)
+12:27:05.711 [pool-1-thread-1 @coroutine#359] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).updateGegenstand(Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4))
+12:27:05.711 [pool-1-thread-1 @coroutine#359] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #367#371
+12:27:05.712 [pool-1-thread-1 @coroutine#359] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #367#371) on AuditService(#367).logStatusChange(WARTUNG_ABGESCHLOSSEN, 7f6687d2-51cd-4599-96a6-352042526cfa, wartungsfaellig, verfuegbar, WARTUNG)
+12:27:05.716 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#372
+12:27:05.717 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #366#373
+12:27:05.718 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #365#374
+12:27:05.718 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #366#375
+12:27:05.721 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Unit name=child of #366#376
+12:27:05.724 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#377
+12:27:05.725 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=wartungsfaellig, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).findGegenstandById(7f6687d2-51cd-4599-96a6-352042526cfa)
+12:27:05.725 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Vormerkung(id=02cf4ea8-a683-4677-807f-1e1ea0f159ce, mitgliedId=M-001, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4, eingangszeit=2025-06-01T10:00:00Z)] on VormerkungRepository(#366).findQueueByKategorie(ddb4de8b-e501-45d6-bf89-7ac9e88489c4)
+12:27:05.725 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on AusleihRepository(#365).findOverdueByMitglied(M-001, 2025-06-01)
+12:27:05.725 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Reservierung(id=178dc842-7a61-4f83-b1dd-29f6c0b05a99, gegenstandId=7f6687d2-51cd-4599-96a6-352042526cfa, mitgliedId=M-001, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z) on VormerkungRepository(#366).saveReservierung(Reservierung(id=178dc842-7a61-4f83-b1dd-29f6c0b05a99, gegenstandId=7f6687d2-51cd-4599-96a6-352042526cfa, mitgliedId=M-001, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z))
+12:27:05.725 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering kotlin.Unit on VormerkungRepository(#366).deleteVormerkung(02cf4ea8-a683-4677-807f-1e1ea0f159ce)
+12:27:05.725 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).updateGegenstand(Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4))
+12:27:05.727 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #367#378
+12:27:05.728 [pool-1-thread-1 @coroutine#360] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #367#378) on AuditService(#367).logStatusChange(WARTUNG_ABGESCHLOSSEN, 7f6687d2-51cd-4599-96a6-352042526cfa, wartungsfaellig, reserviert, WARTUNG)
+12:27:05.772 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#379
+12:27:05.778 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #366#380
+12:27:05.780 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #365#381
+12:27:05.781 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=#382
+12:27:05.783 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #365#383
+12:27:05.786 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #366#384
+12:27:05.787 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Unit name=child of #366#385
+12:27:05.788 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#386
+12:27:05.792 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=wartungsfaellig, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).findGegenstandById(7f6687d2-51cd-4599-96a6-352042526cfa)
+12:27:05.792 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Vormerkung(id=5a96f207-1b7f-408e-bb66-f98b91f839ef, mitgliedId=M-BLOCKED, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4, eingangszeit=2025-06-01T09:58:20Z), Vormerkung(id=843b6b5e-cb4f-4ca3-8ec2-c73493ef5a97, mitgliedId=M-002, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4, eingangszeit=2025-06-01T10:00:00Z)] on VormerkungRepository(#366).findQueueByKategorie(ddb4de8b-e501-45d6-bf89-7ac9e88489c4)
+12:27:05.792 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Ausleihe(#382)] on AusleihRepository(#365).findOverdueByMitglied(M-BLOCKED, 2025-06-01)
+12:27:05.793 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on AusleihRepository(#365).findOverdueByMitglied(M-002, 2025-06-01)
+12:27:05.793 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Reservierung(id=7cc833d1-a5c9-4409-8b0a-d28ea82b9a39, gegenstandId=7f6687d2-51cd-4599-96a6-352042526cfa, mitgliedId=M-002, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z) on VormerkungRepository(#366).saveReservierung(Reservierung(id=7cc833d1-a5c9-4409-8b0a-d28ea82b9a39, gegenstandId=7f6687d2-51cd-4599-96a6-352042526cfa, mitgliedId=M-002, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z))
+12:27:05.793 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering kotlin.Unit on VormerkungRepository(#366).deleteVormerkung(843b6b5e-cb4f-4ca3-8ec2-c73493ef5a97)
+12:27:05.793 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).updateGegenstand(Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4))
+12:27:05.795 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #367#387
+12:27:05.796 [pool-1-thread-1 @coroutine#361] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #367#387) on AuditService(#367).logStatusChange(WARTUNG_ABGESCHLOSSEN, 7f6687d2-51cd-4599-96a6-352042526cfa, wartungsfaellig, reserviert, WARTUNG)
+12:27:05.804 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#388
+12:27:05.808 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #366#389
+12:27:05.808 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #365#390
+12:27:05.810 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=#391
+12:27:05.811 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#392
+12:27:05.811 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=wartungsfaellig, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).findGegenstandById(7f6687d2-51cd-4599-96a6-352042526cfa)
+12:27:05.811 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Vormerkung(id=a191b16a-bedf-4ad1-8e67-1b1e950cc5a7, mitgliedId=M-BLOCKED, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4, eingangszeit=2025-06-01T10:00:00Z)] on VormerkungRepository(#366).findQueueByKategorie(ddb4de8b-e501-45d6-bf89-7ac9e88489c4)
+12:27:05.812 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Ausleihe(#391)] on AusleihRepository(#365).findOverdueByMitglied(M-BLOCKED, 2025-06-01)
+12:27:05.814 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).updateGegenstand(Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4))
+12:27:05.814 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #367#393
+12:27:05.815 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #367#393) on AuditService(#367).logStatusChange(WARTUNG_ABGESCHLOSSEN, 7f6687d2-51cd-4599-96a6-352042526cfa, wartungsfaellig, verfuegbar, WARTUNG)
+12:27:05.815 [pool-1-thread-1 @coroutine#362] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #366#394
+12:27:05.823 [pool-1-thread-1 @coroutine#363] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#395
+12:27:05.824 [pool-1-thread-1 @coroutine#363] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#364).findGegenstandById(7f6687d2-51cd-4599-96a6-352042526cfa)
+12:27:05.835 [pool-1-thread-1 @coroutine#364] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#396
+12:27:05.836 [pool-1-thread-1 @coroutine#364] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).findGegenstandById(7f6687d2-51cd-4599-96a6-352042526cfa)
+12:27:05.850 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#397
+12:27:05.851 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #366#398
+12:27:05.853 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #365#399
+12:27:05.858 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #366#400
+12:27:05.859 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Unit name=child of #366#401
+12:27:05.859 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #364#402
+12:27:05.862 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=wartungsfaellig, wiederbeschaffungswertEur=300, nutzungszaehler=10, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).findGegenstandById(7f6687d2-51cd-4599-96a6-352042526cfa)
+12:27:05.862 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Vormerkung(id=677bd942-091e-479d-ae16-acc4f7bc5c8d, mitgliedId=M-001, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4, eingangszeit=2025-06-01T10:00:00Z)] on VormerkungRepository(#366).findQueueByKategorie(ddb4de8b-e501-45d6-bf89-7ac9e88489c4)
+12:27:05.862 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on AusleihRepository(#365).findOverdueByMitglied(M-001, 2025-06-01)
+12:27:05.862 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Reservierung(id=53876b7a-4b6f-4b5c-bd30-4298964383c7, gegenstandId=7f6687d2-51cd-4599-96a6-352042526cfa, mitgliedId=M-001, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z) on VormerkungRepository(#366).saveReservierung(Reservierung(id=53876b7a-4b6f-4b5c-bd30-4298964383c7, gegenstandId=7f6687d2-51cd-4599-96a6-352042526cfa, mitgliedId=M-001, erstelltAm=2025-06-01T10:00:00Z, verfaelltAm=2025-06-04T10:00:00Z))
+12:27:05.864 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering kotlin.Unit on VormerkungRepository(#366).deleteVormerkung(677bd942-091e-479d-ae16-acc4f7bc5c8d)
+12:27:05.864 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4) on KatalogRepository(#364).updateGegenstand(Gegenstand(id=7f6687d2-51cd-4599-96a6-352042526cfa, inventarnummer=INV-001, status=reserviert, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=ddb4de8b-e501-45d6-bf89-7ac9e88489c4))
+12:27:05.865 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #367#403
+12:27:05.865 [pool-1-thread-1 @coroutine#365] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #367#403) on AuditService(#367).logStatusChange(WARTUNG_ABGESCHLOSSEN, 7f6687d2-51cd-4599-96a6-352042526cfa, wartungsfaellig, reserviert, WARTUNG)
 </pre>
 </span>
 </div>
@@ -201,7 +201,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 12:18:03 PM</p>
+<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 12:27:06 PM</p>
 </div>
 </div>
 </body>

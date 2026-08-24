@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 import leihgut.domain.exception.LeihgutException
 import leihgut.domain.port.AusleihRepository
 import leihgut.domain.service.VormerkungService
+import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID
 
@@ -20,7 +21,8 @@ data class VormerkungResponse(val vormerkungId: String, val position: Int, val g
 
 fun Route.vormerkungRoutes(
     vormerkungService: VormerkungService,
-    ausleihRepository: AusleihRepository
+    ausleihRepository: AusleihRepository,
+    clock: Clock
 ) {
     post("/vormerkungen") {
         val req = call.receive<VormerkungRequest>()
@@ -31,7 +33,7 @@ fun Route.vormerkungRoutes(
         }
         try {
             val (vormerkung, position) = vormerkungService.vormerkungAnlegen(req.mitgliedId, kategorieId)
-            val today = LocalDate.now()
+            val today = LocalDate.now(clock)
             val gesperrtHinweis = ausleihRepository.findOverdueByMitglied(req.mitgliedId, today).isNotEmpty()
             call.respond(
                 HttpStatusCode.Created,
