@@ -19,4 +19,7 @@ sealed class LeihgutException(message: String) : RuntimeException(message) {
     class AbzugUebersteigtKaution(abzug: String, kaution: String) : LeihgutException("Abzug $abzug übersteigt Kaution $kaution")
     class GegenstandNichtInPruefung(id: String) : LeihgutException("Gegenstand ist nicht in Prüfung: $id")
     class GegenstandNichtWartungsfaellig(id: String) : LeihgutException("Gegenstand ist nicht wartungsfällig: $id")
+    class AusleiheNichtZurueckgegeben(id: String) : LeihgutException("Ausleihe ist nicht zurückgegeben: $id")
+    class GegenstandNichtInAusleihe(id: String) : LeihgutException("Gegenstand ist nicht in Ausleihe: $id")
+    class UngueltigerZustand(zustand: String) : LeihgutException("Ungültiger Zustand: $zustand")
 }
