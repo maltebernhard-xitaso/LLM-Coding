@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">1.016s</div>
+<div class="counter">1.140s</div>
 <p>duration</p>
 </div>
 </td>
@@ -79,47 +79,47 @@
 </thead>
 <tr>
 <td class="success">GET /gegenstaende returns 200 with items and total</td>
-<td class="success">0.544s</td>
+<td class="success">0.555s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">GET /gegenstaende returns empty list when no items</td>
-<td class="success">0.030s</td>
+<td class="success">0.021s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">GET /gegenstaende with invalid status returns 400</td>
-<td class="success">0.024s</td>
+<td class="success">0.018s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">GET /gegenstaende with status filter delegates to repo</td>
-<td class="success">0.031s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">GET /gegenstaende/{id} returns 404 ITEM_NOT_FOUND when missing</td>
-<td class="success">0.013s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">GET /gegenstaende/{id} with mitgliedId checks loan conditions</td>
-<td class="success">0.168s</td>
-<td class="success">passed</td>
-</tr>
-<tr>
-<td class="success">GET /gegenstaende/{id} with mitgliedId returns MEMBER_BLOCKED when overdue</td>
 <td class="success">0.029s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
+<td class="success">GET /gegenstaende/{id} returns 404 ITEM_NOT_FOUND when missing</td>
+<td class="success">0.064s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">GET /gegenstaende/{id} with mitgliedId checks loan conditions</td>
+<td class="success">0.206s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">GET /gegenstaende/{id} with mitgliedId returns MEMBER_BLOCKED when overdue</td>
+<td class="success">0.028s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
 <td class="success">GET /gegenstaende/{id} without mitgliedId returns ausleihenMoeglich=false for in_ausleihe</td>
-<td class="success">0.016s</td>
+<td class="success">0.056s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">GET /gegenstaende/{id} without mitgliedId returns ausleihenMoeglich=true for verfuegbar</td>
-<td class="success">0.108s</td>
+<td class="success">0.124s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -129,7 +129,7 @@
 </tr>
 <tr>
 <td class="success">GET /kategorien returns empty list when no categories</td>
-<td class="success">0.025s</td>
+<td class="success">0.011s</td>
 <td class="success">passed</td>
 </tr>
 </table>
@@ -137,88 +137,88 @@
 <div id="tab1" class="tab">
 <h2>Standard output</h2>
 <span class="code">
-<pre>12:27:00.664 [Test worker @coroutine#3] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for KatalogRepository name=#13
-12:27:00.986 [Test worker @coroutine#3] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for AusleihRepository name=#14
-12:27:01.053 [Test worker @coroutine#3] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for EinweisungRepository name=#15
-12:27:01.093 [Test worker @coroutine#3] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for VormerkungRepository name=#16
-12:27:01.647 [pool-1-thread-1 @coroutine#127] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #13#17
-12:27:01.653 [DefaultDispatcher-worker-5 @call-context#129] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:01.663 [DefaultDispatcher-worker-5 @call-context#129] INFO ktor.test -- Application started in 0.011 seconds.
-12:27:01.665 [DefaultDispatcher-worker-4 @coroutine#131] INFO ktor.test -- Responding at http://localhost:80
-12:27:01.666 [DefaultDispatcher-worker-4 @coroutine#131] INFO ktor.test -- Responding at https://localhost:443
-12:27:01.675 [DefaultDispatcher-worker-5 @request#129] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Gegenstand(id=cf72944b-0a33-454e-a2d0-61484f42f01c, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=57c13cfc-16f7-4370-a64a-781e2fafd887)] on KatalogRepository(#13).findAllGegenstaende(null)
-12:27:01.735 [pool-1-thread-1 @coroutine#137] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #13#18
-12:27:01.745 [DefaultDispatcher-worker-1 @call-context#139] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:01.747 [DefaultDispatcher-worker-1 @call-context#139] INFO ktor.test -- Application started in 0.005 seconds.
-12:27:01.750 [DefaultDispatcher-worker-2 @coroutine#141] INFO ktor.test -- Responding at http://localhost:80
-12:27:01.750 [DefaultDispatcher-worker-2 @coroutine#141] INFO ktor.test -- Responding at https://localhost:443
-12:27:01.752 [DefaultDispatcher-worker-1 @request#139] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Gegenstand(id=cf72944b-0a33-454e-a2d0-61484f42f01c, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=57c13cfc-16f7-4370-a64a-781e2fafd887)] on KatalogRepository(#13).findAllGegenstaende(verfuegbar)
-12:27:01.773 [DefaultDispatcher-worker-2 @call-context#149] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:01.774 [DefaultDispatcher-worker-2 @call-context#149] INFO ktor.test -- Application started in 0.001 seconds.
-12:27:01.778 [DefaultDispatcher-worker-5 @coroutine#151] INFO ktor.test -- Responding at http://localhost:80
-12:27:01.778 [DefaultDispatcher-worker-5 @coroutine#151] INFO ktor.test -- Responding at https://localhost:443
-12:27:01.805 [pool-1-thread-1 @coroutine#157] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #13#19
-12:27:01.809 [DefaultDispatcher-worker-5 @call-context#159] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:01.812 [DefaultDispatcher-worker-5 @call-context#159] INFO ktor.test -- Application started in 0.004 seconds.
-12:27:01.816 [DefaultDispatcher-worker-1 @coroutine#161] INFO ktor.test -- Responding at http://localhost:80
-12:27:01.816 [DefaultDispatcher-worker-1 @coroutine#161] INFO ktor.test -- Responding at https://localhost:443
-12:27:01.816 [DefaultDispatcher-worker-5 @request#159] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on KatalogRepository(#13).findAllGegenstaende(null)
-12:27:01.920 [pool-1-thread-1 @coroutine#167] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #13#20
-12:27:01.926 [DefaultDispatcher-worker-3 @call-context#169] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:01.926 [DefaultDispatcher-worker-3 @call-context#169] INFO ktor.test -- Application started in 0.001 seconds.
-12:27:01.929 [DefaultDispatcher-worker-3 @request#169] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=cf72944b-0a33-454e-a2d0-61484f42f01c, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=57c13cfc-16f7-4370-a64a-781e2fafd887) on KatalogRepository(#13).findGegenstandById(cf72944b-0a33-454e-a2d0-61484f42f01c)
-12:27:01.929 [DefaultDispatcher-worker-1 @coroutine#171] INFO ktor.test -- Responding at http://localhost:80
-12:27:01.930 [DefaultDispatcher-worker-1 @coroutine#171] INFO ktor.test -- Responding at https://localhost:443
-12:27:01.944 [pool-1-thread-1 @coroutine#177] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #13#21
-12:27:01.948 [DefaultDispatcher-worker-3 @call-context#179] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:01.950 [DefaultDispatcher-worker-3 @call-context#179] INFO ktor.test -- Application started in 0.003 seconds.
-12:27:01.950 [DefaultDispatcher-worker-4 @coroutine#181] INFO ktor.test -- Responding at http://localhost:80
-12:27:01.950 [DefaultDispatcher-worker-4 @coroutine#181] INFO ktor.test -- Responding at https://localhost:443
-12:27:01.953 [DefaultDispatcher-worker-3 @request#179] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=cf72944b-0a33-454e-a2d0-61484f42f01c, inventarnummer=INV-001, status=in_ausleihe, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=57c13cfc-16f7-4370-a64a-781e2fafd887) on KatalogRepository(#13).findGegenstandById(cf72944b-0a33-454e-a2d0-61484f42f01c)
-12:27:01.961 [pool-1-thread-1 @coroutine#187] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #13#22
-12:27:01.964 [DefaultDispatcher-worker-3 @call-context#189] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:01.965 [DefaultDispatcher-worker-3 @call-context#189] INFO ktor.test -- Application started in 0.001 seconds.
-12:27:01.966 [DefaultDispatcher-worker-2 @coroutine#191] INFO ktor.test -- Responding at http://localhost:80
-12:27:01.966 [DefaultDispatcher-worker-2 @coroutine#191] INFO ktor.test -- Responding at https://localhost:443
-12:27:01.967 [DefaultDispatcher-worker-3 @request#189] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#13).findGegenstandById(cf72944b-0a33-454e-a2d0-61484f42f01c)
-12:27:01.977 [pool-1-thread-1 @coroutine#197] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #13#23
-12:27:02.044 [pool-1-thread-1 @coroutine#197] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #16#24
-12:27:02.053 [pool-1-thread-1 @coroutine#197] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #14#25
-12:27:02.055 [pool-1-thread-1 @coroutine#197] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #14#26
-12:27:02.112 [pool-1-thread-1 @coroutine#197] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #13#27
-12:27:02.118 [DefaultDispatcher-worker-3 @call-context#199] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:02.118 [DefaultDispatcher-worker-3 @call-context#199] INFO ktor.test -- Application started in 0.001 seconds.
-12:27:02.121 [DefaultDispatcher-worker-4 @coroutine#201] INFO ktor.test -- Responding at http://localhost:80
-12:27:02.121 [DefaultDispatcher-worker-4 @coroutine#201] INFO ktor.test -- Responding at https://localhost:443
-12:27:02.122 [DefaultDispatcher-worker-3 @request#199] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=cf72944b-0a33-454e-a2d0-61484f42f01c, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=57c13cfc-16f7-4370-a64a-781e2fafd887) on KatalogRepository(#13).findGegenstandById(cf72944b-0a33-454e-a2d0-61484f42f01c)
-12:27:02.125 [DefaultDispatcher-worker-3 @request#199] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on AusleihRepository(#14).findOverdueByMitglied(M-002, 2026-08-24)
-12:27:02.125 [DefaultDispatcher-worker-3 @request#199] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on AusleihRepository(#14).findActiveByMitglied(M-002)
-12:27:02.135 [DefaultDispatcher-worker-3 @request#199] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=57c13cfc-16f7-4370-a64a-781e2fafd887, name=Bohrmaschinen, leihdauerTage=7, wartungsintervallAnzahl=10, einweisungspflichtig=false) on KatalogRepository(#13).findKategorieById(57c13cfc-16f7-4370-a64a-781e2fafd887)
-12:27:02.146 [pool-1-thread-1 @coroutine#207] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #13#28
-12:27:02.148 [pool-1-thread-1 @coroutine#207] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #16#29
-12:27:02.150 [pool-1-thread-1 @coroutine#207] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #14#30
-12:27:02.152 [pool-1-thread-1 @coroutine#207] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #14#31
-12:27:02.154 [pool-1-thread-1 @coroutine#207] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #13#32
-12:27:02.158 [DefaultDispatcher-worker-2 @call-context#209] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:02.159 [DefaultDispatcher-worker-2 @call-context#209] INFO ktor.test -- Application started in 0.001 seconds.
-12:27:02.160 [DefaultDispatcher-worker-1 @coroutine#211] INFO ktor.test -- Responding at http://localhost:80
-12:27:02.160 [DefaultDispatcher-worker-1 @coroutine#211] INFO ktor.test -- Responding at https://localhost:443
-12:27:02.163 [DefaultDispatcher-worker-2 @request#209] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=cf72944b-0a33-454e-a2d0-61484f42f01c, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=57c13cfc-16f7-4370-a64a-781e2fafd887) on KatalogRepository(#13).findGegenstandById(cf72944b-0a33-454e-a2d0-61484f42f01c)
-12:27:02.163 [DefaultDispatcher-worker-2 @request#209] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Ausleihe(id=1eecf932-7364-43e0-abb0-6bb06e3c76d2, gegenstandId=cf72944b-0a33-454e-a2d0-61484f42f01c, mitgliedId=M-003, ausgabeDatum=2026-08-14, rueckgabefrist=2026-08-21, kautionBetragEur=20, verlaengert=false, status=aktiv, auffaelligkeiten=null)] on AusleihRepository(#14).findOverdueByMitglied(M-003, 2026-08-24)
-12:27:02.163 [DefaultDispatcher-worker-2 @request#209] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Ausleihe(id=1eecf932-7364-43e0-abb0-6bb06e3c76d2, gegenstandId=cf72944b-0a33-454e-a2d0-61484f42f01c, mitgliedId=M-003, ausgabeDatum=2026-08-14, rueckgabefrist=2026-08-21, kautionBetragEur=20, verlaengert=false, status=aktiv, auffaelligkeiten=null)] on AusleihRepository(#14).findActiveByMitglied(M-003)
-12:27:02.164 [DefaultDispatcher-worker-2 @request#209] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=57c13cfc-16f7-4370-a64a-781e2fafd887, name=Bohrmaschinen, leihdauerTage=7, wartungsintervallAnzahl=10, einweisungspflichtig=false) on KatalogRepository(#13).findKategorieById(57c13cfc-16f7-4370-a64a-781e2fafd887)
-12:27:02.180 [pool-1-thread-1 @coroutine#217] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #13#33
-12:27:02.185 [DefaultDispatcher-worker-2 @call-context#219] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:02.185 [DefaultDispatcher-worker-2 @call-context#219] INFO ktor.test -- Application started in 0.002 seconds.
-12:27:02.186 [DefaultDispatcher-worker-4 @coroutine#221] INFO ktor.test -- Responding at http://localhost:80
-12:27:02.186 [DefaultDispatcher-worker-4 @coroutine#221] INFO ktor.test -- Responding at https://localhost:443
-12:27:02.187 [DefaultDispatcher-worker-2 @request#219] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Kategorie(id=57c13cfc-16f7-4370-a64a-781e2fafd887, name=Bohrmaschinen, leihdauerTage=7, wartungsintervallAnzahl=10, einweisungspflichtig=false)] on KatalogRepository(#13).findAllKategorien()
-12:27:02.213 [pool-1-thread-1 @coroutine#227] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #13#34
-12:27:02.219 [DefaultDispatcher-worker-4 @call-context#229] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
-12:27:02.220 [DefaultDispatcher-worker-4 @call-context#229] INFO ktor.test -- Application started in 0.001 seconds.
-12:27:02.225 [DefaultDispatcher-worker-4 @request#229] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on KatalogRepository(#13).findAllKategorien()
-12:27:02.226 [DefaultDispatcher-worker-3 @coroutine#231] INFO ktor.test -- Responding at http://localhost:80
-12:27:02.226 [DefaultDispatcher-worker-3 @coroutine#231] INFO ktor.test -- Responding at https://localhost:443
+<pre>12:28:52.299 [Test worker @coroutine#3] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for KatalogRepository name=#13
+12:28:52.546 [Test worker @coroutine#3] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for AusleihRepository name=#14
+12:28:52.598 [Test worker @coroutine#3] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for EinweisungRepository name=#15
+12:28:52.721 [Test worker @coroutine#3] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for VormerkungRepository name=#16
+12:28:53.289 [pool-1-thread-1 @coroutine#127] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #13#17
+12:28:53.306 [DefaultDispatcher-worker-2 @call-context#129] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.313 [DefaultDispatcher-worker-2 @call-context#129] INFO ktor.test -- Application started in 0.007 seconds.
+12:28:53.314 [DefaultDispatcher-worker-5 @coroutine#131] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.314 [DefaultDispatcher-worker-5 @coroutine#131] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.329 [DefaultDispatcher-worker-2 @request#129] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Gegenstand(id=b0269408-01b8-44d7-aefc-28dc9bf2d750, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=27d102ea-9d02-4598-9abf-0defab496bd5)] on KatalogRepository(#13).findAllGegenstaende(null)
+12:28:53.384 [pool-1-thread-1 @coroutine#137] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #13#18
+12:28:53.391 [DefaultDispatcher-worker-2 @call-context#139] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.393 [DefaultDispatcher-worker-2 @call-context#139] INFO ktor.test -- Application started in 0.003 seconds.
+12:28:53.396 [DefaultDispatcher-worker-2 @request#139] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Gegenstand(id=b0269408-01b8-44d7-aefc-28dc9bf2d750, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=27d102ea-9d02-4598-9abf-0defab496bd5)] on KatalogRepository(#13).findAllGegenstaende(verfuegbar)
+12:28:53.397 [DefaultDispatcher-worker-4 @coroutine#141] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.397 [DefaultDispatcher-worker-4 @coroutine#141] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.423 [DefaultDispatcher-worker-3 @call-context#149] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.425 [DefaultDispatcher-worker-3 @call-context#149] INFO ktor.test -- Application started in 0.002 seconds.
+12:28:53.427 [DefaultDispatcher-worker-2 @coroutine#151] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.427 [DefaultDispatcher-worker-2 @coroutine#151] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.440 [pool-1-thread-1 @coroutine#157] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #13#19
+12:28:53.444 [DefaultDispatcher-worker-3 @call-context#159] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.448 [DefaultDispatcher-worker-3 @call-context#159] INFO ktor.test -- Application started in 0.004 seconds.
+12:28:53.448 [DefaultDispatcher-worker-4 @coroutine#161] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.448 [DefaultDispatcher-worker-4 @coroutine#161] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.449 [DefaultDispatcher-worker-3 @request#159] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on KatalogRepository(#13).findAllGegenstaende(null)
+12:28:53.547 [pool-1-thread-1 @coroutine#167] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #13#20
+12:28:53.554 [DefaultDispatcher-worker-4 @call-context#169] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.556 [DefaultDispatcher-worker-4 @call-context#169] INFO ktor.test -- Application started in 0.002 seconds.
+12:28:53.558 [DefaultDispatcher-worker-2 @coroutine#171] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.559 [DefaultDispatcher-worker-2 @coroutine#171] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.560 [DefaultDispatcher-worker-4 @request#169] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=b0269408-01b8-44d7-aefc-28dc9bf2d750, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=27d102ea-9d02-4598-9abf-0defab496bd5) on KatalogRepository(#13).findGegenstandById(b0269408-01b8-44d7-aefc-28dc9bf2d750)
+12:28:53.594 [pool-1-thread-1 @coroutine#177] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #13#21
+12:28:53.612 [DefaultDispatcher-worker-3 @call-context#179] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.618 [DefaultDispatcher-worker-3 @call-context#179] INFO ktor.test -- Application started in 0.008 seconds.
+12:28:53.622 [DefaultDispatcher-worker-4 @coroutine#181] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.622 [DefaultDispatcher-worker-4 @coroutine#181] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.625 [DefaultDispatcher-worker-3 @request#179] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=b0269408-01b8-44d7-aefc-28dc9bf2d750, inventarnummer=INV-001, status=in_ausleihe, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=27d102ea-9d02-4598-9abf-0defab496bd5) on KatalogRepository(#13).findGegenstandById(b0269408-01b8-44d7-aefc-28dc9bf2d750)
+12:28:53.664 [pool-1-thread-1 @coroutine#187] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #13#22
+12:28:53.680 [DefaultDispatcher-worker-4 @call-context#189] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.684 [DefaultDispatcher-worker-4 @call-context#189] INFO ktor.test -- Application started in 0.005 seconds.
+12:28:53.686 [DefaultDispatcher-worker-2 @coroutine#191] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.686 [DefaultDispatcher-worker-2 @coroutine#191] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.690 [DefaultDispatcher-worker-4 @request#189] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#13).findGegenstandById(b0269408-01b8-44d7-aefc-28dc9bf2d750)
+12:28:53.719 [pool-1-thread-1 @coroutine#197] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #13#23
+12:28:53.792 [pool-1-thread-1 @coroutine#197] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #16#24
+12:28:53.798 [pool-1-thread-1 @coroutine#197] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #14#25
+12:28:53.800 [pool-1-thread-1 @coroutine#197] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #14#26
+12:28:53.885 [pool-1-thread-1 @coroutine#197] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #13#27
+12:28:53.889 [DefaultDispatcher-worker-2 @call-context#199] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.890 [DefaultDispatcher-worker-2 @call-context#199] INFO ktor.test -- Application started in 0.001 seconds.
+12:28:53.892 [DefaultDispatcher-worker-4 @coroutine#201] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.893 [DefaultDispatcher-worker-4 @coroutine#201] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.894 [DefaultDispatcher-worker-2 @request#199] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=b0269408-01b8-44d7-aefc-28dc9bf2d750, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=27d102ea-9d02-4598-9abf-0defab496bd5) on KatalogRepository(#13).findGegenstandById(b0269408-01b8-44d7-aefc-28dc9bf2d750)
+12:28:53.896 [DefaultDispatcher-worker-2 @request#199] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on AusleihRepository(#14).findOverdueByMitglied(M-002, 2026-08-24)
+12:28:53.896 [DefaultDispatcher-worker-2 @request#199] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on AusleihRepository(#14).findActiveByMitglied(M-002)
+12:28:53.907 [DefaultDispatcher-worker-2 @request#199] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=27d102ea-9d02-4598-9abf-0defab496bd5, name=Bohrmaschinen, leihdauerTage=7, wartungsintervallAnzahl=10, einweisungspflichtig=false) on KatalogRepository(#13).findKategorieById(27d102ea-9d02-4598-9abf-0defab496bd5)
+12:28:53.928 [pool-1-thread-1 @coroutine#207] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #13#28
+12:28:53.930 [pool-1-thread-1 @coroutine#207] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Reservierung name=child of #16#29
+12:28:53.931 [pool-1-thread-1 @coroutine#207] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #14#30
+12:28:53.933 [pool-1-thread-1 @coroutine#207] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #14#31
+12:28:53.934 [pool-1-thread-1 @coroutine#207] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #13#32
+12:28:53.937 [DefaultDispatcher-worker-5 @call-context#209] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.937 [DefaultDispatcher-worker-5 @call-context#209] INFO ktor.test -- Application started in 0.001 seconds.
+12:28:53.938 [DefaultDispatcher-worker-1 @coroutine#211] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.938 [DefaultDispatcher-worker-1 @coroutine#211] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.940 [DefaultDispatcher-worker-5 @request#209] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=b0269408-01b8-44d7-aefc-28dc9bf2d750, inventarnummer=INV-001, status=verfuegbar, wiederbeschaffungswertEur=100, nutzungszaehler=0, kategorieId=27d102ea-9d02-4598-9abf-0defab496bd5) on KatalogRepository(#13).findGegenstandById(b0269408-01b8-44d7-aefc-28dc9bf2d750)
+12:28:53.940 [DefaultDispatcher-worker-5 @request#209] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Ausleihe(id=7ad9bacf-9868-419e-9074-4b9e1c5fe1d4, gegenstandId=b0269408-01b8-44d7-aefc-28dc9bf2d750, mitgliedId=M-003, ausgabeDatum=2026-08-14, rueckgabefrist=2026-08-21, kautionBetragEur=20, verlaengert=false, status=aktiv, auffaelligkeiten=null)] on AusleihRepository(#14).findOverdueByMitglied(M-003, 2026-08-24)
+12:28:53.941 [DefaultDispatcher-worker-5 @request#209] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Ausleihe(id=7ad9bacf-9868-419e-9074-4b9e1c5fe1d4, gegenstandId=b0269408-01b8-44d7-aefc-28dc9bf2d750, mitgliedId=M-003, ausgabeDatum=2026-08-14, rueckgabefrist=2026-08-21, kautionBetragEur=20, verlaengert=false, status=aktiv, auffaelligkeiten=null)] on AusleihRepository(#14).findActiveByMitglied(M-003)
+12:28:53.941 [DefaultDispatcher-worker-5 @request#209] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=27d102ea-9d02-4598-9abf-0defab496bd5, name=Bohrmaschinen, leihdauerTage=7, wartungsintervallAnzahl=10, einweisungspflichtig=false) on KatalogRepository(#13).findKategorieById(27d102ea-9d02-4598-9abf-0defab496bd5)
+12:28:53.962 [pool-1-thread-1 @coroutine#217] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #13#33
+12:28:53.968 [DefaultDispatcher-worker-2 @call-context#219] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.970 [DefaultDispatcher-worker-2 @call-context#219] INFO ktor.test -- Application started in 0.002 seconds.
+12:28:53.971 [DefaultDispatcher-worker-1 @coroutine#221] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.971 [DefaultDispatcher-worker-1 @coroutine#221] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.972 [DefaultDispatcher-worker-2 @request#219] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [Kategorie(id=27d102ea-9d02-4598-9abf-0defab496bd5, name=Bohrmaschinen, leihdauerTage=7, wartungsintervallAnzahl=10, einweisungspflichtig=false)] on KatalogRepository(#13).findAllKategorien()
+12:28:53.988 [pool-1-thread-1 @coroutine#227] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for List name=child of #13#34
+12:28:53.990 [DefaultDispatcher-worker-1 @call-context#229] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+12:28:53.991 [DefaultDispatcher-worker-1 @call-context#229] INFO ktor.test -- Application started in 0.001 seconds.
+12:28:53.992 [DefaultDispatcher-worker-5 @coroutine#231] INFO ktor.test -- Responding at http://localhost:80
+12:28:53.992 [DefaultDispatcher-worker-5 @coroutine#231] INFO ktor.test -- Responding at https://localhost:443
+12:28:53.993 [DefaultDispatcher-worker-1 @request#229] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering [] on KatalogRepository(#13).findAllKategorien()
 </pre>
 </span>
 </div>
@@ -230,7 +230,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 12:27:06 PM</p>
+<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 12:28:57 PM</p>
 </div>
 </div>
 </body>

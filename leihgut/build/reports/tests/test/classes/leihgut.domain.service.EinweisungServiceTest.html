@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.026s</div>
+<div class="counter">0.022s</div>
 <p>duration</p>
 </div>
 </td>
@@ -79,17 +79,17 @@
 </thead>
 <tr>
 <td class="success">einweisungDokumentieren returns existing Einweisung (idempotent)</td>
-<td class="success">0.010s</td>
+<td class="success">0.006s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">einweisungDokumentieren saves new Einweisung when none exists</td>
-<td class="success">0.013s</td>
+<td class="success">0.014s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">einweisungDokumentieren throws when category not found</td>
-<td class="success">0.003s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 </table>
@@ -97,21 +97,21 @@
 <div id="tab1" class="tab">
 <h2>Standard output</h2>
 <span class="code">
-<pre>12:27:04.693 [Test worker @coroutine#9] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for EinweisungRepository name=#154
-12:27:04.693 [Test worker @coroutine#9] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for KatalogRepository name=#155
-12:27:04.710 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #155#156
-12:27:04.713 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Einweisung name=child of #154#157
-12:27:04.715 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Einweisung name=child of #154#158
-12:27:04.718 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=c20b340d-4eee-4861-9442-2d7041f8b6f8, name=Kettensäge, leihdauerTage=3, wartungsintervallAnzahl=10, einweisungspflichtig=true) on KatalogRepository(#155).findKategorieById(c20b340d-4eee-4861-9442-2d7041f8b6f8)
-12:27:04.718 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on EinweisungRepository(#154).findByMitgliedAndKategorie(M-001, c20b340d-4eee-4861-9442-2d7041f8b6f8)
-12:27:04.718 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Einweisung(id=421805b5-cbd9-425a-a76b-f050854e77b0, mitgliedId=M-001, kategorieId=c20b340d-4eee-4861-9442-2d7041f8b6f8, dokumentiertAm=2026-08-24) on EinweisungRepository(#154).save(Einweisung(id=421805b5-cbd9-425a-a76b-f050854e77b0, mitgliedId=M-001, kategorieId=c20b340d-4eee-4861-9442-2d7041f8b6f8, dokumentiertAm=2026-08-24))
-12:27:04.730 [pool-1-thread-1 @coroutine#319] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #155#159
-12:27:04.731 [pool-1-thread-1 @coroutine#319] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Einweisung name=child of #154#160
-12:27:04.732 [pool-1-thread-1 @coroutine#319] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=c20b340d-4eee-4861-9442-2d7041f8b6f8, name=Kettensäge, leihdauerTage=3, wartungsintervallAnzahl=10, einweisungspflichtig=true) on KatalogRepository(#155).findKategorieById(c20b340d-4eee-4861-9442-2d7041f8b6f8)
-12:27:04.732 [pool-1-thread-1 @coroutine#319] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Einweisung(id=035303fa-77b1-4ca9-acb7-a828dec5f995, mitgliedId=M-001, kategorieId=c20b340d-4eee-4861-9442-2d7041f8b6f8, dokumentiertAm=2025-01-01) on EinweisungRepository(#154).findByMitgliedAndKategorie(M-001, c20b340d-4eee-4861-9442-2d7041f8b6f8)
-12:27:04.734 [pool-1-thread-1 @coroutine#319] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Einweisung name=child of #154#161
-12:27:04.739 [pool-1-thread-1 @coroutine#320] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #155#162
-12:27:04.739 [pool-1-thread-1 @coroutine#320] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#155).findKategorieById(c20b340d-4eee-4861-9442-2d7041f8b6f8)
+<pre>12:28:56.218 [Test worker @coroutine#9] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for EinweisungRepository name=#154
+12:28:56.218 [Test worker @coroutine#9] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for KatalogRepository name=#155
+12:28:56.230 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #155#156
+12:28:56.231 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Einweisung name=child of #154#157
+12:28:56.235 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Einweisung name=child of #154#158
+12:28:56.236 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=8d915a02-f342-43b2-860b-adfcfc1f1a55, name=Kettensäge, leihdauerTage=3, wartungsintervallAnzahl=10, einweisungspflichtig=true) on KatalogRepository(#155).findKategorieById(8d915a02-f342-43b2-860b-adfcfc1f1a55)
+12:28:56.236 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on EinweisungRepository(#154).findByMitgliedAndKategorie(M-001, 8d915a02-f342-43b2-860b-adfcfc1f1a55)
+12:28:56.236 [pool-1-thread-1 @coroutine#318] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Einweisung(id=ac15e174-8bf6-45a7-8c93-9f328725c77e, mitgliedId=M-001, kategorieId=8d915a02-f342-43b2-860b-adfcfc1f1a55, dokumentiertAm=2026-08-24) on EinweisungRepository(#154).save(Einweisung(id=ac15e174-8bf6-45a7-8c93-9f328725c77e, mitgliedId=M-001, kategorieId=8d915a02-f342-43b2-860b-adfcfc1f1a55, dokumentiertAm=2026-08-24))
+12:28:56.244 [pool-1-thread-1 @coroutine#319] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #155#159
+12:28:56.245 [pool-1-thread-1 @coroutine#319] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Einweisung name=child of #154#160
+12:28:56.245 [pool-1-thread-1 @coroutine#319] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=8d915a02-f342-43b2-860b-adfcfc1f1a55, name=Kettensäge, leihdauerTage=3, wartungsintervallAnzahl=10, einweisungspflichtig=true) on KatalogRepository(#155).findKategorieById(8d915a02-f342-43b2-860b-adfcfc1f1a55)
+12:28:56.246 [pool-1-thread-1 @coroutine#319] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Einweisung(id=ae4cc958-29df-4266-8798-1aa6b8ae9672, mitgliedId=M-001, kategorieId=8d915a02-f342-43b2-860b-adfcfc1f1a55, dokumentiertAm=2025-01-01) on EinweisungRepository(#154).findByMitgliedAndKategorie(M-001, 8d915a02-f342-43b2-860b-adfcfc1f1a55)
+12:28:56.246 [pool-1-thread-1 @coroutine#319] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Einweisung name=child of #154#161
+12:28:56.251 [pool-1-thread-1 @coroutine#320] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #155#162
+12:28:56.251 [pool-1-thread-1 @coroutine#320] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#155).findKategorieById(8d915a02-f342-43b2-860b-adfcfc1f1a55)
 </pre>
 </span>
 </div>
@@ -123,7 +123,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 12:27:06 PM</p>
+<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 12:28:57 PM</p>
 </div>
 </div>
 </body>

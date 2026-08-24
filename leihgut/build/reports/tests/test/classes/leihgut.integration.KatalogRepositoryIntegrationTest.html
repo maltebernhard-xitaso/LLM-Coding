@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.069s</div>
+<div class="counter">0.063s</div>
 <p>duration</p>
 </div>
 </td>
@@ -79,37 +79,37 @@
 </thead>
 <tr>
 <td class="success">ExposedEinweisungRepository saves and finds einweisung</td>
-<td class="success">0.015s</td>
+<td class="success">0.010s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">findAllGegenstaende with statusFilter returns matching items</td>
-<td class="success">0.005s</td>
+<td class="success">0.004s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">findAllKategorien returns saved categories</td>
-<td class="success">0.002s</td>
+<td class="success">0.004s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">findByMitgliedAndKategorie returns null for unknown combination</td>
-<td class="success">0.001s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">findGegenstandByInventarnummer returns item by number</td>
-<td class="success">0.005s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">saveGegenstand and findGegenstandById round-trip</td>
-<td class="success">0.007s</td>
+<td class="success">0.008s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">saveKategorie and findKategorieById round-trip</td>
-<td class="success">0.020s</td>
+<td class="success">0.018s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
@@ -122,29 +122,29 @@
 <div id="tab1" class="tab">
 <h2>Standard output</h2>
 <span class="code">
-<pre>12:27:05.879 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS kategorien (id BINARY(16) NOT NULL PRIMARY KEY, &quot;name&quot; VARCHAR(255) NOT NULL, leihdauer_tage INT NOT NULL, wartungsintervall_anzahl INT NOT NULL, einweisungspflichtig BOOLEAN NOT NULL)
-12:27:05.879 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS gegenstaende (id BINARY(16) NOT NULL PRIMARY KEY, inventarnummer VARCHAR(100) NOT NULL, status VARCHAR(50) NOT NULL, wiederbeschaffungswert_eur DECIMAL(10, 2) NOT NULL, nutzungszaehler INT DEFAULT 0 NOT NULL, kategorie_id BINARY(16) NOT NULL, CONSTRAINT fk_gegenstaende_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-12:27:05.880 [Test worker @coroutine#16] DEBUG Exposed -- CREATE UNIQUE INDEX gegenstaende_inventarnummer ON gegenstaende (inventarnummer)
-12:27:05.880 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS einweisungen (id BINARY(16) NOT NULL PRIMARY KEY, mitglied_id VARCHAR(255) NOT NULL, kategorie_id BINARY(16) NOT NULL, dokumentiert_am TEXT NOT NULL, CONSTRAINT fk_einweisungen_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-12:27:05.880 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS ausleihen (id BINARY(16) NOT NULL PRIMARY KEY, gegenstand_id BINARY(16) NOT NULL, mitglied_id VARCHAR(255) NOT NULL, ausgabe_datum TEXT NOT NULL, rueckgabefrist TEXT NOT NULL, kaution_betrag_eur DECIMAL(10, 2) NOT NULL, verlaengert BOOLEAN DEFAULT 0 NOT NULL, status VARCHAR(50) NOT NULL, auffaelligkeiten TEXT NULL, CONSTRAINT fk_ausleihen_gegenstand_id__id FOREIGN KEY (gegenstand_id) REFERENCES gegenstaende(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-12:27:05.881 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS pruefprotokolle (id BINARY(16) NOT NULL PRIMARY KEY, ausleihe_id BINARY(16) NOT NULL, zustands_beschreibung TEXT NOT NULL, kautionsabzug_eur DECIMAL(10, 2) NOT NULL, erstellt_am TEXT NOT NULL, CONSTRAINT fk_pruefprotokolle_ausleihe_id__id FOREIGN KEY (ausleihe_id) REFERENCES ausleihen(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-12:27:05.881 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS kautionsbewegungen (id BINARY(16) NOT NULL PRIMARY KEY, ausleihe_id BINARY(16) NOT NULL, typ VARCHAR(20) NOT NULL, betrag_eur DECIMAL(10, 2) NOT NULL, zeitstempel TEXT NOT NULL, ausloser VARCHAR(255) NOT NULL, CONSTRAINT fk_kautionsbewegungen_ausleihe_id__id FOREIGN KEY (ausleihe_id) REFERENCES ausleihen(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-12:27:05.881 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS vormerkungen (id BINARY(16) NOT NULL PRIMARY KEY, mitglied_id VARCHAR(255) NOT NULL, kategorie_id BINARY(16) NOT NULL, eingangszeit TEXT NOT NULL, CONSTRAINT fk_vormerkungen_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-12:27:05.881 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS reservierungen (id BINARY(16) NOT NULL PRIMARY KEY, gegenstand_id BINARY(16) NOT NULL, mitglied_id VARCHAR(255) NOT NULL, erstellt_am TEXT NOT NULL, verfaellt_am TEXT NOT NULL, CONSTRAINT fk_reservierungen_gegenstand_id__id FOREIGN KEY (gegenstand_id) REFERENCES gegenstaende(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-12:27:05.882 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS zustandswechsel_log (id BINARY(16) NOT NULL PRIMARY KEY, ereignis_typ VARCHAR(100) NOT NULL, entity_id BINARY(16) NOT NULL, von_status VARCHAR(50) NULL, nach_status VARCHAR(50) NULL, zeitstempel TEXT NOT NULL, ausloser VARCHAR(255) NOT NULL)
-12:27:05.907 [pool-1-thread-1 @coroutine#366] DEBUG Exposed -- INSERT INTO kategorien (id, &quot;name&quot;, leihdauer_tage, wartungsintervall_anzahl, einweisungspflichtig) VALUES ('b94d1c64-f359-40e2-918a-02f6914aab45', 'Bohrhammer', 7, 20, 0)
-12:27:05.912 [pool-1-thread-1 @coroutine#366] DEBUG Exposed -- SELECT kategorien.id, kategorien.&quot;name&quot;, kategorien.leihdauer_tage, kategorien.wartungsintervall_anzahl, kategorien.einweisungspflichtig FROM kategorien WHERE kategorien.id = 'b94d1c64-f359-40e2-918a-02f6914aab45'
-12:27:05.918 [pool-1-thread-1 @coroutine#367] DEBUG Exposed -- SELECT kategorien.id, kategorien.&quot;name&quot;, kategorien.leihdauer_tage, kategorien.wartungsintervall_anzahl, kategorien.einweisungspflichtig FROM kategorien
-12:27:05.921 [pool-1-thread-1 @coroutine#368] DEBUG Exposed -- INSERT INTO gegenstaende (id, inventarnummer, status, wiederbeschaffungswert_eur, nutzungszaehler, kategorie_id) VALUES ('080a08e6-95bb-436a-915d-e86765a07640', 'INV-001', 'verfuegbar', 300, 0, 'b94d1c64-f359-40e2-918a-02f6914aab45')
-12:27:05.924 [pool-1-thread-1 @coroutine#368] DEBUG Exposed -- SELECT gegenstaende.id, gegenstaende.inventarnummer, gegenstaende.status, gegenstaende.wiederbeschaffungswert_eur, gegenstaende.nutzungszaehler, gegenstaende.kategorie_id FROM gegenstaende WHERE gegenstaende.id = '080a08e6-95bb-436a-915d-e86765a07640'
-12:27:05.932 [pool-1-thread-1 @coroutine#369] DEBUG Exposed -- SELECT gegenstaende.id, gegenstaende.inventarnummer, gegenstaende.status, gegenstaende.wiederbeschaffungswert_eur, gegenstaende.nutzungszaehler, gegenstaende.kategorie_id FROM gegenstaende WHERE gegenstaende.inventarnummer = 'INV-001'
-12:27:05.941 [pool-1-thread-1 @coroutine#370] DEBUG Exposed -- SELECT gegenstaende.id, gegenstaende.inventarnummer, gegenstaende.status, gegenstaende.wiederbeschaffungswert_eur, gegenstaende.nutzungszaehler, gegenstaende.kategorie_id FROM gegenstaende WHERE gegenstaende.status = 'verfuegbar'
-12:27:05.947 [pool-1-thread-1 @coroutine#371] DEBUG Exposed -- INSERT INTO gegenstaende (id, inventarnummer, status, wiederbeschaffungswert_eur, nutzungszaehler, kategorie_id) VALUES ('98e2e6f9-345d-4cc7-9a10-4ac79f477b9d', 'INV-002', 'verfuegbar', 100, 0, 'b94d1c64-f359-40e2-918a-02f6914aab45')
-12:27:05.956 [pool-1-thread-1 @coroutine#371] DEBUG Exposed -- UPDATE gegenstaende SET inventarnummer='INV-002', status='in_ausleihe', wiederbeschaffungswert_eur=100, nutzungszaehler=0, kategorie_id='b94d1c64-f359-40e2-918a-02f6914aab45' WHERE gegenstaende.id = '98e2e6f9-345d-4cc7-9a10-4ac79f477b9d'
-12:27:05.957 [pool-1-thread-1 @coroutine#371] DEBUG Exposed -- SELECT gegenstaende.id, gegenstaende.inventarnummer, gegenstaende.status, gegenstaende.wiederbeschaffungswert_eur, gegenstaende.nutzungszaehler, gegenstaende.kategorie_id FROM gegenstaende WHERE gegenstaende.id = '98e2e6f9-345d-4cc7-9a10-4ac79f477b9d'
-12:27:05.965 [pool-1-thread-1 @coroutine#372] DEBUG Exposed -- INSERT INTO einweisungen (id, mitglied_id, kategorie_id, dokumentiert_am) VALUES ('72b78e51-f56c-4b0e-87aa-05068c821806', 'M-001', 'b94d1c64-f359-40e2-918a-02f6914aab45', '2025-01-15')
-12:27:05.970 [pool-1-thread-1 @coroutine#372] DEBUG Exposed -- SELECT einweisungen.id, einweisungen.mitglied_id, einweisungen.kategorie_id, einweisungen.dokumentiert_am FROM einweisungen WHERE (einweisungen.mitglied_id = 'M-001') AND (einweisungen.kategorie_id = 'b94d1c64-f359-40e2-918a-02f6914aab45')
-12:27:05.979 [pool-1-thread-1 @coroutine#373] DEBUG Exposed -- SELECT einweisungen.id, einweisungen.mitglied_id, einweisungen.kategorie_id, einweisungen.dokumentiert_am FROM einweisungen WHERE (einweisungen.mitglied_id = 'M-999') AND (einweisungen.kategorie_id = 'b94d1c64-f359-40e2-918a-02f6914aab45')
+<pre>12:28:57.184 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS kategorien (id BINARY(16) NOT NULL PRIMARY KEY, &quot;name&quot; VARCHAR(255) NOT NULL, leihdauer_tage INT NOT NULL, wartungsintervall_anzahl INT NOT NULL, einweisungspflichtig BOOLEAN NOT NULL)
+12:28:57.185 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS gegenstaende (id BINARY(16) NOT NULL PRIMARY KEY, inventarnummer VARCHAR(100) NOT NULL, status VARCHAR(50) NOT NULL, wiederbeschaffungswert_eur DECIMAL(10, 2) NOT NULL, nutzungszaehler INT DEFAULT 0 NOT NULL, kategorie_id BINARY(16) NOT NULL, CONSTRAINT fk_gegenstaende_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+12:28:57.185 [Test worker @coroutine#16] DEBUG Exposed -- CREATE UNIQUE INDEX gegenstaende_inventarnummer ON gegenstaende (inventarnummer)
+12:28:57.186 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS einweisungen (id BINARY(16) NOT NULL PRIMARY KEY, mitglied_id VARCHAR(255) NOT NULL, kategorie_id BINARY(16) NOT NULL, dokumentiert_am TEXT NOT NULL, CONSTRAINT fk_einweisungen_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+12:28:57.186 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS ausleihen (id BINARY(16) NOT NULL PRIMARY KEY, gegenstand_id BINARY(16) NOT NULL, mitglied_id VARCHAR(255) NOT NULL, ausgabe_datum TEXT NOT NULL, rueckgabefrist TEXT NOT NULL, kaution_betrag_eur DECIMAL(10, 2) NOT NULL, verlaengert BOOLEAN DEFAULT 0 NOT NULL, status VARCHAR(50) NOT NULL, auffaelligkeiten TEXT NULL, CONSTRAINT fk_ausleihen_gegenstand_id__id FOREIGN KEY (gegenstand_id) REFERENCES gegenstaende(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+12:28:57.186 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS pruefprotokolle (id BINARY(16) NOT NULL PRIMARY KEY, ausleihe_id BINARY(16) NOT NULL, zustands_beschreibung TEXT NOT NULL, kautionsabzug_eur DECIMAL(10, 2) NOT NULL, erstellt_am TEXT NOT NULL, CONSTRAINT fk_pruefprotokolle_ausleihe_id__id FOREIGN KEY (ausleihe_id) REFERENCES ausleihen(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+12:28:57.187 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS kautionsbewegungen (id BINARY(16) NOT NULL PRIMARY KEY, ausleihe_id BINARY(16) NOT NULL, typ VARCHAR(20) NOT NULL, betrag_eur DECIMAL(10, 2) NOT NULL, zeitstempel TEXT NOT NULL, ausloser VARCHAR(255) NOT NULL, CONSTRAINT fk_kautionsbewegungen_ausleihe_id__id FOREIGN KEY (ausleihe_id) REFERENCES ausleihen(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+12:28:57.187 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS vormerkungen (id BINARY(16) NOT NULL PRIMARY KEY, mitglied_id VARCHAR(255) NOT NULL, kategorie_id BINARY(16) NOT NULL, eingangszeit TEXT NOT NULL, CONSTRAINT fk_vormerkungen_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+12:28:57.187 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS reservierungen (id BINARY(16) NOT NULL PRIMARY KEY, gegenstand_id BINARY(16) NOT NULL, mitglied_id VARCHAR(255) NOT NULL, erstellt_am TEXT NOT NULL, verfaellt_am TEXT NOT NULL, CONSTRAINT fk_reservierungen_gegenstand_id__id FOREIGN KEY (gegenstand_id) REFERENCES gegenstaende(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+12:28:57.188 [Test worker @coroutine#16] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS zustandswechsel_log (id BINARY(16) NOT NULL PRIMARY KEY, ereignis_typ VARCHAR(100) NOT NULL, entity_id BINARY(16) NOT NULL, von_status VARCHAR(50) NULL, nach_status VARCHAR(50) NULL, zeitstempel TEXT NOT NULL, ausloser VARCHAR(255) NOT NULL)
+12:28:57.206 [pool-1-thread-1 @coroutine#366] DEBUG Exposed -- INSERT INTO kategorien (id, &quot;name&quot;, leihdauer_tage, wartungsintervall_anzahl, einweisungspflichtig) VALUES ('69ea475f-594a-4dbf-a751-f7437be1a0f6', 'Bohrhammer', 7, 20, 0)
+12:28:57.212 [pool-1-thread-1 @coroutine#366] DEBUG Exposed -- SELECT kategorien.id, kategorien.&quot;name&quot;, kategorien.leihdauer_tage, kategorien.wartungsintervall_anzahl, kategorien.einweisungspflichtig FROM kategorien WHERE kategorien.id = '69ea475f-594a-4dbf-a751-f7437be1a0f6'
+12:28:57.221 [pool-1-thread-1 @coroutine#367] DEBUG Exposed -- SELECT kategorien.id, kategorien.&quot;name&quot;, kategorien.leihdauer_tage, kategorien.wartungsintervall_anzahl, kategorien.einweisungspflichtig FROM kategorien
+12:28:57.229 [pool-1-thread-1 @coroutine#368] DEBUG Exposed -- INSERT INTO gegenstaende (id, inventarnummer, status, wiederbeschaffungswert_eur, nutzungszaehler, kategorie_id) VALUES ('44cf1cf9-7061-4fbc-b4b0-3b8b97a593a9', 'INV-001', 'verfuegbar', 300, 0, '69ea475f-594a-4dbf-a751-f7437be1a0f6')
+12:28:57.232 [pool-1-thread-1 @coroutine#368] DEBUG Exposed -- SELECT gegenstaende.id, gegenstaende.inventarnummer, gegenstaende.status, gegenstaende.wiederbeschaffungswert_eur, gegenstaende.nutzungszaehler, gegenstaende.kategorie_id FROM gegenstaende WHERE gegenstaende.id = '44cf1cf9-7061-4fbc-b4b0-3b8b97a593a9'
+12:28:57.237 [pool-1-thread-1 @coroutine#369] DEBUG Exposed -- SELECT gegenstaende.id, gegenstaende.inventarnummer, gegenstaende.status, gegenstaende.wiederbeschaffungswert_eur, gegenstaende.nutzungszaehler, gegenstaende.kategorie_id FROM gegenstaende WHERE gegenstaende.inventarnummer = 'INV-001'
+12:28:57.242 [pool-1-thread-1 @coroutine#370] DEBUG Exposed -- SELECT gegenstaende.id, gegenstaende.inventarnummer, gegenstaende.status, gegenstaende.wiederbeschaffungswert_eur, gegenstaende.nutzungszaehler, gegenstaende.kategorie_id FROM gegenstaende WHERE gegenstaende.status = 'verfuegbar'
+12:28:57.249 [pool-1-thread-1 @coroutine#371] DEBUG Exposed -- INSERT INTO gegenstaende (id, inventarnummer, status, wiederbeschaffungswert_eur, nutzungszaehler, kategorie_id) VALUES ('7dac6f36-9797-446b-a299-3a58a0aa7c92', 'INV-002', 'verfuegbar', 100, 0, '69ea475f-594a-4dbf-a751-f7437be1a0f6')
+12:28:57.257 [pool-1-thread-1 @coroutine#371] DEBUG Exposed -- UPDATE gegenstaende SET inventarnummer='INV-002', status='in_ausleihe', wiederbeschaffungswert_eur=100, nutzungszaehler=0, kategorie_id='69ea475f-594a-4dbf-a751-f7437be1a0f6' WHERE gegenstaende.id = '7dac6f36-9797-446b-a299-3a58a0aa7c92'
+12:28:57.258 [pool-1-thread-1 @coroutine#371] DEBUG Exposed -- SELECT gegenstaende.id, gegenstaende.inventarnummer, gegenstaende.status, gegenstaende.wiederbeschaffungswert_eur, gegenstaende.nutzungszaehler, gegenstaende.kategorie_id FROM gegenstaende WHERE gegenstaende.id = '7dac6f36-9797-446b-a299-3a58a0aa7c92'
+12:28:57.267 [pool-1-thread-1 @coroutine#372] DEBUG Exposed -- INSERT INTO einweisungen (id, mitglied_id, kategorie_id, dokumentiert_am) VALUES ('a80d325b-2853-4e86-96b6-e94126eaca84', 'M-001', '69ea475f-594a-4dbf-a751-f7437be1a0f6', '2025-01-15')
+12:28:57.270 [pool-1-thread-1 @coroutine#372] DEBUG Exposed -- SELECT einweisungen.id, einweisungen.mitglied_id, einweisungen.kategorie_id, einweisungen.dokumentiert_am FROM einweisungen WHERE (einweisungen.mitglied_id = 'M-001') AND (einweisungen.kategorie_id = '69ea475f-594a-4dbf-a751-f7437be1a0f6')
+12:28:57.274 [pool-1-thread-1 @coroutine#373] DEBUG Exposed -- SELECT einweisungen.id, einweisungen.mitglied_id, einweisungen.kategorie_id, einweisungen.dokumentiert_am FROM einweisungen WHERE (einweisungen.mitglied_id = 'M-999') AND (einweisungen.kategorie_id = '69ea475f-594a-4dbf-a751-f7437be1a0f6')
 </pre>
 </span>
 </div>
@@ -156,7 +156,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 12:27:06 PM</p>
+<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 12:28:57 PM</p>
 </div>
 </div>
 </body>
