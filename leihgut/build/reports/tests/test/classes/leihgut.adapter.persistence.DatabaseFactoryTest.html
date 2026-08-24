@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.697s</div>
+<div class="counter">0.554s</div>
 <p>duration</p>
 </div>
 </td>
@@ -79,7 +79,7 @@
 </thead>
 <tr>
 <td class="success">DatabaseFactory creates schema without error</td>
-<td class="success">0.697s</td>
+<td class="success">0.554s</td>
 <td class="success">passed</td>
 </tr>
 </table>
@@ -87,17 +87,17 @@
 <div id="tab1" class="tab">
 <h2>Standard output</h2>
 <span class="code">
-<pre>11:44:04.545 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS kategorien (id BINARY(16) NOT NULL PRIMARY KEY, &quot;name&quot; VARCHAR(255) NOT NULL, leihdauer_tage INT NOT NULL, wartungsintervall_anzahl INT NOT NULL, einweisungspflichtig BOOLEAN NOT NULL)
-11:44:04.559 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS gegenstaende (id BINARY(16) NOT NULL PRIMARY KEY, inventarnummer VARCHAR(100) NOT NULL, status VARCHAR(50) NOT NULL, wiederbeschaffungswert_eur DECIMAL(10, 2) NOT NULL, nutzungszaehler INT DEFAULT 0 NOT NULL, kategorie_id BINARY(16) NOT NULL, CONSTRAINT fk_gegenstaende_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-11:44:04.559 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- CREATE UNIQUE INDEX gegenstaende_inventarnummer ON gegenstaende (inventarnummer)
-11:44:04.560 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS einweisungen (id BINARY(16) NOT NULL PRIMARY KEY, mitglied_id VARCHAR(255) NOT NULL, kategorie_id BINARY(16) NOT NULL, dokumentiert_am TEXT NOT NULL, CONSTRAINT fk_einweisungen_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-11:44:04.562 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS ausleihen (id BINARY(16) NOT NULL PRIMARY KEY, gegenstand_id BINARY(16) NOT NULL, mitglied_id VARCHAR(255) NOT NULL, ausgabe_datum TEXT NOT NULL, rueckgabefrist TEXT NOT NULL, kaution_betrag_eur DECIMAL(10, 2) NOT NULL, verlaengert BOOLEAN DEFAULT 0 NOT NULL, status VARCHAR(50) NOT NULL, auffaelligkeiten TEXT NULL, CONSTRAINT fk_ausleihen_gegenstand_id__id FOREIGN KEY (gegenstand_id) REFERENCES gegenstaende(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-11:44:04.565 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS pruefprotokolle (id BINARY(16) NOT NULL PRIMARY KEY, ausleihe_id BINARY(16) NOT NULL, zustands_beschreibung TEXT NOT NULL, kautionsabzug_eur DECIMAL(10, 2) NOT NULL, erstellt_am TEXT NOT NULL, CONSTRAINT fk_pruefprotokolle_ausleihe_id__id FOREIGN KEY (ausleihe_id) REFERENCES ausleihen(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-11:44:04.565 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS kautionsbewegungen (id BINARY(16) NOT NULL PRIMARY KEY, ausleihe_id BINARY(16) NOT NULL, typ VARCHAR(20) NOT NULL, betrag_eur DECIMAL(10, 2) NOT NULL, zeitstempel TEXT NOT NULL, ausloser VARCHAR(255) NOT NULL, CONSTRAINT fk_kautionsbewegungen_ausleihe_id__id FOREIGN KEY (ausleihe_id) REFERENCES ausleihen(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-11:44:04.565 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS vormerkungen (id BINARY(16) NOT NULL PRIMARY KEY, mitglied_id VARCHAR(255) NOT NULL, kategorie_id BINARY(16) NOT NULL, eingangszeit TEXT NOT NULL, CONSTRAINT fk_vormerkungen_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-11:44:04.565 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS reservierungen (id BINARY(16) NOT NULL PRIMARY KEY, gegenstand_id BINARY(16) NOT NULL, mitglied_id VARCHAR(255) NOT NULL, erstellt_am TEXT NOT NULL, verfaellt_am TEXT NOT NULL, CONSTRAINT fk_reservierungen_gegenstand_id__id FOREIGN KEY (gegenstand_id) REFERENCES gegenstaende(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
-11:44:04.566 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS zustandswechsel_log (id BINARY(16) NOT NULL PRIMARY KEY, ereignis_typ VARCHAR(100) NOT NULL, entity_id BINARY(16) NOT NULL, von_status VARCHAR(50) NULL, nach_status VARCHAR(50) NULL, zeitstempel TEXT NOT NULL, ausloser VARCHAR(255) NOT NULL)
-11:44:04.601 [pool-1-thread-1 @coroutine#7] DEBUG Exposed -- SELECT COUNT(*) FROM kategorien
+<pre>11:53:30.491 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS kategorien (id BINARY(16) NOT NULL PRIMARY KEY, &quot;name&quot; VARCHAR(255) NOT NULL, leihdauer_tage INT NOT NULL, wartungsintervall_anzahl INT NOT NULL, einweisungspflichtig BOOLEAN NOT NULL)
+11:53:30.492 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS gegenstaende (id BINARY(16) NOT NULL PRIMARY KEY, inventarnummer VARCHAR(100) NOT NULL, status VARCHAR(50) NOT NULL, wiederbeschaffungswert_eur DECIMAL(10, 2) NOT NULL, nutzungszaehler INT DEFAULT 0 NOT NULL, kategorie_id BINARY(16) NOT NULL, CONSTRAINT fk_gegenstaende_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+11:53:30.493 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- CREATE UNIQUE INDEX gegenstaende_inventarnummer ON gegenstaende (inventarnummer)
+11:53:30.494 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS einweisungen (id BINARY(16) NOT NULL PRIMARY KEY, mitglied_id VARCHAR(255) NOT NULL, kategorie_id BINARY(16) NOT NULL, dokumentiert_am TEXT NOT NULL, CONSTRAINT fk_einweisungen_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+11:53:30.494 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS ausleihen (id BINARY(16) NOT NULL PRIMARY KEY, gegenstand_id BINARY(16) NOT NULL, mitglied_id VARCHAR(255) NOT NULL, ausgabe_datum TEXT NOT NULL, rueckgabefrist TEXT NOT NULL, kaution_betrag_eur DECIMAL(10, 2) NOT NULL, verlaengert BOOLEAN DEFAULT 0 NOT NULL, status VARCHAR(50) NOT NULL, auffaelligkeiten TEXT NULL, CONSTRAINT fk_ausleihen_gegenstand_id__id FOREIGN KEY (gegenstand_id) REFERENCES gegenstaende(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+11:53:30.495 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS pruefprotokolle (id BINARY(16) NOT NULL PRIMARY KEY, ausleihe_id BINARY(16) NOT NULL, zustands_beschreibung TEXT NOT NULL, kautionsabzug_eur DECIMAL(10, 2) NOT NULL, erstellt_am TEXT NOT NULL, CONSTRAINT fk_pruefprotokolle_ausleihe_id__id FOREIGN KEY (ausleihe_id) REFERENCES ausleihen(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+11:53:30.495 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS kautionsbewegungen (id BINARY(16) NOT NULL PRIMARY KEY, ausleihe_id BINARY(16) NOT NULL, typ VARCHAR(20) NOT NULL, betrag_eur DECIMAL(10, 2) NOT NULL, zeitstempel TEXT NOT NULL, ausloser VARCHAR(255) NOT NULL, CONSTRAINT fk_kautionsbewegungen_ausleihe_id__id FOREIGN KEY (ausleihe_id) REFERENCES ausleihen(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+11:53:30.496 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS vormerkungen (id BINARY(16) NOT NULL PRIMARY KEY, mitglied_id VARCHAR(255) NOT NULL, kategorie_id BINARY(16) NOT NULL, eingangszeit TEXT NOT NULL, CONSTRAINT fk_vormerkungen_kategorie_id__id FOREIGN KEY (kategorie_id) REFERENCES kategorien(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+11:53:30.497 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS reservierungen (id BINARY(16) NOT NULL PRIMARY KEY, gegenstand_id BINARY(16) NOT NULL, mitglied_id VARCHAR(255) NOT NULL, erstellt_am TEXT NOT NULL, verfaellt_am TEXT NOT NULL, CONSTRAINT fk_reservierungen_gegenstand_id__id FOREIGN KEY (gegenstand_id) REFERENCES gegenstaende(id) ON DELETE RESTRICT ON UPDATE RESTRICT)
+11:53:30.497 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- CREATE TABLE IF NOT EXISTS zustandswechsel_log (id BINARY(16) NOT NULL PRIMARY KEY, ereignis_typ VARCHAR(100) NOT NULL, entity_id BINARY(16) NOT NULL, von_status VARCHAR(50) NULL, nach_status VARCHAR(50) NULL, zeitstempel TEXT NOT NULL, ausloser VARCHAR(255) NOT NULL)
+11:53:30.509 [pool-1-thread-1 @coroutine#119] DEBUG Exposed -- SELECT COUNT(*) FROM kategorien
 </pre>
 </span>
 </div>
@@ -109,7 +109,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 11:44:08 AM</p>
+<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 11:53:33 AM</p>
 </div>
 </div>
 </body>

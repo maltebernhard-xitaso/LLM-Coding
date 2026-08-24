@@ -1,40 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="leihgut.domain.service.KatalogServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-08-24T11:44:07" hostname="codespaces-6a6774" time="0.373">
+<testsuite name="leihgut.domain.service.KatalogServiceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-08-24T11:53:33" hostname="codespaces-6a6774" time="0.057">
   <properties/>
-  <testcase name="kategorieAnlegen saves and returns the category" classname="leihgut.domain.service.KatalogServiceTest" time="0.188"/>
-  <testcase name="gegenstandAnlegen throws InventarnummerBereitsVergeben when duplicate" classname="leihgut.domain.service.KatalogServiceTest" time="0.087"/>
-  <testcase name="gegenstandAnlegen throws KategorieNichtGefunden when category missing" classname="leihgut.domain.service.KatalogServiceTest" time="0.009"/>
-  <testcase name="gegenstandAnlegen saves gegenstand with verfuegbar status" classname="leihgut.domain.service.KatalogServiceTest" time="0.05"/>
-  <testcase name="gegenstandAnlegen stores correct kaution via model" classname="leihgut.domain.service.KatalogServiceTest" time="0.024"/>
-  <system-out><![CDATA[11:44:07.776 [Test worker @coroutine#5] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for KatalogRepository name=#10
-11:44:07.777 [Test worker @coroutine#5] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for AuditService name=#11
-11:44:07.874 [pool-1-thread-1 @coroutine#16] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #10#12
-11:44:07.875 [pool-1-thread-1 @coroutine#16] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=c2c9a5bf-730d-439b-9f3c-20ce328c6998, name=Bohrhammer, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#10).saveKategorie(Kategorie(id=c2c9a5bf-730d-439b-9f3c-20ce328c6998, name=Bohrhammer, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false))
-11:44:07.898 [pool-1-thread-1 @coroutine#16] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #11#13
-11:44:08.049 [pool-1-thread-1 @coroutine#16] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #11#13) on AuditService(#11).logStatusChange(KATEGORIE_ANGELEGT, c2c9a5bf-730d-439b-9f3c-20ce328c6998, null, aktiv, system)
-11:44:08.131 [pool-1-thread-1 @coroutine#17] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #10#14
-11:44:08.133 [pool-1-thread-1 @coroutine#17] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=#15
-11:44:08.143 [pool-1-thread-1 @coroutine#17] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(#15) on KatalogRepository(#10).findGegenstandByInventarnummer(INV-001)
-11:44:08.155 [pool-1-thread-1 @coroutine#18] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #10#16
-11:44:08.157 [pool-1-thread-1 @coroutine#18] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #10#17
-11:44:08.160 [pool-1-thread-1 @coroutine#18] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#10).findGegenstandByInventarnummer(INV-002)
-11:44:08.160 [pool-1-thread-1 @coroutine#18] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#10).findKategorieById(68125191-3c7e-44b9-9683-6fc426b8a89c)
-11:44:08.167 [pool-1-thread-1 @coroutine#19] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #10#18
-11:44:08.170 [pool-1-thread-1 @coroutine#19] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #10#19
-11:44:08.181 [pool-1-thread-1 @coroutine#19] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #10#20
-11:44:08.187 [pool-1-thread-1 @coroutine#19] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#10).findGegenstandByInventarnummer(INV-003)
-11:44:08.187 [pool-1-thread-1 @coroutine#19] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=68125191-3c7e-44b9-9683-6fc426b8a89c, name=Bohrhammer, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#10).findKategorieById(68125191-3c7e-44b9-9683-6fc426b8a89c)
-11:44:08.190 [pool-1-thread-1 @coroutine#19] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=a86e8540-ccf6-4378-b2fe-b8ee0b729e3b, inventarnummer=INV-003, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=68125191-3c7e-44b9-9683-6fc426b8a89c) on KatalogRepository(#10).saveGegenstand(Gegenstand(id=a86e8540-ccf6-4378-b2fe-b8ee0b729e3b, inventarnummer=INV-003, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=68125191-3c7e-44b9-9683-6fc426b8a89c))
-11:44:08.190 [pool-1-thread-1 @coroutine#19] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #11#21
-11:44:08.192 [pool-1-thread-1 @coroutine#19] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #11#21) on AuditService(#11).logStatusChange(GEGENSTAND_ANGELEGT, a86e8540-ccf6-4378-b2fe-b8ee0b729e3b, null, verfuegbar, system)
-11:44:08.219 [pool-1-thread-1 @coroutine#20] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #10#22
-11:44:08.226 [pool-1-thread-1 @coroutine#20] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #10#23
-11:44:08.232 [pool-1-thread-1 @coroutine#20] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #10#24
-11:44:08.233 [pool-1-thread-1 @coroutine#20] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#10).findGegenstandByInventarnummer(INV-004)
-11:44:08.234 [pool-1-thread-1 @coroutine#20] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=68125191-3c7e-44b9-9683-6fc426b8a89c, name=Bohrhammer, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#10).findKategorieById(68125191-3c7e-44b9-9683-6fc426b8a89c)
-11:44:08.234 [pool-1-thread-1 @coroutine#20] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=eab2cf1f-f576-4e8b-98d7-cc09fcec706a, inventarnummer=INV-004, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=68125191-3c7e-44b9-9683-6fc426b8a89c) on KatalogRepository(#10).saveGegenstand(Gegenstand(id=eab2cf1f-f576-4e8b-98d7-cc09fcec706a, inventarnummer=INV-004, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=68125191-3c7e-44b9-9683-6fc426b8a89c))
-11:44:08.235 [pool-1-thread-1 @coroutine#20] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #11#25
-11:44:08.240 [pool-1-thread-1 @coroutine#20] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #11#25) on AuditService(#11).logStatusChange(GEGENSTAND_ANGELEGT, eab2cf1f-f576-4e8b-98d7-cc09fcec706a, null, verfuegbar, system)
+  <testcase name="kategorieAnlegen saves and returns the category" classname="leihgut.domain.service.KatalogServiceTest" time="0.017"/>
+  <testcase name="gegenstandAnlegen throws InventarnummerBereitsVergeben when duplicate" classname="leihgut.domain.service.KatalogServiceTest" time="0.014"/>
+  <testcase name="gegenstandAnlegen throws KategorieNichtGefunden when category missing" classname="leihgut.domain.service.KatalogServiceTest" time="0.004"/>
+  <testcase name="gegenstandAnlegen saves gegenstand with verfuegbar status" classname="leihgut.domain.service.KatalogServiceTest" time="0.009"/>
+  <testcase name="gegenstandAnlegen stores correct kaution via model" classname="leihgut.domain.service.KatalogServiceTest" time="0.006"/>
+  <system-out><![CDATA[11:53:33.127 [Test worker @coroutine#7] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for KatalogRepository name=#78
+11:53:33.128 [Test worker @coroutine#7] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for AuditService name=#79
+11:53:33.142 [pool-1-thread-1 @coroutine#139] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #78#80
+11:53:33.147 [pool-1-thread-1 @coroutine#139] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=27a48325-cb7e-4a80-878b-999f1eda9569, name=Bohrhammer, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#78).saveKategorie(Kategorie(id=27a48325-cb7e-4a80-878b-999f1eda9569, name=Bohrhammer, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false))
+11:53:33.147 [pool-1-thread-1 @coroutine#139] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #79#81
+11:53:33.151 [pool-1-thread-1 @coroutine#139] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #79#81) on AuditService(#79).logStatusChange(KATEGORIE_ANGELEGT, 27a48325-cb7e-4a80-878b-999f1eda9569, null, aktiv, system)
+11:53:33.159 [pool-1-thread-1 @coroutine#140] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #78#82
+11:53:33.159 [pool-1-thread-1 @coroutine#140] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=#83
+11:53:33.167 [pool-1-thread-1 @coroutine#140] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(#83) on KatalogRepository(#78).findGegenstandByInventarnummer(INV-001)
+11:53:33.172 [pool-1-thread-1 @coroutine#141] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #78#84
+11:53:33.174 [pool-1-thread-1 @coroutine#141] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #78#85
+11:53:33.175 [pool-1-thread-1 @coroutine#141] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#78).findGegenstandByInventarnummer(INV-002)
+11:53:33.175 [pool-1-thread-1 @coroutine#141] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#78).findKategorieById(954ac281-b09e-452c-82e4-d6c38c26c1b0)
+11:53:33.178 [pool-1-thread-1 @coroutine#142] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #78#86
+11:53:33.179 [pool-1-thread-1 @coroutine#142] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #78#87
+11:53:33.182 [pool-1-thread-1 @coroutine#142] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #78#88
+11:53:33.183 [pool-1-thread-1 @coroutine#142] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#78).findGegenstandByInventarnummer(INV-003)
+11:53:33.183 [pool-1-thread-1 @coroutine#142] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=954ac281-b09e-452c-82e4-d6c38c26c1b0, name=Bohrhammer, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#78).findKategorieById(954ac281-b09e-452c-82e4-d6c38c26c1b0)
+11:53:33.183 [pool-1-thread-1 @coroutine#142] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=68831ac7-47fd-4f3e-a27f-015ab372450a, inventarnummer=INV-003, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=954ac281-b09e-452c-82e4-d6c38c26c1b0) on KatalogRepository(#78).saveGegenstand(Gegenstand(id=68831ac7-47fd-4f3e-a27f-015ab372450a, inventarnummer=INV-003, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=954ac281-b09e-452c-82e4-d6c38c26c1b0))
+11:53:33.184 [pool-1-thread-1 @coroutine#142] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #79#89
+11:53:33.185 [pool-1-thread-1 @coroutine#142] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #79#89) on AuditService(#79).logStatusChange(GEGENSTAND_ANGELEGT, 68831ac7-47fd-4f3e-a27f-015ab372450a, null, verfuegbar, system)
+11:53:33.187 [pool-1-thread-1 @coroutine#143] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #78#90
+11:53:33.188 [pool-1-thread-1 @coroutine#143] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Kategorie name=child of #78#91
+11:53:33.189 [pool-1-thread-1 @coroutine#143] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Gegenstand name=child of #78#92
+11:53:33.190 [pool-1-thread-1 @coroutine#143] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering null on KatalogRepository(#78).findGegenstandByInventarnummer(INV-004)
+11:53:33.190 [pool-1-thread-1 @coroutine#143] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Kategorie(id=954ac281-b09e-452c-82e4-d6c38c26c1b0, name=Bohrhammer, leihdauerTage=7, wartungsintervallAnzahl=20, einweisungspflichtig=false) on KatalogRepository(#78).findKategorieById(954ac281-b09e-452c-82e4-d6c38c26c1b0)
+11:53:33.191 [pool-1-thread-1 @coroutine#143] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Gegenstand(id=33d8c872-1204-4c0c-aa29-4ad3bb647d3f, inventarnummer=INV-004, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=954ac281-b09e-452c-82e4-d6c38c26c1b0) on KatalogRepository(#78).saveGegenstand(Gegenstand(id=33d8c872-1204-4c0c-aa29-4ad3bb647d3f, inventarnummer=INV-004, status=verfuegbar, wiederbeschaffungswertEur=300, nutzungszaehler=0, kategorieId=954ac281-b09e-452c-82e4-d6c38c26c1b0))
+11:53:33.192 [pool-1-thread-1 @coroutine#143] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for ZustandswechselLog name=child of #79#93
+11:53:33.192 [pool-1-thread-1 @coroutine#143] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering ZustandswechselLog(child of #79#93) on AuditService(#79).logStatusChange(GEGENSTAND_ANGELEGT, 33d8c872-1204-4c0c-aa29-4ad3bb647d3f, null, verfuegbar, system)
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

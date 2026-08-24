@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - Class leihgut.adapter.api.AusleihRoutesTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<h1>Class leihgut.adapter.api.AusleihRoutesTest</h1>
+<div class="breadcrumbs">
+<a href="../index.html">all</a> &gt; 
+<a href="../packages/leihgut.adapter.api.html">leihgut.adapter.api</a> &gt; AusleihRoutesTest</div>
+<div id="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox" id="tests">
+<div class="counter">11</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="failures">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="ignored">
+<div class="counter">0</div>
+<p>ignored</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="duration">
+<div class="counter">1.505s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success" id="successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div id="tabs">
+<ul class="tabLinks">
+<li>
+<a href="#tab0">Tests</a>
+</li>
+<li>
+<a href="#tab1">Standard output</a>
+</li>
+<li>
+<a href="#tab2">Standard error</a>
+</li>
+</ul>
+<div id="tab0" class="tab">
+<h2>Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Duration</th>
+<th>Result</th>
+</tr>
+</thead>
+<tr>
+<td class="success">POST /ausleihen returns 201 with ausleihId, kaution and rueckgabefrist</td>
+<td class="success">1.055s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">POST /ausleihen returns 404 ITEM_NOT_FOUND when gegenstand missing</td>
+<td class="success">0.100s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">POST /ausleihen returns 422 ITEM_NOT_AVAILABLE when gegenstand not available</td>
+<td class="success">0.029s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">POST /ausleihen returns 422 LOAN_LIMIT_EXCEEDED when limit reached</td>
+<td class="success">0.041s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">POST /ausleihen returns 422 MEMBER_BLOCKED when member has overdue loans</td>
+<td class="success">0.051s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">POST /ausleihen returns 422 TRAINING_REQUIRED when einweisung missing</td>
+<td class="success">0.058s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">POST /ausleihen/{id}/verlaengerung returns 200 with updated frist and verlaengert=true</td>
+<td class="success">0.046s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">POST /ausleihen/{id}/verlaengerung returns 404 LOAN_NOT_FOUND when ausleihe missing</td>
+<td class="success">0.027s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">POST /ausleihen/{id}/verlaengerung returns 422 ALREADY_EXTENDED</td>
+<td class="success">0.032s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">POST /ausleihen/{id}/verlaengerung returns 422 LOAN_OVERDUE when overdue</td>
+<td class="success">0.036s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">POST /ausleihen/{id}/verlaengerung returns 422 RESERVATION_EXISTS when Vormerkung exists</td>
+<td class="success">0.030s</td>
+<td class="success">passed</td>
+</tr>
+</table>
+</div>
+<div id="tab1" class="tab">
+<h2>Standard output</h2>
+<span class="code">
+<pre>11:53:27.213 [Test worker @coroutine#2] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for AusleihService name=#1
+11:53:28.821 [pool-1-thread-1 @coroutine#9] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#2
+11:53:29.027 [DefaultDispatcher-worker-1 @call-context#11] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.124 [DefaultDispatcher-worker-1 @call-context#11] INFO ktor.test -- Application started in 0.123 seconds.
+11:53:29.135 [DefaultDispatcher-worker-2 @coroutine#13] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.136 [DefaultDispatcher-worker-2 @coroutine#13] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.298 [DefaultDispatcher-worker-1 @request#11] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Ausleihe(id=8d786b01-5097-4794-8862-1a8bb8ab7151, gegenstandId=5fb94684-d117-423b-a83c-8bac09fb8cc7, mitgliedId=M-001, ausgabeDatum=2026-08-24, rueckgabefrist=2026-08-31, kautionBetragEur=60, verlaengert=false, status=aktiv, auffaelligkeiten=null) on AusleihService(#1).gegenstandAusleihen(5fb94684-d117-423b-a83c-8bac09fb8cc7, M-001)
+11:53:29.448 [pool-1-thread-1 @coroutine#19] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#3
+11:53:29.467 [DefaultDispatcher-worker-2 @call-context#21] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.468 [DefaultDispatcher-worker-2 @call-context#21] INFO ktor.test -- Application started in 0.001 seconds.
+11:53:29.474 [DefaultDispatcher-worker-3 @coroutine#23] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.474 [DefaultDispatcher-worker-3 @coroutine#23] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.481 [DefaultDispatcher-worker-2 @request#21] DEBUG io.mockk.impl.recording.states.AnsweringState -- Throwing leihgut.domain.exception.LeihgutException$GegenstandNichtGefunden: Gegenstand nicht gefunden: 5fb94684-d117-423b-a83c-8bac09fb8cc7 on AusleihService(#1).gegenstandAusleihen(5fb94684-d117-423b-a83c-8bac09fb8cc7, M-001)
+11:53:29.562 [pool-1-thread-1 @coroutine#29] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#4
+11:53:29.575 [DefaultDispatcher-worker-2 @call-context#31] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.576 [DefaultDispatcher-worker-2 @call-context#31] INFO ktor.test -- Application started in 0.001 seconds.
+11:53:29.579 [DefaultDispatcher-worker-3 @coroutine#33] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.579 [DefaultDispatcher-worker-3 @coroutine#33] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.585 [DefaultDispatcher-worker-2 @request#31] DEBUG io.mockk.impl.recording.states.AnsweringState -- Throwing leihgut.domain.exception.LeihgutException$MitgliedGesperrt: Mitglied ist gesperrt: M-001 on AusleihService(#1).gegenstandAusleihen(5fb94684-d117-423b-a83c-8bac09fb8cc7, M-001)
+11:53:29.618 [pool-1-thread-1 @coroutine#39] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#5
+11:53:29.626 [DefaultDispatcher-worker-3 @call-context#41] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.629 [DefaultDispatcher-worker-3 @call-context#41] INFO ktor.test -- Application started in 0.004 seconds.
+11:53:29.630 [DefaultDispatcher-worker-2 @coroutine#43] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.630 [DefaultDispatcher-worker-2 @coroutine#43] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.635 [DefaultDispatcher-worker-3 @request#41] DEBUG io.mockk.impl.recording.states.AnsweringState -- Throwing leihgut.domain.exception.LeihgutException$AusleihLimitUeberschritten: Maximale Ausleihlimite erreicht für: M-001 on AusleihService(#1).gegenstandAusleihen(5fb94684-d117-423b-a83c-8bac09fb8cc7, M-001)
+11:53:29.666 [pool-1-thread-1 @coroutine#49] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#6
+11:53:29.683 [DefaultDispatcher-worker-5 @call-context#51] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.689 [DefaultDispatcher-worker-5 @call-context#51] INFO ktor.test -- Application started in 0.007 seconds.
+11:53:29.690 [DefaultDispatcher-worker-2 @coroutine#53] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.691 [DefaultDispatcher-worker-2 @coroutine#53] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.696 [DefaultDispatcher-worker-5 @request#51] DEBUG io.mockk.impl.recording.states.AnsweringState -- Throwing leihgut.domain.exception.LeihgutException$EinweisungFehlt: Einweisung fehlt für M-001 / 1fdea87f-326f-4ea8-9682-530a6cc22a98 on AusleihService(#1).gegenstandAusleihen(5fb94684-d117-423b-a83c-8bac09fb8cc7, M-001)
+11:53:29.722 [pool-1-thread-1 @coroutine#59] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#7
+11:53:29.729 [DefaultDispatcher-worker-2 @call-context#61] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.733 [DefaultDispatcher-worker-2 @call-context#61] INFO ktor.test -- Application started in 0.003 seconds.
+11:53:29.733 [DefaultDispatcher-worker-1 @coroutine#63] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.733 [DefaultDispatcher-worker-1 @coroutine#63] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.736 [DefaultDispatcher-worker-2 @request#61] DEBUG io.mockk.impl.recording.states.AnsweringState -- Throwing leihgut.domain.exception.LeihgutException$GegenstandNichtVerfuegbar: Gegenstand nicht verfügbar: 5fb94684-d117-423b-a83c-8bac09fb8cc7 on AusleihService(#1).gegenstandAusleihen(5fb94684-d117-423b-a83c-8bac09fb8cc7, M-001)
+11:53:29.759 [pool-1-thread-1 @coroutine#69] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#8
+11:53:29.770 [DefaultDispatcher-worker-1 @call-context#71] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.771 [DefaultDispatcher-worker-1 @call-context#71] INFO ktor.test -- Application started in 0.001 seconds.
+11:53:29.775 [DefaultDispatcher-worker-3 @coroutine#73] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.775 [DefaultDispatcher-worker-3 @coroutine#73] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.784 [DefaultDispatcher-worker-1 @request#71] DEBUG io.mockk.impl.recording.states.AnsweringState -- Answering Ausleihe(id=8d786b01-5097-4794-8862-1a8bb8ab7151, gegenstandId=5fb94684-d117-423b-a83c-8bac09fb8cc7, mitgliedId=M-001, ausgabeDatum=2026-08-24, rueckgabefrist=2026-09-07, kautionBetragEur=60, verlaengert=true, status=aktiv, auffaelligkeiten=null) on AusleihService(#1).ausleiheVerlaengern(8d786b01-5097-4794-8862-1a8bb8ab7151, 2026-08-24)
+11:53:29.801 [pool-1-thread-1 @coroutine#79] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#9
+11:53:29.804 [DefaultDispatcher-worker-1 @call-context#81] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.805 [DefaultDispatcher-worker-1 @call-context#81] INFO ktor.test -- Application started in 0.001 seconds.
+11:53:29.806 [DefaultDispatcher-worker-5 @coroutine#83] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.806 [DefaultDispatcher-worker-5 @coroutine#83] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.808 [DefaultDispatcher-worker-1 @request#81] DEBUG io.mockk.impl.recording.states.AnsweringState -- Throwing leihgut.domain.exception.LeihgutException$AusleiheNichtGefunden: Ausleihe nicht gefunden: 8d786b01-5097-4794-8862-1a8bb8ab7151 on AusleihService(#1).ausleiheVerlaengern(8d786b01-5097-4794-8862-1a8bb8ab7151, 2026-08-24)
+11:53:29.828 [pool-1-thread-1 @coroutine#89] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#10
+11:53:29.837 [DefaultDispatcher-worker-2 @call-context#91] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.838 [DefaultDispatcher-worker-2 @call-context#91] INFO ktor.test -- Application started in 0.001 seconds.
+11:53:29.841 [DefaultDispatcher-worker-5 @coroutine#93] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.841 [DefaultDispatcher-worker-5 @coroutine#93] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.844 [DefaultDispatcher-worker-2 @request#91] DEBUG io.mockk.impl.recording.states.AnsweringState -- Throwing leihgut.domain.exception.LeihgutException$BereitsVerlaengert: Ausleihe bereits verlängert: 8d786b01-5097-4794-8862-1a8bb8ab7151 on AusleihService(#1).ausleiheVerlaengern(8d786b01-5097-4794-8862-1a8bb8ab7151, 2026-08-24)
+11:53:29.873 [pool-1-thread-1 @coroutine#99] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#11
+11:53:29.884 [DefaultDispatcher-worker-5 @call-context#101] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.887 [DefaultDispatcher-worker-5 @call-context#101] INFO ktor.test -- Application started in 0.001 seconds.
+11:53:29.888 [DefaultDispatcher-worker-3 @coroutine#103] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.888 [DefaultDispatcher-worker-3 @coroutine#103] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.891 [DefaultDispatcher-worker-5 @request#101] DEBUG io.mockk.impl.recording.states.AnsweringState -- Throwing leihgut.domain.exception.LeihgutException$VerlängerungNichtMoeglich: Verlängerung nicht möglich: überfällig on AusleihService(#1).ausleiheVerlaengern(8d786b01-5097-4794-8862-1a8bb8ab7151, 2026-08-24)
+11:53:29.907 [pool-1-thread-1 @coroutine#109] DEBUG io.mockk.impl.instantiation.AbstractMockFactory -- Creating mockk for Ausleihe name=child of #1#12
+11:53:29.914 [DefaultDispatcher-worker-5 @call-context#111] INFO ktor.test -- No ktor.deployment.watch patterns specified, automatic reload is not active.
+11:53:29.916 [DefaultDispatcher-worker-5 @call-context#111] INFO ktor.test -- Application started in 0.003 seconds.
+11:53:29.918 [DefaultDispatcher-worker-1 @coroutine#113] INFO ktor.test -- Responding at http://localhost:80
+11:53:29.918 [DefaultDispatcher-worker-1 @coroutine#113] INFO ktor.test -- Responding at https://localhost:443
+11:53:29.924 [DefaultDispatcher-worker-5 @request#111] DEBUG io.mockk.impl.recording.states.AnsweringState -- Throwing leihgut.domain.exception.LeihgutException$VerlängerungNichtMoeglich: Verlängerung nicht möglich: Vormerkung vorhanden on AusleihService(#1).ausleiheVerlaengern(8d786b01-5097-4794-8862-1a8bb8ab7151, 2026-08-24)
+</pre>
+</span>
+</div>
+<div id="tab2" class="tab">
+<h2>Standard error</h2>
+<span class="code">
+<pre>WARNING: A Java agent has been loaded dynamically (/home/codespace/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.14.17/e3c251a39dc90badaf71c83427ba46840f219d8d/byte-buddy-agent-1.14.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+</pre>
+</span>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="http://www.gradle.org">Gradle 8.8</a> at Aug 24, 2026, 11:53:33 AM</p>
+</div>
+</div>
+</body>
+</html>

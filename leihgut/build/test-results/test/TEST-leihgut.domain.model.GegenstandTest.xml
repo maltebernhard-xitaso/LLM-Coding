@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="leihgut.domain.model.GegenstandTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-08-24T11:44:04" hostname="codespaces-6a6774" time="0.308">
+<testsuite name="leihgut.domain.model.GegenstandTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-08-24T11:53:30" hostname="codespaces-6a6774" time="0.319">
   <properties/>
-  <testcase name="Kaution is 20% of replacement value rounded half-up" classname="leihgut.domain.model.GegenstandTest" time="0.007"/>
-  <testcase name="Kaution minimum is 5 EUR" classname="leihgut.domain.model.GegenstandTest" time="0.003"/>
-  <testcase name="Kaution maximum is 100 EUR" classname="leihgut.domain.model.GegenstandTest" time="0.009"/>
+  <testcase name="Kaution is 20% of replacement value rounded half-up" classname="leihgut.domain.model.GegenstandTest" time="0.003"/>
+  <testcase name="Kaution minimum is 5 EUR" classname="leihgut.domain.model.GegenstandTest" time="0.002"/>
+  <testcase name="Kaution maximum is 100 EUR" classname="leihgut.domain.model.GegenstandTest" time="0.002"/>
   <testcase name="Kaution rounds half-up correctly" classname="leihgut.domain.model.GegenstandTest" time="0.004"/>
-  <testcase name="Kaution invariant: always in range [5, 100]" classname="leihgut.domain.model.GegenstandTest" time="0.26"/>
+  <testcase name="Kaution invariant: always in range [5, 100]" classname="leihgut.domain.model.GegenstandTest" time="0.3"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
